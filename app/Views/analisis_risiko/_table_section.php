@@ -166,7 +166,7 @@
                     endforeach;
                     ?>
                     <select name="perPage" class="ar-perpage pk-perpage-select"
-                            onchange="document.getElementById('arPerPageForm').submit();">
+                        onchange="document.getElementById('arPerPageForm').submit();">
                         <?php foreach ([5, 10, 25, 50] as $size): ?>
                             <option value="<?= $size ?>" <?= ($perPage ?? 10) == $size ? 'selected' : '' ?>>
                                 <?= $size ?>
@@ -192,7 +192,7 @@
                         <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
                     <?php else:
                         $queryString['page'] = $currentPage - 1;
-                        ?>
+                    ?>
                         <li class="page-item"><a class="page-link" href="?<?= http_build_query($queryString) ?>">&laquo;</a></li>
                     <?php endif; ?>
 
@@ -203,7 +203,7 @@
                                 <li class="page-item active"><span class="page-link"><?= $i ?></span></li>
                             <?php else:
                                 $queryString['page'] = $i;
-                                ?>
+                            ?>
                                 <li class="page-item"><a class="page-link" href="?<?= http_build_query($queryString) ?>"><?= $i ?></a></li>
                             <?php endif; ?>
                         <?php elseif ($i == 2 || $i == $totalPages - 1): ?>
@@ -216,7 +216,7 @@
                         <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
                     <?php else:
                         $queryString['page'] = $currentPage + 1;
-                        ?>
+                    ?>
                         <li class="page-item"><a class="page-link" href="?<?= http_build_query($queryString) ?>">&raquo;</a></li>
                     <?php endif; ?>
                 </ul>
@@ -224,7 +224,7 @@
         </div>
     <?php endif; ?>
 </div>
- 
+
 
 <script>
     function arGoToPage(page) {
@@ -246,7 +246,9 @@
                 if (newCard && wrapper) {
                     wrapper.outerHTML = newCard.outerHTML;
                     window.history.pushState({}, '', url.toString());
-                    window.scrollTo({ top: scrollY });
+                    window.scrollTo({
+                        top: scrollY
+                    });
                 }
             });
     }
@@ -255,11 +257,14 @@
     document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.ar-row').forEach(row => {
             row.addEventListener('click', function(e) {
-                const id = this.dataset.identifikasi;
-                if (id) {
-                    // panggil fungsi global dari analisis.js
+                // Ambil kedua ID dari data attribute
+                const idIdentifikasi = this.dataset.identifikasi;
+                const idPenilaian = this.dataset.penilaian;
+
+                if (idIdentifikasi) {
+                    // Panggil fungsi dengan 2 parameter
                     if (typeof openAnalisisRisiko === 'function') {
-                        openAnalisisRisiko(id);
+                        openAnalisisRisiko(idIdentifikasi, idPenilaian);
                     } else {
                         console.warn('openAnalisisRisiko not defined');
                     }

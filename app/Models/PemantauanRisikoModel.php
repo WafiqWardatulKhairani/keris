@@ -85,10 +85,14 @@ class PemantauanRisikoModel extends Model
                 pr.warna_risiko,
                 sl.nama_level as nama_selera,
                 sl.warna as warna_selera,
-                CASE
+               CASE
                     WHEN pm.realisasi_waktu IS NOT NULL
-                        AND DATE_TRUNC('month', pm.realisasi_waktu)
-                            > DATE_TRUNC('month', rtp.target_waktu)
+                        AND pm.realisasi_waktu::date >
+                        (
+                            DATE_TRUNC('quarter', rtp.target_waktu)
+                            + INTERVAL '3 months'
+                            - INTERVAL '1 day'
+                        )::date
                     THEN 'Terlambat'
 
                     WHEN pm.realisasi_output IS NOT NULL
@@ -100,13 +104,22 @@ class PemantauanRisikoModel extends Model
                         )
                     THEN 'Selesai'
 
-                    WHEN DATE_TRUNC('month', CURRENT_DATE)
-                        > DATE_TRUNC('month', rtp.target_waktu)
+                    WHEN CURRENT_DATE >
+                    (
+                        DATE_TRUNC('quarter', rtp.target_waktu)
+                        + INTERVAL '3 months'
+                        - INTERVAL '1 day'
+                    )::date
                     THEN 'Terlambat'
 
-                    WHEN pm.realisasi_output IS NULL
-                        AND pm.realisasi_waktu IS NULL
-                    THEN 'Belum Dilaksanakan'
+                   WHEN pm.realisasi_output IS NULL
+    AND pm.realisasi_waktu IS NULL
+    AND NOT EXISTS (
+        SELECT 1
+        FROM bukti_pemantauan bp
+        WHERE bp.id_pemantauan = pm.id_pemantauan
+    )
+THEN 'Belum Dilaksanakan'
 
                     ELSE 'Dalam Proses'
                 END as status
@@ -179,7 +192,15 @@ class PemantauanRisikoModel extends Model
         }
 
         if ($existing) {
-            $this->skipValidation(true)->update($existing['id_pemantauan'], $data);
+            $updated = $this->skipValidation(true)
+                ->update($existing['id_pemantauan'], $data);
+
+            if (!$updated) {
+                throw new \RuntimeException(
+                    'Gagal memperbarui data pemantauan risiko.'
+                );
+            }
+
             return (int) $existing['id_pemantauan'];
         }
 
@@ -187,7 +208,13 @@ class PemantauanRisikoModel extends Model
         $data['id_rtp'] = $idRtp;
         $data['status_validasi'] = 'Draft';
 
-        $this->skipValidation(true)->insert($data);
+        $inserted = $this->skipValidation(true)->insert($data);
+
+        if (!$inserted) {
+            throw new \RuntimeException(
+                'Gagal menyimpan data pemantauan risiko.'
+            );
+        }
 
         return (int) $this->getInsertID();
     }
@@ -207,33 +234,47 @@ class PemantauanRisikoModel extends Model
 
         $result = array_fill_keys($statusList, 0);
 
+
         $statusCase = "
-        CASE
-            WHEN pm.realisasi_waktu IS NOT NULL
-                AND DATE_TRUNC('month', pm.realisasi_waktu)
-                    > DATE_TRUNC('month', rtp.target_waktu)
-            THEN 'Terlambat'
+                CASE
+                    WHEN pm.realisasi_waktu IS NOT NULL
+                        AND pm.realisasi_waktu::date >
+                        (
+                            DATE_TRUNC('quarter', rtp.target_waktu)
+                            + INTERVAL '3 months'
+                            - INTERVAL '1 day'
+                        )::date
+                    THEN 'Terlambat'
 
-            WHEN pm.realisasi_output IS NOT NULL
-                AND pm.realisasi_waktu IS NOT NULL
-                AND EXISTS (
-                    SELECT 1
-                    FROM bukti_pemantauan bp
-                    WHERE bp.id_pemantauan = pm.id_pemantauan
-                )
-            THEN 'Selesai'
+                    WHEN pm.realisasi_output IS NOT NULL
+                        AND pm.realisasi_waktu IS NOT NULL
+                        AND EXISTS (
+                            SELECT 1
+                            FROM bukti_pemantauan bp
+                            WHERE bp.id_pemantauan = pm.id_pemantauan
+                        )
+                    THEN 'Selesai'
 
-            WHEN DATE_TRUNC('month', CURRENT_DATE)
-                > DATE_TRUNC('month', rtp.target_waktu)
-            THEN 'Terlambat'
+                    WHEN CURRENT_DATE >
+                    (
+                        DATE_TRUNC('quarter', rtp.target_waktu)
+                        + INTERVAL '3 months'
+                        - INTERVAL '1 day'
+                    )::date
+                    THEN 'Terlambat'
 
-            WHEN pm.realisasi_output IS NULL
-                AND pm.realisasi_waktu IS NULL
-            THEN 'Belum Dilaksanakan'
+                  WHEN pm.realisasi_output IS NULL
+    AND pm.realisasi_waktu IS NULL
+    AND NOT EXISTS (
+        SELECT 1
+        FROM bukti_pemantauan bp
+        WHERE bp.id_pemantauan = pm.id_pemantauan
+    )
+THEN 'Belum Dilaksanakan'
 
-            ELSE 'Dalam Proses'
-        END
-    ";
+                    ELSE 'Dalam Proses'
+                END
+            ";
 
         $builder = $this->db
             ->table('rencana_penanganan_risiko rtp')

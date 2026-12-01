@@ -26,7 +26,7 @@ $totalDistribusi = array_sum($distribusi ?? []);
 
         <?php if (!empty($filter)): ?>
             <a href="<?= site_url('pemantauan-risiko') ?>"
-               class="er-summary-reset">
+                class="er-summary-reset">
                 Reset Filter
             </a>
         <?php endif; ?>
@@ -85,12 +85,72 @@ $totalDistribusi = array_sum($distribusi ?? []);
 
     <?php endif; ?>
 
+    <!-- DISTRIBUSI KETERJADIAN RISIKO -->
+    <div class="er-summary-distribution">
+
+        <div class="er-summary-dist-title mb-3">
+            Distribusi Keterjadian Risiko
+        </div>
+
+        <div class="row g-2">
+
+            <!-- TERJADI -->
+            <div class="col-12 col-md-3">
+                <div class="border rounded-3 p-3 h-100 bg-light">
+                    <div class="text-secondary small mb-1">
+                        Terjadi (T)
+                    </div>
+                    <div class="fs-3 fw-bold text-danger">
+                        <?= $distribusiKeterjadian['T'] ?? 0 ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIDAK TERJADI -->
+            <div class="col-12 col-md-3">
+                <div class="border rounded-3 p-3 h-100 bg-light">
+                    <div class="text-secondary small mb-1">
+                        Tidak Terjadi (TT)
+                    </div>
+                    <div class="fs-3 fw-bold text-success">
+                        <?= $distribusiKeterjadian['TT'] ?? 0 ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BELUM TERJADI -->
+            <div class="col-12 col-md-3">
+                <div class="border rounded-3 p-3 h-100 bg-light">
+                    <div class="text-secondary small mb-1">
+                        Belum Terjadi (BT)
+                    </div>
+                    <div class="fs-3 fw-bold text-secondary">
+                        <?= $distribusiKeterjadian['BT'] ?? 0 ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RISIKO BARU -->
+            <div class="col-12 col-md-3">
+                <div class="border rounded-3 p-3 h-100 bg-light">
+                    <div class="text-secondary small mb-1">
+                        Risiko Baru
+                    </div>
+                    <div class="fs-3 fw-bold text-primary">
+                       <?= $distribusiKeterjadian['RB'] ?? 0 ?>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
     <!-- FILTER STATUS -->
     <div class="er-summary-filters">
 
         <!-- TOTAL RTP -->
         <a href="<?= site_url('pemantauan-risiko') ?>"
-           class="er-summary-filter <?= empty($filter) ? 'is-active is-total' : '' ?>">
+            class="er-summary-filter <?= empty($filter) ? 'is-active is-total' : '' ?>">
 
             <span class="er-summary-filter-label">
                 Total RTP
@@ -103,7 +163,7 @@ $totalDistribusi = array_sum($distribusi ?? []);
 
         <!-- SELESAI -->
         <a href="<?= site_url('pemantauan-risiko?filter=Selesai') ?>"
-           class="er-summary-filter <?= $filter === 'Selesai' ? 'is-active pr-active-selesai' : '' ?>">
+            class="er-summary-filter <?= $filter === 'Selesai' ? 'is-active pr-active-selesai' : '' ?>">
 
             <span class="er-summary-dot pr-dot-selesai"></span>
 
@@ -118,7 +178,7 @@ $totalDistribusi = array_sum($distribusi ?? []);
 
         <!-- DALAM PROSES -->
         <a href="<?= site_url('pemantauan-risiko?filter=Dalam+Proses') ?>"
-           class="er-summary-filter <?= $filter === 'Dalam Proses' ? 'is-active pr-active-proses' : '' ?>">
+            class="er-summary-filter <?= $filter === 'Dalam Proses' ? 'is-active pr-active-proses' : '' ?>">
 
             <span class="er-summary-dot pr-dot-proses"></span>
 
@@ -133,7 +193,7 @@ $totalDistribusi = array_sum($distribusi ?? []);
 
         <!-- BELUM DILAKSANAKAN -->
         <a href="<?= site_url('pemantauan-risiko?filter=Belum+Dilaksanakan') ?>"
-           class="er-summary-filter <?= $filter === 'Belum Dilaksanakan' ? 'is-active pr-active-belum' : '' ?>">
+            class="er-summary-filter <?= $filter === 'Belum Dilaksanakan' ? 'is-active pr-active-belum' : '' ?>">
 
             <span class="er-summary-dot pr-dot-belum"></span>
 
@@ -148,7 +208,7 @@ $totalDistribusi = array_sum($distribusi ?? []);
 
         <!-- TERLAMBAT -->
         <a href="<?= site_url('pemantauan-risiko?filter=Terlambat') ?>"
-           class="er-summary-filter <?= $filter === 'Terlambat' ? 'is-active pr-active-terlambat' : '' ?>">
+            class="er-summary-filter <?= $filter === 'Terlambat' ? 'is-active pr-active-terlambat' : '' ?>">
 
             <span class="er-summary-dot pr-dot-terlambat"></span>
 

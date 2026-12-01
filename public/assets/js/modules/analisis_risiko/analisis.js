@@ -27,7 +27,7 @@ function arSetMode(mode) {
 
   const role = USER.role || "guest";
 
-  let isReadonly = false;
+  let isReadonly = false; 
 
   if (role === "ketua") {
     isReadonly = true;
@@ -239,14 +239,9 @@ function arBatal() {
   }
 }
 
-/* OPEN ROW — klik baris tabel */
-document.addEventListener("click", function (e) {
-  const row = e.target.closest(".ar-row");
-  if (!row) return;
+/* OPEN ROW — Fungsi yang dipanggil dari PHP */
+function openAnalisisRisiko(idIdentifikasi, idPenilaian = null) {
   window.AR_IS_BEDA_TIM = false;
-
-  const idIdentifikasi = row.dataset.identifikasi;
-  const idPenilaian = row.dataset.penilaian;
 
   arResetForm();
   bootstrap.Offcanvas.getOrCreateInstance(
@@ -254,28 +249,27 @@ document.addEventListener("click", function (e) {
   ).show();
 
   if (idPenilaian) {
+    // Jika sudah ada penilaian, buka mode VIEW
     arLoadDetail(idPenilaian).then(() => {
       arSetMode("view");
     });
   } else {
+    // Jika belum ada penilaian, buka mode CREATE
     document.getElementById("arIdIdentifikasi").value = idIdentifikasi;
     fetch(AR_URL.detailIdentifikasi(idIdentifikasi))
       .then((r) => r.json())
       .then((d) => {
         const currentUser = window.APP_USER || {};
         const isOperator = currentUser.role === "operator";
-
         const userTeamIds = arGetUserTeamIds(currentUser);
-
         const bolehAksesTim = userTeamIds.includes(String(d.id_tim));
 
         window.AR_IS_BEDA_TIM = isOperator && !bolehAksesTim;
         arPopulateInfo(d);
-
         arSetMode("create");
       });
   }
-});
+}
 
 /* PREVIEW SKOR RISIKO */
 function arLoadPreview() {

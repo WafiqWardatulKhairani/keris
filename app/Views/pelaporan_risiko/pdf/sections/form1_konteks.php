@@ -1,717 +1,386 @@
-<div class="report-section">
+<div class="report-section form1-print">
 
     <?php if (empty($form1)): ?>
-
-        <div class="empty-message">
-            Data Penetapan Konteks tidak ditemukan.
-        </div>
-
+        <div class="empty-message">Data Penetapan Konteks tidak ditemukan.</div>
     <?php else: ?>
-        <!-- ============================= -->
+
         <!-- I. LINGKUP -->
-        <!-- ============================= -->
+        <div style="margin-bottom: 12px;">
+            <!-- Bagian Judul I -->
+            <div style="font-weight: bold; font-size: 12pt; margin-bottom: 8px;">
+                <span style="display: inline-block; width: 35px;">I</span>Lingkup
+            </div>
+            <!-- Bagian Isi (Menggunakan trik Hanging Indent agar sejajar) -->
+            <div style="padding-left: 36px;">
+                <div style="margin-bottom: 4px;"><span style="display: inline-block; width: 120px;">Tahun</span>: <?= esc($tahun ?? '-') ?></div>
+                <div style="margin-bottom: 4px;"><span style="display: inline-block; width: 120px;">Unit Organisasi</span>: BPS Provinsi Riau</div>
+                <div style="margin-bottom: 4px;"><span style="display: inline-block; width: 120px;">Tim Kerja</span>: <?= esc($timkerja ?? '-') ?></div>
+                <div style="margin-bottom: 4px;"><span style="display: inline-block; width: 120px;">Kegiatan</span>: <?= esc($kegiatan ?? '-') ?></div>
+            </div>
+        </div>
 
-        <table class="form1-context-table form1-context-scope">
-            <colgroup>
-                <col style="width: 25px">
-                <col style="width: 150px">
-                <col style="width: 18px">
-                <col style="width: auto">
-            </colgroup>
-
-            <!-- I. LINGKUP -->
-            <tr>
-                <td class="form1-section-number">I</td>
-                <td colspan="4" class="form1-section-title">
-                    Lingkup
-                </td>
-            </tr>
-
-            <tr>
-                <td></td>
-                <td class="form1-label">Tahun</td>
-                <td class="form1-separator">:</td>
-                <td><?= esc($tahun ?? '-') ?></td>
-            </tr>
-
-            <tr>
-                <td></td>
-                <td class="form1-label">Unit Organisasi</td>
-                <td class="form1-separator">:</td>
-                <td>BPS Provinsi Riau</td>
-            </tr>
-
-            <tr>
-                <td></td>
-                <td class="form1-label">Tim Kerja</td>
-                <td class="form1-separator">:</td>
-                <td><?= esc($timkerja ?? '-') ?></td>
-            </tr>
-
-            <tr>
-                <td></td>
-                <td class="form1-label">Kegiatan</td>
-                <td class="form1-separator">:</td>
-                <td><?= esc($kegiatan ?? '-') ?></td>
-            </tr>
-        </table>
-
-        <!-- ============================= -->
         <!-- II. KONTEKS -->
-        <!-- ============================= -->
+        <div style="margin-top: 15px; margin-bottom: 15px;">
+            <!-- Bagian Judul II -->
+            <div style="font-weight: bold; font-size: 12pt; margin-bottom: 8px;">
+                <span style="display: inline-block; width: 35px;">II</span>Konteks
+            </div>
 
-        <table class="form1-context-table form1-context-main">
+            <div style="padding-left: 45px;">
+                <!-- Sub 1 -->
+                <div style="font-weight: bold; font-size: 11pt; margin-bottom: 5px;">1. Struktur Organisasi Penerapan Manajemen Risiko</div>
 
-            <colgroup>
-                <col style="width: 28px">
-                <col style="width: 28px">
-                <col style="width: 85px">
-                <col style="width: 18px">
-                <col style="width: auto">
-            </colgroup>
+                <!-- a. Pemilik -->
+                <div style="padding-left: 20px; margin-bottom: 4px;">a. Pemilik Risiko</div>
+                <div style="padding-left: 40px; margin-bottom: 10px;">
+                    <div style="margin-bottom: 4px;"><span style="display: inline-block; width: 80px;">Nama</span>: <?= esc($nama_pemilik ?? '-') ?></div>
+                    <div style="margin-bottom: 4px;"><span style="display: inline-block; width: 80px;">NIP</span>: <?= esc($nip_pemilik ?? '-') ?></div>
+                    <div style="margin-bottom: 4px;"><span style="display: inline-block; width: 80px;">Jabatan</span>: <?= esc($jabatan_pemilik ?? '-') ?></div>
+                </div>
 
+                <!-- b. Pengelola -->
+                <div style="padding-left: 20px; margin-bottom: 4px;">b. Pengelola Risiko</div>
+                <div style="padding-left: 40px; margin-bottom: 15px;">
+                    <div style="margin-bottom: 4px;"><span style="display: inline-block; width: 80px;">Nama</span>: <?= esc($nama_ketua ?? '-') ?></div>
+                    <div style="margin-bottom: 4px;"><span style="display: inline-block; width: 80px;">NIP</span>: <?= esc($nip_ketua ?? '-') ?></div>
+                    <div style="margin-bottom: 4px;"><span style="display: inline-block; width: 80px;">Jabatan</span>: Ketua Tim <?= esc($timkerja ?? '-') ?></div>
+                </div>
 
-            <!-- II. KONTEKS -->
-            <tr>
-                <td class="form1-section-number">II</td>
-                <td colspan="4" class="form1-section-title">
-                    Konteks
-                </td>
-            </tr>
+                <!-- Sub 2 -->
+                <div style="font-weight: bold; font-size: 11pt; margin-bottom: 5px;">2. Proses Bisnis dan Sasaran Kinerja</div>
 
-            <!-- 1. STRUKTUR ORGANISASI -->
-            <tr>
-                <td></td>
-                <td colspan="4" class="form1-subsection-title">
-                    1. Struktur Organisasi Penerapan Manajemen Risiko
-                </td>
-            </tr>
-
-            <!-- a. PEMILIK RISIKO -->
-            <tr>
-                <td></td>
-                <td class="form1-letter">a</td>
-                <td colspan="3" class="form1-role-title">
-                    Pemilik Risiko
-                </td>
-            </tr>
-
-            <tr>
-                <td></td>
-                <td></td>
-                <td class="form1-label">Nama</td>
-                <td class="form1-separator">:</td>
-                <td><?= esc($nama_pemilik ?? '-') ?></td>
-            </tr>
-
-            <tr>
-                <td></td>
-                <td></td>
-                <td class="form1-label">NIP</td>
-                <td class="form1-separator">:</td>
-                <td><?= esc($nip_pemilik ?? '-') ?></td>
-            </tr>
-
-            <tr>
-                <td></td>
-                <td></td>
-                <td class="form1-label">Jabatan</td>
-                <td class="form1-separator">:</td>
-                <td><?= esc($jabatan_pemilik ?? '-') ?></td>
-            </tr>
-
-            <!-- b. PENGELOLA RISIKO -->
-            <tr>
-                <td></td>
-                <td class="form1-letter">b</td>
-                <td colspan="3" class="form1-role-title">
-                    Pengelola Risiko
-                </td>
-            </tr>
-
-            <tr>
-                <td></td>
-                <td></td>
-                <td class="form1-label">Nama</td>
-                <td class="form1-separator">:</td>
-                <td><?= esc($nama_ketua ?? '-') ?></td>
-            </tr>
-
-            <tr>
-                <td></td>
-                <td></td>
-                <td class="form1-label">NIP</td>
-                <td class="form1-separator">:</td>
-                <td><?= esc($nip_ketua ?? '-') ?></td>
-            </tr>
-
-            <tr>
-                <td></td>
-                <td></td>
-                <td class="form1-label">Jabatan</td>
-                <td class="form1-separator">:</td>
-                <td>Ketua Tim <?= esc($timkerja ?? '-') ?></td>
-            </tr>
-
-            <!-- 2. PROSES BISNIS -->
-            <tr class="form1-process-title-row">
-                <td></td>
-                <td colspan="4" class="form1-subsection-title">
-                    2. Proses Bisnis dan Sasaran Kinerja
-                </td>
-            </tr>
-
-        </table>
-
-        <!-- PROSES BISNIS DAN SASARAN KINERJA-->
-        <table class="report-table form1-table">
-            <colgroup>
-                <col style="width: 6%">
-                <col style="width: 15%">
-                <col style="width: 22%">
-                <col style="width: 57%">
-            </colgroup>
-
-            <thead>
-
-                <tr>
-                    <th rowspan="2">No.</th>
-                    <th colspan="2">Proses Bisnis</th>
-                    <th rowspan="2">Sasaran Kinerja</th>
-                </tr>
-
-                <tr>
-                    <th>Jenis</th>
-                    <th>Tahapan</th>
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                <?php if (!empty($form1Proses)): ?>
-
-                    <?php
-                    $no = 1;
-                    ?>
-
-                    <?php foreach ($form1Proses as $row): ?>
-
+                <!-- Tabel Proses Bisnis -->
+                <table class="table-bordered" style="margin-top: 5px; margin-bottom: 15px; width: 100%;">
+                    <thead>
                         <tr>
-
-                            <td class="text-center">
-                                <?= $no++ ?>
-                            </td>
-
-                            <td class="text-center">
-                                <?= esc($row['jenis_proses'] ?? '-') ?>
-                            </td>
-
-                            <td>
-                                <?= esc($row['uraian_proses'] ?? '-') ?>
-                            </td>
-
-                            <td>
-                                <?= esc($row['sasaran_kinerja'] ?? '-') ?>
-                            </td>
-
+                            <th rowspan="2" style="width: 5%;">No.</th>
+                            <th colspan="2">Proses Bisnis</th>
+                            <th rowspan="2">Sasaran Kinerja</th>
                         </tr>
-
-                    <?php endforeach; ?>
-
-                <?php else: ?>
-
-                    <tr>
-                        <td colspan="4" class="text-center">
-                            Belum ada data proses bisnis.
-                        </td>
-                    </tr>
-
-                <?php endif; ?>
-
-            </tbody>
-
-        </table>
-
-        <!-- ============================= -->
-        <!-- 3. DAFTAR PEMANGKU KEPENTINGAN -->
-        <!-- ============================= -->
-        <div class="form1-stakeholder-caption">
-            3. Daftar pemangku kepentingan (internal maupun eksternal)
-        </div>
-
-        <table class="report-table form1-table form1-stakeholder-table">
-
-            <colgroup>
-                <col style="width: 6%">
-                <col style="width: 60%">
-                <col style="width: 34%">
-            </colgroup>
-
-            <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>Nama/Instansi</th>
-                    <th>Hubungan</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <?php if (!empty($form1Pemangku)): ?>
-                    <?php $no = 1; ?>
-                    <?php foreach ($form1Pemangku as $row): ?>
                         <tr>
-                            <td class="text-center"><?= $no++ ?></td>
-                            <td><?= esc($row['nama_instansi'] ?? $row['nama'] ?? '-') ?></td>
-                            <td><?= esc($row['hubungan'] ?? '-') ?></td>
+                            <th style="width: 15%;">Jenis</th>
+                            <th style="width: 25%;">Tahapan</th>
                         </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="3" class="text-center">
-                            Belum ada data pemangku kepentingan.
-                        </td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
+                    </thead>
+                    <tbody>
+                        <?php if (!empty($form1Proses)): $no = 1;
+                            foreach ($form1Proses as $row): ?>
+                                <tr>
+                                    <td style="text-align: center;"><?= $no++ ?></td>
+                                    <td style="text-align: center;"><?= esc($row['jenis_proses'] ?? '-') ?></td>
+                                    <td><?= esc($row['uraian_proses'] ?? '-') ?></td>
+                                    <td><?= esc($row['sasaran_kinerja'] ?? '-') ?></td>
+                                </tr>
+                            <?php endforeach;
+                        else: ?>
+                            <tr>
+                                <td colspan="4" style="text-align: center;">Belum ada data proses bisnis.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
 
-
-        <!-- ============================= -->
-        <!-- 4. DAFTAR PERATURAN -->
-        <!-- ============================= -->
-        <div class="form1-stakeholder-caption">
-            4. Daftar Peraturan Perundang-undangan yang Terkait
-        </div>
-
-        <table class="report-table form1-table form1-regulation-table">
-
-            <colgroup>
-                <col style="width: 6%">
-                <col style="width: 94%">
-            </colgroup>
-
-            <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>Nama Peraturan</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <?php if (!empty($form1Peraturan)): ?>
-                    <?php $no = 1; ?>
-                    <?php foreach ($form1Peraturan as $row): ?>
+                <!-- Sub 3 -->
+                <div style="font-weight: bold; font-size: 11pt; margin-bottom: 5px;">3. Daftar Pemangku Kepentingan (Internal maupun Eksternal)</div>
+                <table class="table-bordered" style="margin-top: 5px; margin-bottom: 15px; width: 100%;">
+                    <thead>
                         <tr>
-                            <td class="text-center"><?= $no++ ?></td>
-                            <td>
-                                <?= esc($row['nama_peraturan'] ?? $row['nama'] ?? '-') ?>
-                            </td>
+                            <th style="width: 5%;">No.</th>
+                            <th style="width: 60%;">Nama/Instansi</th>
+                            <th>Hubungan</th>
                         </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="2" class="text-center">
-                            Belum ada data peraturan perundang-undangan.
-                        </td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
+                    </thead>
+                    <tbody>
+                        <?php if (!empty($form1Pemangku)): $no = 1;
+                            foreach ($form1Pemangku as $row): ?>
+                                <tr>
+                                    <td style="text-align: center;"><?= $no++ ?></td>
+                                    <td><?= esc($row['nama_instansi'] ?? $row['nama'] ?? '-') ?></td>
+                                    <td><?= esc($row['hubungan'] ?? '-') ?></td>
+                                </tr>
+                            <?php endforeach;
+                        else: ?>
+                            <tr>
+                                <td colspan="3" style="text-align: center;">Belum ada data pemangku kepentingan.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
 
-        <!-- ============================= -->
-        <!-- 5. ANALISIS SWOT DAN PESTLE -->
-        <!-- ============================= -->
-
-        <div class="form1-analysis-section">
-
-            <div class="form1-analysis-heading">
-                5. Analisis SWOT dan PESTLE
-            </div>
-
-            <!-- ANALISIS PESTLE -->
-            <div class="form1-analysis-subheading">
-                <span>a</span>
-                <span>Analisis PESTLE</span>
-            </div>
-
-            <div class="form1-analysis-description">
-                Memetakan faktor lingkungan, terutama faktor eksternal
-                ke dalam enam dimensi berikut:
-            </div>
-
-            <div class="form1-analysis-steps">
-                <strong><i>Tahap pelaksanaan:</i></strong>
-                <ol>
-                    <li><i>Mengumpulkan bahan acuan berupa RENSTRA, kebijakan internal, dan laporan evaluasi.</i></li>
-                    <li><i>Mengelompokkan setiap isu yang teridentifikasi ke dalam salah satu dari enam dimensi.</i></li>
-                    <li><i>Menilai tingkat relevansi dan dampak setiap faktor terhadap sasaran Unit Organisasi.</i></li>
-                    <li><i>Memetakan hasil analisis sebagai dasar penetapan konteks.</i></li>
-                </ol>
-            </div>
-
-            <!-- TABEL PESTLE -->
-            <table class="report-table form1-analysis-table">
-                <colgroup>
-                    <col style="width: 18%">
-                    <col style="width: 82%">
-                </colgroup>
-                <tbody>
-                    <?php
-                    $pestleLabels = [
-                        'political'     => 'Politic',
-                        'economic'      => 'Economic',
-                        'social'        => 'Social',
-                        'technological' => 'Technology',
-                        'legal'         => 'Legal',
-                        'environmental' => 'Environment',
-                    ];
-                    ?>
-
-                    <?php foreach ($pestleLabels as $key => $label): ?>
+                <!-- Sub 4 -->
+                <div style="font-weight: bold; font-size: 11pt; margin-bottom: 5px;">4. Daftar Peraturan Perundang-undangan yang Terkait</div>
+                <table class="table-bordered" style="margin-top: 5px; margin-bottom: 15px; width: 100%;">
+                    <thead>
                         <tr>
-                            <th class="form1-analysis-label">
-                                <?= esc($label) ?>
-                            </th>
-                            <td>
-                                <div class="form1-analysis-content">
-                                    <?php
-                                    $items = $form1Pestle[$key] ?? [];
-                                    ?>
+                            <th style="width: 5%;">No.</th>
+                            <th>Nama Peraturan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (!empty($form1Peraturan)): $no = 1;
+                            foreach ($form1Peraturan as $row): ?>
+                                <tr>
+                                    <td style="text-align: center;"><?= $no++ ?></td>
+                                    <td><?= esc($row['nama_peraturan'] ?? $row['nama'] ?? '-') ?></td>
+                                </tr>
+                            <?php endforeach;
+                        else: ?>
+                            <tr>
+                                <td colspan="2" style="text-align: center;">Belum ada data peraturan.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
 
+                <!-- Sub 5 -->
+                <div style="font-weight: bold; font-size: 11pt; margin-bottom: 5px;">5. Analisis SWOT dan PESTLE</div>
+
+                <div style="padding-left: 20px; margin-bottom: 5px;">a. Analisis PESTLE</div>
+                <div style="padding-left: 40px; margin-bottom: 10px;">
+                    <p style="margin: 0 0 5px 0;">Memetakan faktor lingkungan, terutama faktor eksternal ke dalam enam dimensi berikut:</p>
+                    <p style="margin: 0 0 3px 0; font-style: italic; font-weight: bold;">Tahap pelaksanaan:</p>
+                    <ol style="margin: 0; padding-left: 20px; font-style: italic; line-height: 1.3;">
+                        <li>Mengumpulkan bahan acuan berupa RENSTRA, kebijakan internal, dan laporan evaluasi.</li>
+                        <li>Mengelompokkan setiap isu yang teridentifikasi ke dalam salah satu dari enam dimensi.</li>
+                        <li>Menilai tingkat relevansi dan dampak setiap faktor terhadap sasaran Unit Organisasi.</li>
+                        <li>Memetakan hasil analisis sebagai dasar penetapan konteks.</li>
+                    </ol>
+                </div>
+
+                <table class="table-bordered analysis-table" style="margin-bottom: 15px; margin-top: 5px; width: 100%;">
+                    <tbody>
+                        <?php
+                        $pestleLabels = [
+                            'political'     => 'Politic',
+                            'economic'      => 'Economic',
+                            'social'        => 'Social',
+                            'technological' => 'Technology',
+                            'legal'         => 'Legal',
+                            'environmental' => 'Environment',
+                        ];
+                        foreach ($pestleLabels as $key => $label):
+                            $items = $form1Pestle[$key] ?? [];
+                        ?>
+                            <tr>
+                                <th style="width: 20%; text-align: left; padding-left: 10px;"><?= esc($label) ?></th>
+                                <td style="text-align: left;">
                                     <?php if (is_array($items) && !empty($items)): ?>
                                         <?php foreach ($items as $item): ?>
                                             <?= esc(is_array($item) ? ($item['uraian'] ?? $item['isi'] ?? '') : $item) ?><br>
                                         <?php endforeach; ?>
-                                    <?php else: ?>
-                                        -
-                                    <?php endif; ?>
-                                </div>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+                                        <?php else: ?>-<?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
 
-            <!-- ANALISIS SWOT -->
-            <div class="form1-analysis-subheading form1-swot-heading">
-                <span>b</span>
-                <span>Analisis SWOT</span>
-            </div>
+                <div style="padding-left: 20px; margin-bottom: 5px;">b. Analisis SWOT</div>
+                <div style="padding-left: 40px; margin-bottom: 10px;">
+                    <p style="margin: 0;">Memetakan kondisi internal organisasi.</p>
+                </div>
 
-            <div class="form1-analysis-description">
-                Memetakan kondisi internal organisasi.
-            </div>
-
-            <!-- TABEL SWOT -->
-            <table class="report-table form1-analysis-table form1-swot-table">
-                <colgroup>
-                    <col style="width: 18%">
-                    <col style="width: 82%">
-                </colgroup>
-                <tbody>
-                    <?php
-                    $swotLabels = [
-                        'strength'    => 'Strength',
-                        'weakness'    => 'Weakness',
-                        'opportunity' => 'Opportunity',
-                        'threat'      => 'Threat',
-                    ];
-                    ?>
-
-                    <?php foreach ($swotLabels as $key => $label): ?>
-                        <tr>
-                            <th class="form1-analysis-label">
-                                <?= esc($label) ?>
-                            </th>
-                            <td>
-                                <div class="form1-analysis-content">
-                                    <?php
-                                    $items = $form1Swot[$key] ?? [];
-                                    ?>
-
+                <table class="table-bordered analysis-table" style="margin-top: 5px; width: 100%;">
+                    <tbody>
+                        <?php
+                        $swotLabels = [
+                            'strength'    => 'Strength',
+                            'weakness'    => 'Weakness',
+                            'opportunity' => 'Opportunity',
+                            'threat'      => 'Threat',
+                        ];
+                        foreach ($swotLabels as $key => $label):
+                            $items = $form1Swot[$key] ?? [];
+                        ?>
+                            <tr>
+                                <th style="width: 20%; text-align: left; padding-left: 10px;"><?= esc($label) ?></th>
+                                <td style="text-align: left;">
                                     <?php if (is_array($items) && !empty($items)): ?>
                                         <?php foreach ($items as $item): ?>
                                             <?= esc(is_array($item) ? ($item['uraian'] ?? $item['isi'] ?? '') : $item) ?><br>
                                         <?php endforeach; ?>
-                                    <?php else: ?>
-                                        -
-                                    <?php endif; ?>
-                                </div>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-
+                                        <?php else: ?>-<?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <!-- ============================= -->
         <!-- III. KRITERIA -->
-        <!-- ============================= -->
-        <div class="form1-criteria-new-page">
-            <table class="form1-context-table">
-                <tr>
-                    <td class="form1-section-number">III</td>
-                    <td colspan="3" class="form1-section-title">
-                        Kriteria
-                    </td>
-                </tr>
+        <div style="font-weight: bold; font-size: 12pt; margin-bottom: 8px;">
+            <span style="display: inline-block; width: 35px;">III</span>Kriteria
+        </div>
 
-                <!-- KRITERIA KEMUNGKINAN -->
-                <tr>
-                    <td></td>
-                    <td class="form1-letter">a</td>
-                    <td colspan="2" class="form1-role-title">
-                        Level Kriteria Kemungkinan
-                    </td>
-                </tr>
-            </table>
+        <div style="padding-left: 45px;">
+            <!-- a. Kriteria Kemungkinan -->
+            <div style="padding-left: 20px; margin-bottom: 5px;">a. Level Kriteria Kemungkinan</div>
 
-            <!-- TABEL KRITERIA KEMUNGKINAN -->
-            <table class="report-table form1-criteria-table">
-                <colgroup>
-                    <col style="width: 28%">
-                    <col style="width: 23%">
-                    <col style="width: 49%">
-                </colgroup>
-
+            <table class="table-bordered" style="margin-top: 5px; margin-bottom: 15px; width: 100%;">
                 <thead>
                     <tr>
-                        <th rowspan="2">Level Kemungkinan</th>
+                        <th rowspan="2" style="width: 30%;">Level Kemungkinan</th>
                         <th colspan="2">Kriteria Kemungkinan</th>
                     </tr>
                     <tr>
-                        <th>Persentase</th>
-                        <th>Jumlah Frekuensi Kemungkinan terjadi dalam 1 Periode</th>
+                        <th style="width: 20%;">Persentase</th>
+                        <th>Jumlah Frekuensi dalam 1 Periode</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     <tr>
                         <td>Hampir Tidak Terjadi (1)</td>
-                        <td class="text-center">x ≤ 5%</td>
-                        <td class="text-center">
-                            Sangat jarang : &lt;2 kali dalam 1 tahun
-                        </td>
+                        <td style="text-align: center;">x ≤ 5%</td>
+                        <td style="text-align: center;">Sangat jarang: &lt;2 kali/tahun</td>
                     </tr>
-
                     <tr>
                         <td>Jarang Terjadi (2)</td>
-                        <td class="text-center">5% &lt; x ≤ 10%</td>
-                        <td class="text-center">
-                            Jarang : 2 kali s.d 5 kali dalam 1 tahun
-                        </td>
+                        <td style="text-align: center;">5% &lt; x ≤ 10%</td>
+                        <td style="text-align: center;">Jarang: 2–5 kali/tahun</td>
                     </tr>
-
                     <tr>
                         <td>Kadang Terjadi (3)</td>
-                        <td class="text-center">10% &lt; x ≤ 20%</td>
-                        <td class="text-center">
-                            Cukup sering : 6 s.d 9 kali dalam 1 tahun
-                        </td>
+                        <td style="text-align: center;">10% &lt; x ≤ 20%</td>
+                        <td style="text-align: center;">Cukup sering: 6–9 kali/tahun</td>
                     </tr>
-
                     <tr>
                         <td>Sering Terjadi (4)</td>
-                        <td class="text-center">20% &lt; x ≤ 50%</td>
-                        <td class="text-center">
-                            Sering : 10 kali s.d 12 kali dalam 1 tahun
-                        </td>
+                        <td style="text-align: center;">20% &lt; x ≤ 50%</td>
+                        <td style="text-align: center;">Sering: 10–12 kali/tahun</td>
                     </tr>
-
                     <tr>
                         <td>Hampir Pasti Terjadi (5)</td>
-                        <td class="text-center">x &gt; 50%</td>
-                        <td class="text-center">
-                            Sangat sering : &gt;12 kali dalam 1 tahun
-                        </td>
+                        <td style="text-align: center;">x &gt; 50%</td>
+                        <td style="text-align: center;">Sangat sering: &gt;12 kali/tahun</td>
                     </tr>
                 </tbody>
             </table>
 
-            <!-- PENJELASAN KRITERIA KEMUNGKINAN -->
-            <table class="form1-context-table form1-criteria-note">
-                <tr>
-                    <td></td>
-                    <td colspan="3">
-                        Penggunaan Kriteria Kemungkinan ditentukan oleh pemilik risiko
-                        dengan pertimbangan sebagai berikut:
-                        <br>
-                        (1) Persentase digunakan apabila terdapat populasi yang jelas atas kegiatan tersebut.
-                        <br>
-                        (2) Jumlah digunakan apabila populasi tidak dapat ditemukan.
-                    </td>
-                </tr>
-            </table>
+            <div style="font-size: 10pt; margin-bottom: 15px; line-height: 1.3;">
+                Penggunaan Kriteria Kemungkinan ditentukan oleh pemilik risiko dengan pertimbangan:
+                <br>(1) Persentase digunakan apabila terdapat populasi yang jelas atas kegiatan tersebut.
+                <br>(2) Jumlah digunakan apabila populasi tidak dapat ditemukan.
+            </div>
 
-            <!-- KRITERIA DAMPAK -->
-            <table class="form1-context-table">
-                <tr>
-                    <td></td>
-                    <td class="form1-letter">b</td>
-                    <td colspan="2" class="form1-role-title">
-                        Level Kriteria Dampak
-                    </td>
-                </tr>
-            </table>
+            <!-- b. Kriteria Dampak -->
+            <div style="padding-left: 20px; margin-bottom: 5px;">b. Level Kriteria Dampak</div>
 
-            <!-- TABEL KRITERIA DAMPAK -->
-            <table class="report-table form1-criteria-table">
-                <colgroup>
-                    <col style="width: 28%">
-                    <col style="width: 72%">
-                </colgroup>
-
+            <table class="table-bordered" style="margin-top: 5px; margin-bottom: 20px; width: 100%;">
                 <thead>
                     <tr>
-                        <th>Level Dampak</th>
+                        <th style="width: 30%;">Level Dampak</th>
                         <th>Kriteria Dampak</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     <tr>
                         <td>Tidak Signifikan (1)</td>
-                        <td class="text-center">
-                            Pengaruh terhadap capaian tujuan sangat rendah
-                        </td>
+                        <td style="text-align: center;">Pengaruh terhadap capaian tujuan sangat rendah</td>
                     </tr>
-
                     <tr>
                         <td>Minor (2)</td>
-                        <td class="text-center">
-                            Pengaruh terhadap capaian tujuan rendah
-                        </td>
+                        <td style="text-align: center;">Pengaruh terhadap capaian tujuan rendah</td>
                     </tr>
-
                     <tr>
                         <td>Moderat (3)</td>
-                        <td class="text-center">
-                            Pengaruh terhadap capaian tujuan sedang
-                        </td>
+                        <td style="text-align: center;">Pengaruh terhadap capaian tujuan sedang</td>
                     </tr>
-
                     <tr>
                         <td>Signifikan (4)</td>
-                        <td class="text-center">
-                            Pengaruh terhadap capaian tujuan besar
-                        </td>
+                        <td style="text-align: center;">Pengaruh terhadap capaian tujuan besar</td>
                     </tr>
-
                     <tr>
                         <td>Sangat Signifikan (5)</td>
-                        <td class="text-center">
-                            Pengaruh terhadap capaian tujuan sangat besar
-                        </td>
+                        <td style="text-align: center;">Pengaruh terhadap capaian tujuan sangat besar</td>
                     </tr>
                 </tbody>
             </table>
-        </div>
 
-        <!-- ============================= -->
-        <!-- c. MATRIKS ANALISIS RISIKO -->
-        <!-- ============================= -->
+            <!-- c. Matriks Analisis Risiko -->
+            <div style="font-weight: bold; font-size: 11pt; margin-bottom: 5px;">c. Matriks Analisis Risiko</div>
 
-        <div class="form1-risk-matrix-section">
-
-            <div class="form1-subsection-title">
-                c. Matriks Analisis Risiko
-            </div>
-
-            <table class="report-table form1-risk-matrix">
+            <table class="table-bordered risk-matrix" style="margin-bottom: 20px; margin-top: 5px; width: 100%;">
                 <colgroup>
-                    <col style="width: 8%">
-                    <col style="width: 6%">
-                    <col style="width: 20%">
-                    <col style="width: 13.2%">
-                    <col style="width: 13.2%">
-                    <col style="width: 13.2%">
-                    <col style="width: 13.2%">
-                    <col style="width: 13.2%">
+                    <col style="width: 8%;">
+                    <col style="width: 6%;">
+                    <col style="width: 20%;">
+                    <col style="width: 13.2%;">
+                    <col style="width: 13.2%;">
+                    <col style="width: 13.2%;">
+                    <col style="width: 13.2%;">
+                    <col style="width: 13.2%;">
                 </colgroup>
-
                 <thead>
                     <tr>
-                        <th rowspan="3" colspan="3" class="matrix-title">
-                            MATRIKS<br>ANALISIS<br>RISIKO
-                        </th>
-                        <th colspan="5">DAMPAK</th>
+                        <th rowspan="3" colspan="3" class="header-green">MATRIKS<br>ANALISIS<br>RISIKO</th>
+                        <th colspan="5" class="header-green">DAMPAK</th>
                     </tr>
                     <tr>
-                        <th>1</th>
-                        <th>2</th>
-                        <th>3</th>
-                        <th>4</th>
-                        <th>5</th>
+                        <th class="header-green">1</th>
+                        <th class="header-green">2</th>
+                        <th class="header-green">3</th>
+                        <th class="header-green">4</th>
+                        <th class="header-green">5</th>
                     </tr>
                     <tr>
-                        <th>Tidak Signifikan</th>
-                        <th>Minor</th>
-                        <th>Moderat</th>
-                        <th>Signifikan</th>
-                        <th>Sangat<br>Signifikan</th>
+                        <th class="bg-white" style="font-size: 8pt;">Tidak<br>Signifikan</th>
+                        <th class="bg-white" style="font-size: 8pt;">Minor</th>
+                        <th class="bg-white" style="font-size: 8pt;">Moderat</th>
+                        <th class="bg-white" style="font-size: 8pt;">Signifikan</th>
+                        <th class="bg-white" style="font-size: 8pt;">Sangat<br>Signifikan</th>
                     </tr>
                 </thead>
-
                 <tbody>
+                    <!-- Baris 5 -->
                     <tr>
-                        <th rowspan="5" class="matrix-probability">
-                            <svg width="100%" height="220" viewBox="0 0 80 220"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <text x="40" y="110"
-                                    transform="rotate(-90 40 110)"
-                                    text-anchor="middle"
-                                    dominant-baseline="middle"
-                                    font-size="14"
-                                    font-weight="bold"
-                                    fill="#000">
-                                    KEMUNGKINAN
-                                </text>
-                            </svg>
+                        <th rowspan="5" class="header-green" style="padding: 0;">
+                            <div style="font-size: 10pt; font-weight: bold; line-height: 1.1; text-align: center; padding: 5px 0;">
+                                K<br>E<br>M<br>U<br>N<br>G<br>K<br>I<br>N<br>A<br>N
+                            </div>
                         </th>
-                        <th>5</th>
-                        <th>Hampir Pasti Terjadi</th>
+                        <th class="bg-white">5</th>
+                        <th class="bg-white" style="font-size: 8pt;">Hampir Pasti Terjadi</th>
                         <td class="risk-green">9</td>
                         <td class="risk-yellow">15</td>
                         <td class="risk-orange">18</td>
                         <td class="risk-red">23</td>
                         <td class="risk-red">25</td>
                     </tr>
-
+                    <!-- Baris 4 -->
                     <tr>
-                        <th>4</th>
-                        <th>Sering Terjadi</th>
+                        <th class="bg-white">4</th>
+                        <th class="bg-white" style="font-size: 8pt;">Sering Terjadi</th>
                         <td class="risk-green">6</td>
                         <td class="risk-yellow">12</td>
                         <td class="risk-orange">16</td>
                         <td class="risk-orange">19</td>
                         <td class="risk-red">24</td>
                     </tr>
-
+                    <!-- Baris 3 -->
                     <tr>
-                        <th>3</th>
-                        <th>Kadang Terjadi</th>
+                        <th class="bg-white">3</th>
+                        <th class="bg-white" style="font-size: 8pt;">Kadang Terjadi</th>
                         <td class="risk-blue">4</td>
                         <td class="risk-green">10</td>
                         <td class="risk-yellow">14</td>
                         <td class="risk-orange">17</td>
                         <td class="risk-red">22</td>
                     </tr>
-
+                    <!-- Baris 2 -->
                     <tr>
-                        <th>2</th>
-                        <th>Jarang Terjadi</th>
+                        <th class="bg-white">2</th>
+                        <th class="bg-white" style="font-size: 8pt;">Jarang Terjadi</th>
                         <td class="risk-blue">2</td>
                         <td class="risk-green">7</td>
                         <td class="risk-yellow">11</td>
                         <td class="risk-yellow">13</td>
                         <td class="risk-red">21</td>
                     </tr>
-
+                    <!-- Baris 1 -->
                     <tr>
-                        <th>1</th>
-                        <th>Hampir Tidak Terjadi</th>
+                        <th class="bg-white">1</th>
+                        <th class="bg-white" style="font-size: 8pt;">Hampir Tidak Terjadi</th>
                         <td class="risk-blue">1</td>
                         <td class="risk-blue">3</td>
                         <td class="risk-blue">5</td>
@@ -721,98 +390,59 @@
                 </tbody>
             </table>
 
-        </div>
-
-
-        <!-- ============================= -->
-        <!-- d. SELERA RISIKO -->
-        <!-- ============================= -->
-
-        <div class="form1-risk-appetite">
-
-            <div class="form1-subsection-title">
-                d. Selera Risiko
+            <!-- d. Selera Risiko -->
+            <div style="font-weight: bold; font-size: 11pt; margin-bottom: 5px;">d. Selera Risiko</div>
+            <div style="font-size: 10pt; line-height: 1.3; margin-bottom: 15px;">
+                1) Risiko pada level rendah dan sangat rendah dapat diterima dan tidak perlu dilakukan proses mitigasi risiko.<br>
+                2) Risiko dengan level sedang hingga sangat tinggi harus ditangani untuk menurunkan level risikonya.
             </div>
 
-            <div class="risk-appetite-text">
-                1) Risiko pada level rendah dan sangat rendah dapat diterima
-                dan tidak perlu dilakukan proses mitigasi risiko.
-            </div>
-
-            <div class="risk-appetite-text">
-                2) Risiko dengan level sedang hingga sangat tinggi harus
-                ditangani untuk menurunkan level risikonya.
-            </div>
-
-        </div>
-
-
-        <!-- ============================= -->
-        <!-- TABEL LEVEL RISIKO -->
-        <!-- ============================= -->
-
-        <div class="form1-risk-level-section">
-
-            <div class="form1-risk-level-title">
-                Tabel Level Risiko
-            </div>
-
-            <table class="report-table form1-risk-level-table">
-                <colgroup>
-                    <col style="width: 13%">
-                    <col style="width: 25%">
-                    <col style="width: 18%">
-                    <col style="width: 44%">
-                </colgroup>
-
+            <!-- Tabel Level Risiko -->
+            <div style="font-weight: bold; font-size: 11pt; margin-top: 15px; margin-bottom: 5px;">Tabel Level Risiko</div>
+            <table class="table-bordered" style="margin-top: 5px; width: 100%;">
                 <thead>
                     <tr>
-                        <th>Warna</th>
-                        <th>Level Risiko</th>
-                        <th>Besaran Risiko</th>
+                        <th style="width: 15%;">Warna</th>
+                        <th style="width: 25%;">Level Risiko</th>
+                        <th style="width: 15%;">Besaran Risiko</th>
                         <th>Tindakan Yang Diambil</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     <tr>
-                        <td class="risk-blue">Biru</td>
+                        <td class="risk-blue" style="text-align: center;">Biru</td>
                         <td>Sangat Rendah (1)</td>
-                        <td>1 - 5</td>
+                        <td style="text-align: center;">1 – 5</td>
                         <td>Tidak Diperlukan Tindakan</td>
                     </tr>
-
                     <tr>
-                        <td class="risk-green">Hijau</td>
+                        <td class="risk-green" style="text-align: center;">Hijau</td>
                         <td>Rendah (2)</td>
-                        <td>6 - 10</td>
+                        <td style="text-align: center;">6 – 10</td>
                         <td>Diambil Tindakan Jika Diperlukan</td>
                     </tr>
-
                     <tr>
-                        <td class="risk-yellow">Kuning</td>
+                        <td class="risk-yellow" style="text-align: center;">Kuning</td>
                         <td>Sedang (3)</td>
-                        <td>11 - 14</td>
+                        <td style="text-align: center;">11 – 14</td>
                         <td>Diambil Tindakan Jika Sumber Daya Tersedia</td>
                     </tr>
-
                     <tr>
-                        <td class="risk-orange">Oranye</td>
+                        <td class="risk-orange" style="text-align: center;">Oranye</td>
                         <td>Tinggi (4)</td>
-                        <td>15 - 19</td>
+                        <td style="text-align: center;">15 – 19</td>
                         <td>Diperlukan Tindakan Untuk Mengelola Risiko</td>
                     </tr>
-
                     <tr>
-                        <td class="risk-red">Merah</td>
+                        <td class="risk-red" style="text-align: center;">Merah</td>
                         <td>Sangat Tinggi (5)</td>
-                        <td>20 - 25</td>
+                        <td style="text-align: center;">20 – 25</td>
                         <td>Diperlukan Tindakan Segera Untuk Mengelola Risiko</td>
                     </tr>
                 </tbody>
             </table>
 
         </div>
-    <?php endif; ?>
 
+    <?php endif; ?>
 </div>

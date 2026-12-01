@@ -20,7 +20,7 @@ class PemantauanRisikoController extends BaseController
         $this->db              = \Config\Database::connect();
     }
 
-    private function getSummary(): array
+    private function getSummary(int $triwulan = 1): array
     {
         $globalTahun    = session('global_tahun');
         $globalTim      = session('global_id_tim');
@@ -54,7 +54,58 @@ class PemantauanRisikoController extends BaseController
 
         $totalSudahDipantau = $totalRtp - ($distribusi['Belum Dilaksanakan'] ?? 0);
 
-        return compact('totalRtp', 'totalSudahDipantau', 'distribusi');
+        // Distribusi keterjadian risiko berdasarkan triwulan
+        $keterjadian = [
+            'T'  => 0,
+            'TT' => 0,
+            'BT' => 0,
+            'RB' => 0,
+        ];
+
+        $qKeterjadian = $this->db->table('pemantauan_keterjadian_risiko pkr')
+            ->select('pkr.keterjadian_risiko, COUNT(DISTINCT pkr.id_identifikasi) AS jumlah')
+            ->join(
+                'identifikasi_risiko ir',
+                'ir.id_identifikasi = pkr.id_identifikasi'
+            )
+            ->join(
+                'konteks_proses_bisnis kpb',
+                'kpb.id_konteks_proses = ir.id_konteks_proses'
+            )
+            ->join(
+                'konteks k',
+                'k.id_konteks = kpb.id_konteks'
+            )
+            ->where('pkr.tahun', $globalTahun)
+            ->where('pkr.triwulan', $triwulan);
+
+        if ($globalTim) {
+            $qKeterjadian->where('k.id_tim', $globalTim);
+        }
+
+        if ($globalKegiatan) {
+            $qKeterjadian->where('k.id_kegiatan', $globalKegiatan);
+        }
+
+        $hasilKeterjadian = $qKeterjadian
+            ->groupBy('pkr.keterjadian_risiko')
+            ->get()
+            ->getResultArray();
+
+        foreach ($hasilKeterjadian as $row) {
+            $status = $row['keterjadian_risiko'];
+
+            if (isset($keterjadian[$status])) {
+                $keterjadian[$status] = (int) $row['jumlah'];
+            }
+        }
+
+        return compact(
+            'totalRtp',
+            'totalSudahDipantau',
+            'distribusi',
+            'keterjadian'
+        );
     }
 
     private function validateTimAccessByRtp($idRtp): bool
@@ -139,7 +190,6 @@ class PemantauanRisikoController extends BaseController
         return in_array((string) $row->id_tim, array_map('strval', $userTim), true);
     }
 
-
     public function updateKeterjadian()
     {
         $idIdentifikasi = $this->request->getPost('id_identifikasi');
@@ -151,13 +201,15 @@ class PemantauanRisikoController extends BaseController
         $tahun = session()->get('global_tahun');
 
         // Validasi input
+        $idIdentifikasiValid = filter_var($idIdentifikasi, FILTER_VALIDATE_INT);
+        $triwulanValid       = filter_var($triwulan, FILTER_VALIDATE_INT);
+
         if (
-            !is_numeric($idIdentifikasi) ||
-            !in_array($keterjadian, ['T', 'TT', 'BT'], true) ||
-            !is_numeric($triwulan) ||
-            !in_array((int) $triwulan, [1, 2, 3, 4], true) ||
-            !is_numeric($jumlah) ||
-            (int) $jumlah < 0 ||
+            $idIdentifikasiValid === false ||
+            $idIdentifikasiValid <= 0 ||
+            !in_array($keterjadian, ['T', 'TT', 'BT', 'RB'], true) ||
+            $triwulanValid === false ||
+            !in_array($triwulanValid, [1, 2, 3, 4], true) ||
             empty($tahun)
         ) {
             return $this->response->setJSON([
@@ -166,10 +218,25 @@ class PemantauanRisikoController extends BaseController
             ]);
         }
 
-        $idIdentifikasi = (int) $idIdentifikasi;
-        $triwulan       = (int) $triwulan;
+        $idIdentifikasi = $idIdentifikasiValid;
+        $triwulan       = $triwulanValid;
         $tahun          = (int) $tahun;
-        $jumlah         = $keterjadian === 'T' ? (int) $jumlah : 0;
+
+        // Validasi jumlah hanya jika risiko terjadi
+        if ($keterjadian === 'T') {
+            if (
+                !is_numeric($jumlah) ||
+                (int) $jumlah < 0 ||
+                (float) $jumlah !== (float) (int) $jumlah
+            ) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Jumlah keterjadian harus berupa bilangan bulat minimal 0.'
+                ]);
+            }
+        }
+
+        $jumlah = $keterjadian === 'T' ? (int) $jumlah : 0;
 
         // Pastikan risiko termasuk tim yang boleh diakses
         if (!$this->validateTimAccessByRisiko($idIdentifikasi)) {
@@ -179,35 +246,61 @@ class PemantauanRisikoController extends BaseController
             ]);
         }
 
-        $table = $this->db->table('pemantauan_keterjadian_risiko');
+        $now = date('Y-m-d H:i:s');
 
-        // Cek apakah data untuk risiko, tahun, dan triwulan ini sudah ada
-        $existing = $table
-            ->where('id_identifikasi', $idIdentifikasi)
-            ->where('tahun', $tahun)
-            ->where('triwulan', $triwulan)
-            ->get()
-            ->getRowArray();
+        try {
+            $saved = $this->db->query(
+                "
+                INSERT INTO pemantauan_keterjadian_risiko (
+                    id_identifikasi,
+                    tahun,
+                    triwulan,
+                    keterjadian_risiko,
+                    jumlah_keterjadian,
+                    created_at,
+                    updated_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
 
-        $data = [
-            'keterjadian_risiko' => $keterjadian,
-            'jumlah_keterjadian' => $jumlah,
-            'updated_at'         => date('Y-m-d H:i:s'),
-        ];
+                ON CONFLICT (id_identifikasi, tahun, triwulan)
+                DO UPDATE SET
+                    keterjadian_risiko = EXCLUDED.keterjadian_risiko,
+                    jumlah_keterjadian = EXCLUDED.jumlah_keterjadian,
+                    updated_at = EXCLUDED.updated_at
+                ",
+                [
+                    $idIdentifikasi,
+                    $tahun,
+                    $triwulan,
+                    $keterjadian,
+                    $jumlah,
+                    $now,
+                    $now
+                ]
+            );
 
-        if ($existing) {
-            $table
-                ->where('id_identifikasi', $idIdentifikasi)
-                ->where('tahun', $tahun)
-                ->where('triwulan', $triwulan)
-                ->update($data);
-        } else {
-            $data['id_identifikasi'] = $idIdentifikasi;
-            $data['tahun']           = $tahun;
-            $data['triwulan']        = $triwulan;
-            $data['created_at']      = date('Y-m-d H:i:s');
+            if (!$saved) {
+                log_message(
+                    'error',
+                    'Gagal menyimpan data keterjadian risiko: '
+                        . json_encode($this->db->error())
+                );
 
-            $table->insert($data);
+                return $this->response->setStatusCode(500)->setJSON([
+                    'success' => false,
+                    'message' => 'Data keterjadian gagal disimpan.'
+                ]);
+            }
+        } catch (\Throwable $e) {
+            log_message(
+                'error',
+                'Exception updateKeterjadian: ' . $e->getMessage()
+            );
+
+            return $this->response->setStatusCode(500)->setJSON([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat menyimpan data keterjadian.'
+            ]);
         }
 
         return $this->response->setJSON([
@@ -239,6 +332,7 @@ class PemantauanRisikoController extends BaseController
         // Status pemantauan RTP
         $statusCase = "
         CASE
+            WHEN rtp.id_rtp IS NULL THEN NULL
             WHEN pm.realisasi_waktu IS NOT NULL
             AND pm.realisasi_waktu::date >
                 (
@@ -371,86 +465,40 @@ class PemantauanRisikoController extends BaseController
             ->groupBy('ir.id_identifikasi')
             ->orderBy('MAX(pr.nilai_risiko)', 'DESC')
             ->orderBy('ir.id_identifikasi', 'ASC');
-
         if ($filter !== 'semua') {
-            $qIds->where("($statusCase) =", $filter, false);
+            $qIds->where("$statusCase = " . $this->db->escape($filter), null, false);
         }
 
         $riskRows = $qIds->get()->getResultArray();
 
+
         /*
-|--------------------------------------------------------------------------
-| PAGINATION BERDASARKAN JUMLAH RTP
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | PAGINATION BERDASARKAN KELOMPOK RISIKO
+        |--------------------------------------------------------------------------
+        */
 
-        $pages = [];
-        $currentPageIds = [];
-        $currentCount = 0;
-        $total = 0;
+        // Total dihitung berdasarkan jumlah risiko, bukan jumlah RTP
+        $total = count($riskRows);
 
-        foreach ($riskRows as $risk) {
-            $jumlahRtp = (int) $risk['jumlah_rtp'];
-
-            // Risiko tanpa RTP tetap dihitung satu baris
-            $bobot = max(1, $jumlahRtp);
-
-            // Jangan pisahkan satu risiko ke halaman berbeda
-            if (
-                !empty($currentPageIds) &&
-                ($currentCount + $bobot) > $perPage
-            ) {
-                $pages[] = $currentPageIds;
-                $currentPageIds = [];
-                $currentCount = 0;
-            }
-
-            $currentPageIds[] = $risk['id_identifikasi'];
-            $currentCount += $bobot;
-            $total += $bobot;
-        }
-
-        if (!empty($currentPageIds)) {
-            $pages[] = $currentPageIds;
-        }
+        // Ambil ID risiko, lalu bagi menjadi beberapa halaman
+        $allRiskIds = array_column($riskRows, 'id_identifikasi');
+        $pages = array_chunk($allRiskIds, $perPage);
 
         $totalPages = count($pages);
 
         $page = min($page, max(1, $totalPages));
 
+        // Risiko yang ditampilkan pada halaman aktif
         $riskIds = $pages[$page - 1] ?? [];
 
-        // Posisi nomor risiko secara keseluruhan
-        $riskPositions = [];
+        // Rentang nomor risiko pada halaman aktif
+        $from = $total > 0
+            ? (($page - 1) * $perPage) + 1
+            : 0;
 
-        foreach ($riskRows as $index => $risk) {
-            $riskPositions[$risk['id_identifikasi']] = $index + 1;
-        }
+        $to = min($page * $perPage, $total);
 
-        // Hitung jumlah baris pada halaman sebelumnya
-        $from = 0;
-        $to = 0;
-
-        foreach ($pages as $index => $pageIds) {
-            $jumlahHalaman = 0;
-
-            foreach ($pageIds as $id) {
-                foreach ($riskRows as $risk) {
-                    if ($risk['id_identifikasi'] == $id) {
-                        $jumlahHalaman += max(1, (int) $risk['jumlah_rtp']);
-                        break;
-                    }
-                }
-            }
-
-            if ($index < $page - 1) {
-                $from += $jumlahHalaman;
-            } elseif ($index === $page - 1) {
-                $to = $from + $jumlahHalaman;
-            }
-        }
-
-        $from = $total > 0 ? $from + 1 : 0;
 
         /*
         |--------------------------------------------------------------------------
@@ -463,29 +511,33 @@ class PemantauanRisikoController extends BaseController
             $rows = $this->db->table('identifikasi_risiko ir')
                 ->select("
                 ir.id_identifikasi,
-                COALESCE((
+
+                (
                     SELECT pkr.keterjadian_risiko
                     FROM pemantauan_keterjadian_risiko pkr
                     WHERE pkr.id_identifikasi = ir.id_identifikasi
-                      AND pkr.tahun = " . (int) ($globalTahun ?? 0) . "
-                      AND pkr.triwulan = " . (int) $triwulan . "
+                    AND pkr.tahun = " . (int) ($globalTahun ?? 0) . "
+                    AND pkr.triwulan = " . (int) $triwulan . "
                     LIMIT 1
-                ), 'TT') AS keterjadian_risiko,
+                ) AS keterjadian_risiko,
+
                 COALESCE((
                     SELECT pkr.jumlah_keterjadian
                     FROM pemantauan_keterjadian_risiko pkr
                     WHERE pkr.id_identifikasi = ir.id_identifikasi
-                      AND pkr.tahun = " . (int) ($globalTahun ?? 0) . "
-                      AND pkr.triwulan = " . (int) $triwulan . "
+                    AND pkr.tahun = " . (int) ($globalTahun ?? 0) . "
+                    AND pkr.triwulan = " . (int) $triwulan . "
                     LIMIT 1
                 ), 0) AS jumlah_keterjadian,
+
                 COALESCE((
                     SELECT SUM(pkr.jumlah_keterjadian)
                     FROM pemantauan_keterjadian_risiko pkr
                     WHERE pkr.id_identifikasi = ir.id_identifikasi
-                      AND pkr.tahun = " . (int) ($globalTahun ?? 0) . "
-                      AND pkr.keterjadian_risiko = 'T'
+                    AND pkr.tahun = " . (int) ($globalTahun ?? 0) . "
+                    AND pkr.keterjadian_risiko = 'T'
                 ), 0) AS akumulasi_tahunan,
+
                 ir.pernyataan_risiko,
                 ir.penyebab_risiko,
                 ir.dampak_risiko,
@@ -593,7 +645,7 @@ class PemantauanRisikoController extends BaseController
                     $grouped[$id] = [
                         'id_identifikasi'   => $id,
                         'id_tim'            => $row['id_tim'],
-                        'keterjadian_risiko' => $row['keterjadian_risiko'] ?? 'TT',
+                        'keterjadian_risiko' => $row['keterjadian_risiko'] ?? '',
                         'jumlah_keterjadian' => (int) ($row['jumlah_keterjadian'] ?? 0),
                         'akumulasi_tahunan'  => (int) ($row['akumulasi_tahunan'] ?? 0),
                         'pernyataan_risiko' => $row['pernyataan_risiko'],
@@ -650,16 +702,10 @@ class PemantauanRisikoController extends BaseController
         }
 
         /*
-    |--------------------------------------------------------------------------
-    | NOMOR PRIORITAS
-    |--------------------------------------------------------------------------
-    */
-        // Penomoran risiko berlanjut antarhalaman
-        /*
-|--------------------------------------------------------------------------
-| NOMOR PRIORITAS BERDASARKAN KELOMPOK RISIKO
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | NOMOR PRIORITAS
+        |--------------------------------------------------------------------------
+        */
 
         $nomorRisiko = 0;
 
@@ -678,11 +724,7 @@ class PemantauanRisikoController extends BaseController
 
         unset($item);
 
-        $from       = $total > 0 ? $offset + 1 : 0;
-        $to         = min($offset + $perPage, $total);
-        $totalPages = (int) ceil($total / $perPage);
-
-        $summary = $this->getSummary();
+        $summary = $this->getSummary($triwulan);
 
         // Daftar kriteria Risiko Residu
         $kriteriaKemungkinan = $this->db->table('kriteria_kemungkinan')
@@ -714,6 +756,7 @@ class PemantauanRisikoController extends BaseController
             'totalRtp'            => $summary['totalRtp'],
             'totalSudahDipantau'  => $summary['totalSudahDipantau'],
             'distribusi'          => $summary['distribusi'],
+            'distribusiKeterjadian' => $summary['keterjadian'],
             'statusList'          => [
                 'Belum Dilaksanakan',
                 'Dalam Proses',
@@ -762,6 +805,7 @@ class PemantauanRisikoController extends BaseController
         // Status RTP
         $statusCase = "
         CASE
+            WHEN rtp.id_rtp IS NULL THEN NULL
             WHEN pm.realisasi_waktu IS NOT NULL
                 AND pm.realisasi_waktu::date >
                     (
@@ -889,68 +933,25 @@ class PemantauanRisikoController extends BaseController
 
         $riskRows = $qIds->get()->getResultArray();
 
-        // Pagination berdasarkan jumlah RTP
-        $pages = [];
-        $currentPageIds = [];
-        $currentCount = 0;
-        $total = 0;
 
-        foreach ($riskRows as $risk) {
-            $bobot = max(1, (int) $risk['jumlah_rtp']);
+        // Pagination berdasarkan kelompok risiko
+        $total = count($riskRows);
 
-            if (
-                !empty($currentPageIds) &&
-                ($currentCount + $bobot) > $perPage
-            ) {
-                $pages[] = $currentPageIds;
-                $currentPageIds = [];
-                $currentCount = 0;
-            }
-
-            $currentPageIds[] = $risk['id_identifikasi'];
-            $currentCount += $bobot;
-            $total += $bobot;
-        }
-
-        if (!empty($currentPageIds)) {
-            $pages[] = $currentPageIds;
-        }
+        $allRiskIds = array_column($riskRows, 'id_identifikasi');
+        $pages = array_chunk($allRiskIds, $perPage);
 
         $totalPages = count($pages);
         $page = min($page, max(1, $totalPages));
 
         $riskIds = $pages[$page - 1] ?? [];
 
-        $riskPositions = [];
+        // Rentang nomor risiko pada halaman aktif
+        $from = $total > 0
+            ? (($page - 1) * $perPage) + 1
+            : 0;
 
-        foreach ($riskRows as $index => $risk) {
-            $riskPositions[$risk['id_identifikasi']] = $index + 1;
-        }
+        $to = min($page * $perPage, $total);
 
-        // Informasi jumlah baris pada halaman
-        $from = 0;
-        $to = 0;
-
-        foreach ($pages as $index => $pageIds) {
-            $jumlahHalaman = 0;
-
-            foreach ($pageIds as $id) {
-                foreach ($riskRows as $risk) {
-                    if ($risk['id_identifikasi'] == $id) {
-                        $jumlahHalaman += max(1, (int) $risk['jumlah_rtp']);
-                        break;
-                    }
-                }
-            }
-
-            if ($index < $page - 1) {
-                $from += $jumlahHalaman;
-            } elseif ($index === $page - 1) {
-                $to = $from + $jumlahHalaman;
-            }
-        }
-
-        $from = $total > 0 ? $from + 1 : 0;
 
         $grouped = [];
 
@@ -959,14 +960,14 @@ class PemantauanRisikoController extends BaseController
             $rows = $db->table('identifikasi_risiko ir')
                 ->select("
                 ir.id_identifikasi,
-                COALESCE((
+                (
                     SELECT pkr.keterjadian_risiko
                     FROM pemantauan_keterjadian_risiko pkr
                     WHERE pkr.id_identifikasi = ir.id_identifikasi
-                      AND pkr.tahun = " . (int) ($globalTahun ?? 0) . "
-                      AND pkr.triwulan = " . (int) $triwulan . "
+                    AND pkr.tahun = " . (int) ($globalTahun ?? 0) . "
+                    AND pkr.triwulan = " . (int) $triwulan . "
                     LIMIT 1
-                ), 'TT') AS keterjadian_risiko,
+                ) AS keterjadian_risiko,
                 COALESCE((
                     SELECT pkr.jumlah_keterjadian
                     FROM pemantauan_keterjadian_risiko pkr
@@ -1084,7 +1085,7 @@ class PemantauanRisikoController extends BaseController
                     $grouped[$id] = [
                         'id_identifikasi'    => $id,
                         'id_tim'             => $row['id_tim'],
-                        'keterjadian_risiko' => $row['keterjadian_risiko'] ?? 'TT',
+                        'keterjadian_risiko' => $row['keterjadian_risiko'] ?? '',
                         'jumlah_keterjadian' => (int) ($row['jumlah_keterjadian'] ?? 0),
                         'akumulasi_tahunan'  => (int) ($row['akumulasi_tahunan'] ?? 0),
                         'pernyataan_risiko'  => $row['pernyataan_risiko'],
@@ -1164,9 +1165,6 @@ class PemantauanRisikoController extends BaseController
 
         unset($item);
 
-        $from = $total > 0 ? $offset + 1 : 0;
-        $to   = min($offset + $perPage, $total);
-
         return view('pemantauan_risiko/_table_section', [
             'grouped' => $grouped,
             'total'   => $total,
@@ -1188,6 +1186,13 @@ class PemantauanRisikoController extends BaseController
     public function detail($idRtp)
     {
         try {
+            if (!$this->validateTimAccessByRtp($idRtp)) {
+                return $this->response->setStatusCode(403)->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Anda tidak memiliki akses ke data ini.'
+                ]);
+            }
+
             // Coba ambil via model jika pemantauan sudah ada
             $data = $this->pemantauanModel->getByRtp((int) $idRtp);
 
@@ -1302,15 +1307,20 @@ class PemantauanRisikoController extends BaseController
 
             return $this->response->setJSON($data);
         } catch (\Throwable $e) {
-            return $this->response->setJSON([
-                'error' => $e->getMessage()
+            log_message(
+                'error',
+                'Pemantauan Detail Error: ' . $e->getMessage()
+            );
+
+            return $this->response->setStatusCode(500)->setJSON([
+                'status'  => 'error',
+                'message' => 'Terjadi kesalahan saat mengambil detail pemantauan.',
             ]);
         }
     }
 
     public function store()
     {
-        log_message('error', 'POST: ' . json_encode($this->request->getPost()));
         try {
             $idRtp           = $this->request->getPost('id_rtp');
             $realisasiOutput = $this->request->getPost('realisasi_output');
@@ -1348,8 +1358,15 @@ class PemantauanRisikoController extends BaseController
                     'message' => 'Realisasi output wajib diisi.',
                 ]);
             }
-
             $link = trim($this->request->getPost('bukti_link') ?? '');
+
+            // Validasi link sebelum transaksi dimulai
+            if (!empty($link) && !filter_var($link, FILTER_VALIDATE_URL)) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Format link tidak valid.',
+                ]);
+            }
 
             $this->db->transStart();
 
@@ -1368,14 +1385,6 @@ class PemantauanRisikoController extends BaseController
             }
 
             if (!empty($link)) {
-
-                if (!filter_var($link, FILTER_VALIDATE_URL)) {
-                    return $this->response->setStatusCode(422)->setJSON([
-                        'status'  => 'error',
-                        'message' => 'Format link tidak valid.',
-                    ]);
-                }
-
                 $this->buktiModel->hapusSemuaByPemantauan((int) $idPemantauan);
                 $this->buktiModel->simpanLink((int) $idPemantauan, $link);
             }
@@ -1383,11 +1392,14 @@ class PemantauanRisikoController extends BaseController
             $this->db->transComplete();
 
             if ($this->db->transStatus() === false) {
-                log_message('error', 'DB ERROR: ' . json_encode($this->db->error()));
+                log_message(
+                    'error',
+                    'DB ERROR Pemantauan Store: ' . json_encode($this->db->error())
+                );
 
-                return $this->response->setJSON([
-                    'status' => 'error',
-                    'message' => $this->db->error(),
+                return $this->response->setStatusCode(500)->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Gagal menyimpan data pemantauan. Silakan coba kembali.',
                 ]);
             }
 
@@ -1401,10 +1413,14 @@ class PemantauanRisikoController extends BaseController
                 'id_pemantauan' => $idPemantauan,
             ]);
         } catch (\Throwable $e) {
-            log_message('error', 'Pemantauan Store Error: ' . $e->getMessage());
+            log_message(
+                'error',
+                'Pemantauan Store Error: ' . $e->getMessage()
+            );
+
             return $this->response->setStatusCode(500)->setJSON([
                 'status'  => 'error',
-                'message' => $e->getMessage(),
+                'message' => 'Terjadi kesalahan saat menyimpan data pemantauan.',
             ]);
         }
     }
@@ -1455,11 +1471,14 @@ class PemantauanRisikoController extends BaseController
                 'csrf_token' => csrf_hash(),
             ]);
         } catch (\Throwable $e) {
-            log_message('error', 'Pemantauan DeleteBukti Error: ' . $e->getMessage());
+            log_message(
+                'error',
+                'Pemantauan DeleteBukti Error: ' . $e->getMessage()
+            );
 
             return $this->response->setStatusCode(500)->setJSON([
                 'status'  => 'error',
-                'message' => $e->getMessage(),
+                'message' => 'Terjadi kesalahan saat menghapus bukti pemantauan.',
             ]);
         }
     }
@@ -1484,10 +1503,25 @@ class PemantauanRisikoController extends BaseController
                 ]);
             }
 
+
             $this->db->transStart();
-            $this->buktiModel->hapusSemuaByPemantauan((int) $pemantauan['id_pemantauan']);
+
+            $this->buktiModel->hapusSemuaByPemantauan(
+                (int) $pemantauan['id_pemantauan']
+            );
+
             $this->pemantauanModel->delete($pemantauan['id_pemantauan']);
+
             $this->db->transComplete();
+
+            if ($this->db->transStatus() === false) {
+                log_message('error', 'Gagal menghapus data pemantauan ID: ' . $pemantauan['id_pemantauan']);
+
+                return $this->response->setStatusCode(500)->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Data pemantauan gagal dihapus.',
+                ]);
+            }
 
             return $this->response->setJSON([
                 'status'     => 'success',
@@ -1496,9 +1530,10 @@ class PemantauanRisikoController extends BaseController
             ]);
         } catch (\Throwable $e) {
             log_message('error', 'Pemantauan Delete Error: ' . $e->getMessage());
+
             return $this->response->setStatusCode(500)->setJSON([
                 'status'  => 'error',
-                'message' => $e->getMessage(),
+                'message' => 'Terjadi kesalahan saat menghapus data pemantauan.',
             ]);
         }
     }

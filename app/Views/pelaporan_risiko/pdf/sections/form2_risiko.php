@@ -10,7 +10,7 @@
         function form2NumberedLines($text)
         {
             $text = trim((string) $text);
-
+ 
             if ($text === '') {
                 return '-';
             }

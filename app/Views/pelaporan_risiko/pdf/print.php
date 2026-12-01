@@ -16,10 +16,10 @@
 <body>
     <?php
     $formTitle = match ($form) {
-        'form1' => 'FORMULIR LINGKUP, KONTEKS, KRITERIA MANAJEMEN RISIKO										',
-        'form2' => 'FORMULIR PENILAIAN RISIKO															',
-        'form3' => 'FORMULIR RENCANA TINDAK PENANGANAN RISIKO								',
-        'form4' => 'FORMULIR PEMANTAUAN RISIKO																	',
+        'form1' => 'FORMULIR LINGKUP, KONTEKS, KRITERIA MANAJEMEN RISIKO',
+        'form2' => 'FORMULIR PENILAIAN RISIKO',
+        'form3' => 'FORMULIR RENCANA TINDAK PENANGANAN RISIKO',
+        'form4' => 'FORMULIR PEMANTAUAN RISIKO',
         default => 'LAPORAN RISIKO',
     };
     ?>

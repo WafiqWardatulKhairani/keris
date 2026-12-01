@@ -1,4 +1,3 @@
-
 <?php
 $logoPath = ROOTPATH . 'tampilanSimiko/assets/img/BPS_Provinsi_Riau.png';
 

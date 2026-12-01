@@ -168,7 +168,7 @@
                             <option value="">— Pilih —</option>
                             <option value="Efektif">Efektif</option>
                             <option value="Kurang Efektif">Kurang Efektif</option>
-                            <option value="Tidak Efektif">Tidak Efektif</option>
+                            <!--<option value="Tidak Efektif">Tidak Efektif</option>-->
                         </select>
                     </div>
                 </div>

@@ -121,19 +121,23 @@
                                                 data-id-identifikasi="<?= esc($item['id_identifikasi']) ?>"
                                                 <?= !in_array(session('user_role'), ['admin', 'operator'], true) ? 'disabled' : '' ?>>
 
-                                                <option value="T" <?= ($item['keterjadian_risiko'] ?? 'TT') === 'T' ? 'selected' : '' ?>>
+                                                <option value="" <?= empty($item['keterjadian_risiko']) ? 'selected' : '' ?> disabled>
+                                                    Belum Diisi
+                                                </option>
+
+                                                <option value="T" <?= ($item['keterjadian_risiko'] ?? '') === 'T' ? 'selected' : '' ?>>
                                                     Terjadi
                                                 </option>
 
-                                                <option value="TT" <?= ($item['keterjadian_risiko'] ?? 'TT') === 'TT' ? 'selected' : '' ?>>
+                                                <option value="TT" <?= ($item['keterjadian_risiko'] ?? '') === 'TT' ? 'selected' : '' ?>>
                                                     Tidak Terjadi
                                                 </option>
 
-                                                <option value="BT" <?= ($item['keterjadian_risiko'] ?? 'TT') === 'BT' ? 'selected' : '' ?>>
+                                                <option value="BT" <?= ($item['keterjadian_risiko'] ?? '') === 'BT' ? 'selected' : '' ?>>
                                                     Belum Terjadi
                                                 </option>
 
-                                                <option value="RB" <?= ($item['keterjadian_risiko'] ?? 'TT') === 'RB' ? 'selected' : '' ?>>
+                                                <option value="RB" <?= ($item['keterjadian_risiko'] ?? '') === 'RB' ? 'selected' : '' ?>>
                                                     Risiko Baru
                                                 </option>
                                             </select>
