@@ -1,11 +1,10 @@
 /**
- * KERIS - Analisis SWOT dan PESTLE
+ * KERIS - Analisis SWOT dan PESTLE Tahunan
  *
  * Fitur:
  * - Memuat jumlah poin per kategori.
  * - Menampilkan detail kategori dalam modal.
- * - CRUD poin analisis.
- * - Membuka dan mengunci kembali periode oleh admin.
+ * - CRUD poin analisis tahunan.
  *
  * Endpoint mengikuti grup penetapan-konteks.
  */
@@ -19,10 +18,6 @@
   const idTim = Number(root.dataset.idTim);
   const tahun = Number(root.dataset.tahun);
   const canManage = root.dataset.canManage === "1";
-  const role = window.APP_USER?.role ?? "";
-
-  const triwulanInput = document.getElementById("swotPestleTriwulan");
-  const periodInfo = document.getElementById("swotPestlePeriodInfo");
 
   const BASE = `${window.BASE_URL ?? window.location.origin}/penetapan-konteks/analisis-swot-pestle`;
 
@@ -46,27 +41,6 @@
   let activeCategory = null;
   let modal = null;
   let currentEditable = false;
-
-  let currentPeriodStatus = {
-    sudah_berakhir: false,
-    dibuka_kembali: false,
-    terkunci: false,
-  };
-
-  function currentQuarter() {
-    return Number(triwulanInput?.value || 1);
-  }
-
-  function quarterLabel(quarter) {
-    return (
-      {
-        1: "Triwulan I (Jan–Mar)",
-        2: "Triwulan II (Apr–Jun)",
-        3: "Triwulan III (Jul–Sep)",
-        4: "Triwulan IV (Okt–Des)",
-      }[quarter] || `Triwulan ${quarter}`
-    );
-  }
 
   function requestHeaders() {
     const headers = {
@@ -119,7 +93,7 @@
         403: "Kamu tidak memiliki akses untuk melihat data ini.",
         404: "Data atau alamat fitur tidak ditemukan.",
         422: "Data belum valid. Periksa kembali isian kamu.",
-        423: "Periode ini sudah terkunci dan hanya dapat dilihat.",
+        423: "Data tidak dapat diproses saat ini.",
         429: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
         500: "Terjadi kendala pada server saat memuat analisis. Silakan coba lagi. Jika masih terjadi, hubungi administrator.",
         503: "Layanan sedang tidak tersedia. Silakan coba beberapa saat lagi.",
@@ -316,8 +290,6 @@
   }
 
   async function loadCategoryCounts() {
-    const quarter = currentQuarter();
-
     const tasks = [];
 
     Object.entries(categories).forEach(([jenis, items]) => {
@@ -335,21 +307,19 @@
           jenis,
           kategori,
           tahun,
-          triwulan: quarter,
         });
 
         tasks.push(
           request(`${BASE}/list?${query}`)
             .then((result) => {
               countElement.textContent = `${(result.data || []).length} poin analisis`;
-
-              // Perbarui status periode dari respons server.
-              if (result.periode?.status_periode) {
-                currentPeriodStatus = result.periode.status_periode;
-                updatePeriodButton();
-              }
             })
-            .catch(() => {
+            .catch((error) => {
+              console.error(
+                `[SWOT/PESTLE] Gagal memuat ${jenis}-${kategori}:`,
+                error,
+              );
+
               countElement.textContent = "Gagal memuat";
             }),
         );
@@ -365,7 +335,7 @@
     const ui = ensureModal();
 
     ui.title.textContent = `${kategori} — ${categories[jenis][kategori]}`;
-    ui.period.textContent = `${tahun} · ${quarterLabel(currentQuarter())}`;
+    ui.period.textContent = `Tahun ${tahun}`;
 
     ui.items.innerHTML = "";
     ui.editor.hidden = true;
@@ -374,7 +344,6 @@
     ui.save.disabled = true;
 
     setMessage("Memuat data...");
-
     ui.instance.show();
 
     try {
@@ -383,26 +352,21 @@
         jenis,
         kategori,
         tahun,
-        triwulan: currentQuarter(),
       });
 
       const result = await request(`${BASE}/list?${query}`);
-      currentPeriodStatus = result.periode?.status_periode ?? {
-        sudah_berakhir: false,
-        dibuka_kembali: false,
-        terkunci: false,
-      };
 
-      updatePeriodButton();
-
-      currentEditable = Boolean(result.periode?.editable);
+      currentEditable = Boolean(result.editable);
 
       ui.add.hidden = !canManage || !currentEditable;
       ui.add.disabled = !canManage || !currentEditable;
       ui.save.disabled = !canManage || !currentEditable;
 
       if (!currentEditable) {
-        setMessage("Periode ini terkunci atau hanya dapat dilihat.", "warning");
+        setMessage(
+          "Kamu tidak memiliki akses untuk mengubah analisis ini.",
+          "warning",
+        );
       } else if (!result.data?.length) {
         setMessage("Belum ada poin analisis pada kategori ini.");
       } else {
@@ -413,32 +377,6 @@
     } catch (error) {
       currentEditable = false;
       setMessage(error.message, "danger");
-    }
-  }
-
-  function updatePeriodButton() {
-    const button = document.getElementById("btnTogglePeriode");
-    const statusText = document.getElementById("swotPestleStatusPeriode");
-
-    if (!button) return;
-
-    const { sudah_berakhir, dibuka_kembali, terkunci } = currentPeriodStatus;
-
-    // Periode yang masih berjalan tidak membutuhkan tombol.
-    button.hidden = !sudah_berakhir;
-
-    if (terkunci) {
-      button.textContent = "Buka Kembali";
-      button.className = "btn btn-sm btn-outline-warning";
-      statusText.textContent = "Periode telah berakhir dan terkunci.";
-    } else if (dibuka_kembali) {
-      button.textContent = "Kunci Periode";
-      button.className = "btn btn-sm btn-outline-secondary";
-      statusText.textContent = "Periode dibuka kembali oleh admin.";
-    } else {
-      statusText.textContent = sudah_berakhir
-        ? "Periode telah berakhir."
-        : "Periode masih berjalan.";
     }
   }
 
@@ -509,7 +447,6 @@
       jenis_analisis: activeCategory.jenis,
       kategori: activeCategory.kategori,
       tahun,
-      triwulan: currentQuarter(),
       uraian,
     };
 
@@ -560,103 +497,11 @@
       await post(`${BASE}/delete/${encodeURIComponent(item.id_analisis)}`, {
         id_tim: idTim,
         tahun,
-        triwulan: currentQuarter(),
       });
 
       await openCategory(activeCategory.jenis, activeCategory.kategori);
 
       await loadCategoryCounts();
-    } catch (error) {
-      showError(error);
-    }
-  }
-
-  async function managePeriod(action) {
-    if (role !== "admin") return;
-
-    const quarter = currentQuarter();
-    let alasan = "";
-
-    if (action === "buka-periode") {
-      if (window.Swal) {
-        const result = await Swal.fire({
-          title: "Buka kembali periode?",
-          input: "textarea",
-          inputLabel: "Alasan pembukaan",
-          inputPlaceholder: "Tuliskan alasan pembukaan periode...",
-          inputValidator: (value) => {
-            if (!value?.trim()) {
-              return "Alasan wajib diisi.";
-            }
-          },
-          showCancelButton: true,
-          confirmButtonText: "Buka periode",
-          cancelButtonText: "Batal",
-        });
-
-        if (!result.isConfirmed) return;
-        alasan = result.value.trim();
-      } else {
-        alasan = prompt("Alasan membuka kembali periode:")?.trim() || "";
-        if (!alasan) return;
-      }
-    } else {
-      let confirmed = false;
-
-      if (window.Swal) {
-        const result = await Swal.fire({
-          title: "Kunci kembali periode?",
-          text: "Jika periode telah berakhir, data akan menjadi read-only.",
-          icon: "warning",
-          showCancelButton: true,
-          confirmButtonText: "Kunci periode",
-          cancelButtonText: "Batal",
-        });
-
-        confirmed = result.isConfirmed;
-      } else {
-        confirmed = confirm("Kunci kembali periode ini?");
-      }
-
-      if (!confirmed) return;
-    }
-
-    try {
-      const result = await post(`${BASE}/${action}`, {
-        id_tim: idTim,
-        tahun,
-        triwulan: quarter,
-        alasan_buka: alasan,
-      });
-
-      // Perbarui status tombol setelah server menyatakan berhasil.
-      if (action === "tutup-periode") {
-        currentPeriodStatus = {
-          ...currentPeriodStatus,
-          sudah_berakhir: true,
-          dibuka_kembali: false,
-          terkunci: true,
-        };
-      } else {
-        currentPeriodStatus = {
-          ...currentPeriodStatus,
-          sudah_berakhir: true,
-          dibuka_kembali: true,
-          terkunci: false,
-        };
-      }
-
-      updatePeriodButton();
-
-      await showMessage(
-        result.message || "Status periode berhasil diperbarui.",
-      );
-
-      await loadCategoryCounts();
-
-      if (activeCategory) {
-        await openCategory(activeCategory.jenis, activeCategory.kategori);
-      }
     } catch (error) {
       showError(error);
     }
@@ -673,352 +518,6 @@
   document.getElementById("btnMuatAnalisis")?.addEventListener("click", () => {
     loadCategoryCounts().catch(showError);
   });
-
-  triwulanInput?.addEventListener("change", () => {
-    loadCategoryCounts().catch(showError);
-
-    if (activeCategory && modal?.element.classList.contains("show")) {
-      openCategory(activeCategory.jenis, activeCategory.kategori).catch(
-        showError,
-      );
-    }
-  });
-
-  document.getElementById("btnTogglePeriode")?.addEventListener("click", () => {
-    const action = currentPeriodStatus.terkunci
-      ? "buka-periode"
-      : "tutup-periode";
-
-    managePeriod(action).catch(showError);
-  });
-
-  // =========================
-  // RIWAYAT SWOT & PESTLE
-  // =========================
-  const historyRoot = document.getElementById("swotPestleHistory");
-  const historyYear = document.getElementById("spHistoryYear");
-  const historyQuarter = document.getElementById("spHistoryQuarter");
-  const historySearch = document.getElementById("spHistorySearch");
-  const historyBody = document.getElementById("spHistoryTableBody");
-
-  const HISTORY_BASE = `${window.BASE_URL ?? window.location.origin}/penetapan-konteks`;
-
-  const quarterNames = {
-    1: "Triwulan I",
-    2: "Triwulan II",
-    3: "Triwulan III",
-    4: "Triwulan IV",
-  };
-
-  let historyRows = [];
-
-  function historyCell(text, className = "") {
-    const td = document.createElement("td");
-    td.textContent = text;
-    if (className) td.className = className;
-    return td;
-  }
-
-  function showHistoryMessage(message) {
-    if (!historyBody) return;
-
-    historyBody.replaceChildren();
-
-    const tr = document.createElement("tr");
-    const td = historyCell(message, "text-center text-muted py-4");
-    td.colSpan = 4;
-
-    tr.appendChild(td);
-    historyBody.appendChild(tr);
-  }
-
-  function renderHistoryTable() {
-    if (!historyBody) return;
-
-    const yearValue = historyYear?.value || "";
-    const quarterValue = historyQuarter?.value || "";
-    const keyword = (historySearch?.value || "").trim().toLowerCase();
-
-    const filtered = historyRows.filter((item) => {
-      const yearMatches = !yearValue || String(item.tahun) === yearValue;
-
-      const quarterMatches =
-        !quarterValue || String(item.triwulan) === quarterValue;
-
-      const searchText =
-        `${item.tahun} ${quarterNames[item.triwulan] || ""} ` +
-        `triwulan ${item.triwulan}`;
-
-      const searchMatches = searchText.toLowerCase().includes(keyword);
-
-      return yearMatches && quarterMatches && searchMatches;
-    });
-
-    historyBody.replaceChildren();
-
-    if (!filtered.length) {
-      showHistoryMessage("Belum ada riwayat analisis pada filter ini.");
-      return;
-    }
-
-    filtered.forEach((item) => {
-      const tr = document.createElement("tr");
-
-      tr.appendChild(historyCell(String(item.tahun)));
-      tr.appendChild(
-        historyCell(quarterNames[item.triwulan] || `Triwulan ${item.triwulan}`),
-      );
-      tr.appendChild(historyCell(`${Number(item.jumlah_poin) || 0} poin`));
-
-      const actionCell = document.createElement("td");
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.className = "btn btn-sm btn-outline-primary";
-      button.textContent = "Lihat Detail";
-
-      button.addEventListener("click", () => {
-        openHistoryDetail(item.tahun, item.triwulan).catch(showError);
-      });
-
-      actionCell.appendChild(button);
-      tr.appendChild(actionCell);
-      historyBody.appendChild(tr);
-    });
-  }
-
-  async function loadHistory() {
-    if (!historyRoot || !historyBody) return;
-
-    showHistoryMessage("Memuat riwayat...");
-
-    const query = new URLSearchParams({
-      id_tim: String(idTim),
-    });
-
-    if (historyYear?.value) {
-      query.set("tahun", historyYear.value);
-    }
-
-    if (historyQuarter?.value) {
-      query.set("triwulan", historyQuarter.value);
-    }
-
-    try {
-      const result = await request(
-        `${HISTORY_BASE}/riwayat?${query.toString()}`,
-      );
-
-      historyRows = Array.isArray(result.data) ? result.data : [];
-
-      // Isi pilihan tahun berdasarkan seluruh tahun yang tersedia.
-      // Request khusus untuk daftar tahun dilakukan tanpa filter tahun.
-      const allYearsQuery = new URLSearchParams({
-        id_tim: String(idTim),
-      });
-
-      const allYearsResult = await request(
-        `${HISTORY_BASE}/riwayat?${allYearsQuery.toString()}`,
-      );
-
-      const years = Array.isArray(allYearsResult.tahun)
-        ? allYearsResult.tahun
-        : [];
-
-      if (historyYear) {
-        const previousValue = historyYear.value;
-        historyYear.replaceChildren();
-
-        const allOption = document.createElement("option");
-        allOption.value = "";
-        allOption.textContent = "Semua Tahun";
-        historyYear.appendChild(allOption);
-
-        years.forEach((year) => {
-          const option = document.createElement("option");
-          option.value = String(year);
-          option.textContent = String(year);
-          historyYear.appendChild(option);
-        });
-
-        historyYear.value = years.map(String).includes(previousValue)
-          ? previousValue
-          : "";
-      }
-
-      renderHistoryTable();
-    } catch (error) {
-      showHistoryMessage("Gagal memuat riwayat analisis.");
-      showError(error);
-    }
-  }
-
-  
-  async function openHistoryDetail(year, quarter) {
-    const query = new URLSearchParams({
-      id_tim: String(idTim),
-      tahun: String(year),
-      triwulan: String(quarter),
-    });
-
-    const result = await request(
-      `${HISTORY_BASE}/detail-riwayat?${query.toString()}`
-    );
-
-    let detailModal = document.getElementById("spHistoryDetailModal");
-
-    if (!detailModal) {
-      detailModal = document.createElement("div");
-      detailModal.id = "spHistoryDetailModal";
-      detailModal.className = "modal fade sp-history-modal";
-      detailModal.tabIndex = -1;
-      detailModal.setAttribute("aria-hidden", "true");
-
-      detailModal.innerHTML = `
-        <div class="modal-dialog modal-xl modal-dialog-scrollable sp-history-dialog">
-          <div class="modal-content sp-history-modal-content">
-            <div class="modal-header sp-history-modal-header">
-              <div>
-                <h4 class="modal-title fw-bold">Detail Riwayat Analisis</h4>
-                <div class="text-muted small mt-1" id="spHistoryDetailPeriod"></div>
-              </div>
-              <div class="d-flex align-items-center gap-3">
-                <span class="sp-readonly-badge">Read Only</span>
-                <button type="button" class="btn-close"
-                  data-bs-dismiss="modal" aria-label="Tutup"></button>
-              </div>
-            </div>
-
-            <div class="modal-body sp-history-modal-body">
-              <div class="sp-history-tabs" role="tablist">
-                <button type="button" class="sp-history-tab active"
-                  data-history-tab="SWOT" role="tab" aria-selected="true">
-                  SWOT
-                </button>
-                <button type="button" class="sp-history-tab"
-                  data-history-tab="PESTLE" role="tab" aria-selected="false">
-                  PESTLE
-                </button>
-              </div>
-              <div id="spHistoryDetailBody" class="sp-history-detail-body"></div>
-            </div>
-          </div>
-        </div>`;
-
-      document.body.appendChild(detailModal);
-    }
-
-    const quarterName = quarterNames[quarter] || `Triwulan ${quarter}`;
-    const period = detailModal.querySelector("#spHistoryDetailPeriod");
-    const body = detailModal.querySelector("#spHistoryDetailBody");
-    const tabs = detailModal.querySelectorAll("[data-history-tab]");
-
-    period.textContent = `${quarterName} · ${year}`;
-
-    const groups = {
-      SWOT: [
-        { code: "S", label: "Strengths (Kekuatan)", color: "blue" },
-        { code: "W", label: "Weaknesses (Kelemahan)", color: "orange" },
-        { code: "O", label: "Opportunities (Peluang)", color: "green" },
-        { code: "T", label: "Threats (Ancaman)", color: "red" },
-      ],
-      PESTLE: [
-        { code: "P", label: "Political (Politik)", color: "blue" },
-        { code: "E", label: "Economic (Ekonomi)", color: "orange" },
-        { code: "S", label: "Social (Sosial)", color: "green" },
-        { code: "T", label: "Technological (Teknologi)", color: "red" },
-        { code: "L", label: "Legal (Hukum)", color: "purple" },
-        { code: "ENV", label: "Environmental (Lingkungan)", color: "green" },
-      ],
-    };
-
-    const items = Array.isArray(result.data) ? result.data : [];
-
-    function renderTab(type) {
-      body.replaceChildren();
-
-      groups[type].forEach((category) => {
-        const categoryItems = items.filter(
-          (item) =>
-            item.jenis_analisis === type &&
-            item.kategori === category.code
-        );
-
-        const section = document.createElement("section");
-        section.className = "sp-history-category";
-
-        const icon = document.createElement("div");
-        icon.className = `sp-history-category-icon ${category.color}`;
-        icon.textContent = category.code === "ENV" ? "E" : category.code;
-
-        const content = document.createElement("div");
-        content.className = "sp-history-category-content";
-
-        const heading = document.createElement("h6");
-        heading.className = "sp-history-category-title";
-        heading.textContent = category.label;
-
-        const description = document.createElement("div");
-        description.className = "sp-history-category-description";
-
-        if (!categoryItems.length) {
-          const empty = document.createElement("p");
-          empty.className = "text-muted small mb-0";
-          empty.textContent = "Belum ada poin analisis.";
-          description.appendChild(empty);
-        } else {
-          const list = document.createElement("ul");
-
-          categoryItems.forEach((item) => {
-            const point = document.createElement("li");
-            point.textContent = item.uraian || "";
-            list.appendChild(point);
-          });
-
-          description.appendChild(list);
-        }
-
-        content.append(heading, description);
-        section.append(icon, content);
-        body.appendChild(section);
-      });
-
-      tabs.forEach((tab) => {
-        const active = tab.dataset.historyTab === type;
-        tab.classList.toggle("active", active);
-        tab.setAttribute("aria-selected", String(active));
-      });
-    }
-
-    tabs.forEach((tab) => {
-      tab.onclick = () => renderTab(tab.dataset.historyTab);
-    });
-
-    renderTab("SWOT");
-
-    if (!window.bootstrap?.Modal) {
-      throw new Error("Bootstrap Modal belum tersedia pada halaman ini.");
-    }
-
-    bootstrap.Modal.getOrCreateInstance(detailModal, {
-  backdrop: false,
-  keyboard: true,
-  focus: true,
-}).show();
-  }
-
-
-  historyYear?.addEventListener("change", () => {
-    loadHistory().catch(showError);
-  });
-
-  historyQuarter?.addEventListener("change", () => {
-    loadHistory().catch(showError);
-  });
-
-  historySearch?.addEventListener("input", renderHistoryTable);
-
-  loadHistory().catch(showError);
 
   loadCategoryCounts().catch(showError);
 })();

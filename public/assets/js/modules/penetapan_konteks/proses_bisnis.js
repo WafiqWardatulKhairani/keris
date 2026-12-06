@@ -1,309 +1,334 @@
-const PROSES_URL = window.PROSES_CONFIG?.url || {};
+const PROSES_URL = window.PROSES_CONFIG || {};
 
 document.addEventListener("DOMContentLoaded", () => {
-  const offcanvasEl = document.getElementById("offcanvasProsesBisnis");
-  const form = document.getElementById("pbForm");
+    const offcanvasEl = document.getElementById("offcanvasProsesBisnis");
+    const form = document.getElementById("pbForm");
 
-  if (!offcanvasEl || !form) return;
+    if (!offcanvasEl || !form) return;
 
-  const bsOffcanvas = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
+    const bsOffcanvas = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
 
-  const currentUser = window.APP_USER || {};
-  const activeKonteks = window.APP_KONTEKS || {};
+    const currentUser = window.APP_USER || {};
+    const activeKonteks = window.APP_KONTEKS || {};
 
-  const isKetua = currentUser.role === "ketua";
+    const role = currentUser.role || "";
+    const isAdmin = role === "admin";
+    const isOperator = role === "operator";
 
-// Semua tim yang dimiliki user
-let userTim = Array.isArray(currentUser.tim)
-  ? currentUser.tim.map(String)
-  : [];
+    let userTim = Array.isArray(currentUser.tim)
+        ? currentUser.tim.map(tim =>
+            typeof tim === "object" && tim !== null
+                ? String(tim.id_tim)
+                : String(tim)
+        )
+        : [];
 
-// Fallback untuk session/user lama
-if (userTim.length === 0 && currentUser.id_tim) {
-  userTim = [String(currentUser.id_tim)];
-}
-
-const bedaTim =
-  currentUser.role === "operator" &&
-  !userTim.includes(String(activeKonteks.id_tim));
-
-const canManage = !isKetua && !bedaTim;
-
-  function setCreateMode() {
-    document.getElementById("pbMode").value = "create";
-
-    document.getElementById("pbTitle").textContent = "Tambah Proses Bisnis";
-
-    document.getElementById("pbInputZone")?.classList.remove("d-none");
-
-    document.getElementById("pbInfoPanel")?.classList.add("d-none");
-
-    document.getElementById("pbProses").removeAttribute("disabled");
-    document.getElementById("pbDeskripsi").readOnly = false;
-    document.getElementById("pbSasaran").readOnly = false;
-
-    document.getElementById("pbBtnDelete")?.classList.add("d-none");
-
-    document.getElementById("pbBtnEdit")?.classList.add("d-none");
-
-    document.getElementById("pbBtnTutup")?.classList.add("d-none");
-
-    if (canManage) {
-      document.getElementById("pbBtnSave")?.classList.remove("d-none");
-
-      document.getElementById("pbBtnBatal")?.classList.remove("d-none");
-    } else {
-      document.getElementById("pbBtnSave")?.classList.add("d-none");
-
-      document.getElementById("pbBtnBatal")?.classList.add("d-none");
-
-      document.getElementById("pbBtnTutup")?.classList.remove("d-none");
-    }
-  }
-
-  function setViewMode() {
-    document.getElementById("pbMode").value = "view";
-
-    document.getElementById("pbTitle").textContent = "Detail Proses Bisnis";
-
-    document.getElementById("pbInputZone")?.classList.remove("d-none");
-
-    document.getElementById("pbProses").setAttribute("disabled", true);
-    document.getElementById("pbDeskripsi").readOnly = true;
-    document.getElementById("pbSasaran").readOnly = true;
-
-    if (canManage) {
-      document.getElementById("pbBtnDelete")?.classList.remove("d-none");
-
-      document.getElementById("pbBtnEdit")?.classList.remove("d-none");
-    } else {
-      document.getElementById("pbBtnDelete")?.classList.add("d-none");
-
-      document.getElementById("pbBtnEdit")?.classList.add("d-none");
+    if (userTim.length === 0 && currentUser.id_tim) {
+        userTim = [String(currentUser.id_tim)];
     }
 
-    document.getElementById("pbBtnSave")?.classList.add("d-none");
+    const canManage =
+        isAdmin ||
+        (isOperator && userTim.includes(String(activeKonteks.id_tim)));
 
-    document.getElementById("pbBtnBatal")?.classList.add("d-none");
+    const getEl = id => document.getElementById(id);
 
-    document.getElementById("pbBtnTutup")?.classList.remove("d-none");
-  }
+    const pbId = getEl("pbId");
+    const pbIdSasaran = getEl("pbIdSasaran");
+    const pbMode = getEl("pbMode");
+    const pbProses = getEl("pbProses");
+    const pbDeskripsi = getEl("pbDeskripsi");
+    const pbSasaran = getEl("pbSasaran");
+    const pbJenis = getEl("pbJenis");
 
-  function setEditMode() {
-    document.getElementById("pbMode").value = "edit";
+    let originalData = null;
 
-    document.getElementById("pbTitle").textContent = "Edit Proses Bisnis";
+    function setCreateMode() {
+        pbMode.value = "create";
+        getEl("pbTitle").textContent = "Tambah Proses Bisnis";
 
-    document.getElementById("pbProses").removeAttribute("disabled");
-    document.getElementById("pbDeskripsi").readOnly = false;
-    document.getElementById("pbSasaran").readOnly = false;
+        pbProses.disabled = false;
+        pbDeskripsi.readOnly = false;
+        pbSasaran.readOnly = false;
 
-    if (canManage) {
-      document.getElementById("pbBtnDelete")?.classList.remove("d-none");
+        getEl("pbBtnSave")?.classList.toggle("d-none", !canManage);
+        getEl("pbBtnBatal")?.classList.toggle("d-none", !canManage);
     }
 
-    document.getElementById("pbBtnEdit")?.classList.add("d-none");
+    function setViewMode() {
+        pbMode.value = "view";
+        getEl("pbTitle").textContent = "Detail Proses Bisnis";
 
-    document.getElementById("pbBtnSave")?.classList.remove("d-none");
+        pbProses.disabled = true;
+        pbDeskripsi.readOnly = true;
+        pbSasaran.readOnly = true;
 
-    document.getElementById("pbBtnBatal")?.classList.remove("d-none");
-
-    document.getElementById("pbBtnTutup")?.classList.add("d-none");
-  }
-
-  function resetForm() {
-    form.reset();
-
-    document.getElementById("pbId").value = "";
-
-    document.getElementById("pbSasaran").value = "";
-
-    setCreateMode();
-  }
-
-  async function openEdit(id) {
-    console.log("OPEN EDIT", id);
-    try {
-      const response = await fetch(PROSES_URL.detail(id), {
-        headers: {
-          "X-Requested-With": "XMLHttpRequest",
-        },
-      });
-
-      const result = await response.json();
-
-      if (result.status !== "success") {
-        PkAlert.error({
-          text: result.message || "Gagal memuat data",
-        });
-
-        return;
-      }
-
-      const data = result.data;
-
-      document.getElementById("pbId").value = data.id_konteks_proses;
-
-      document.getElementById("pbProses").value = data.id_proses;
-
-      document.getElementById("pbDeskripsi").value =
-        data.deskripsi_proses || "";
-
-      document.getElementById("pbSasaran").value = data.uraian_sasaran || "";
-
-      setViewMode();
-
-      bsOffcanvas.show();
-    } catch (err) {
-      console.error(err);
-
-      PkAlert.error({
-        text: "Gagal memuat detail proses bisnis",
-      });
-    }
-  }
-
-  document.getElementById("pbBtnCreate")?.addEventListener("click", () => {
-    if (!canManage) return;
-
-    resetForm();
-
-    setCreateMode();
-
-    bsOffcanvas.show();
-  });
-  document.getElementById("pbBtnEdit")?.addEventListener("click", () => {
-    setEditMode();
-  });
-
-  document.addEventListener("click", (e) => {
-    console.log("ROW CLICK");
-    const row = e.target.closest("[data-pb-edit]");
-
-    if (!row) return;
-
-    const id = row.dataset.pbEdit;
-
-    if (!id) return;
-
-    openEdit(id);
-  });
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
+        getEl("pbBtnSave")?.classList.add("d-none");
+        getEl("pbBtnBatal")?.classList.add("d-none");
     }
 
-    const id = document.getElementById("pbId").value;
+    function setEditMode() {
+        if (!canManage) return;
 
-    const url = id ? PROSES_URL.update(id) : PROSES_URL.store;
+        pbMode.value = "edit";
+        getEl("pbTitle").textContent = "Edit Proses Bisnis";
 
-    try {
-      const formData = new FormData(form);
+        pbProses.disabled = false;
+        pbDeskripsi.readOnly = false;
+        pbSasaran.readOnly = false;
 
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "X-Requested-With": "XMLHttpRequest",
-        },
-        body: formData,
-      });
-
-      const result = await response.json();
-
-      if (result.status !== "success") {
-        PkAlert.error({
-          text: result.message || "Gagal menyimpan data",
-        });
-
-        return;
-      }
-
-      bsOffcanvas.hide();
-
-      PkAlert.toast({
-        text: "Proses bisnis berhasil disimpan",
-        icon: "success",
-      });
-
-      refreshTable();
-    } catch (err) {
-      console.error(err);
-
-      PkAlert.error({
-        text: "Terjadi kesalahan",
-      });
+        getEl("pbBtnSave")?.classList.remove("d-none");
+        getEl("pbBtnBatal")?.classList.remove("d-none");
     }
-  });
 
-  document
-    .getElementById("pbBtnDelete")
-    ?.addEventListener("click", async () => {
-      const id = document.getElementById("pbId").value;
+    function resetForm() {
+        form.reset();
 
-      if (!id) return;
+        pbId.value = "";
+        pbIdSasaran.value = "";
+        pbJenis.value = "";
+        pbSasaran.value = "";
 
-      const confirm = await Swal.fire({
-        title: "Hapus proses bisnis?",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Hapus",
-        cancelButtonText: "Batal",
-        reverseButtons: true,
-      });
+        originalData = null;
 
-      if (!confirm.isConfirmed) return;
+        setCreateMode();
+    }
 
-      try {
-        const response = await fetch(PROSES_URL.delete(id), {
-          method: "POST",
-          headers: {
-            "X-Requested-With": "XMLHttpRequest",
-          },
-        });
+    async function openDetail(id, jenisAwal = "") {
+        if (!id) return;
 
-        const result = await response.json();
+        try {
+            const response = await fetch(PROSES_URL.detail(id), {
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
 
-        if (result.status !== "success") {
-          PkAlert.error({
-            text: result.message || "Gagal menghapus data",
-          });
+            const result = await response.json();
 
-          return;
+            if (!response.ok || result.status !== "success") {
+                PkAlert.error({
+                    text: result.message || "Gagal memuat data."
+                });
+                return;
+            }
+
+            const data = result.data;
+
+            originalData = {
+                id: data.id_konteks_proses,
+                id_proses: data.id_proses,
+                id_sasaran: data.id_sasaran || "",
+                jenis_proses: data.jenis_proses || jenisAwal || "",
+                deskripsi_proses: data.deskripsi_proses || "",
+                uraian_sasaran: data.uraian_sasaran || ""
+            };
+
+            pbId.value = originalData.id;
+            pbIdSasaran.value = originalData.id_sasaran;
+            pbProses.value = originalData.id_proses;
+            pbJenis.value = originalData.jenis_proses;
+            pbDeskripsi.value = originalData.deskripsi_proses;
+            pbSasaran.value = originalData.uraian_sasaran;
+
+            setEditMode();
+            bsOffcanvas.show();
+
+        } catch (err) {
+            console.error(err);
+
+            PkAlert.error({
+                text: "Gagal memuat detail proses bisnis."
+            });
         }
+    }
 
-        bsOffcanvas.hide();
+    function restoreOriginalData() {
+        if (!originalData) return;
 
-        PkAlert.toast({
-          text: "Proses bisnis berhasil dihapus",
-          icon: "success",
+        pbId.value = originalData.id;
+        pbIdSasaran.value = originalData.id_sasaran;
+        pbProses.value = originalData.id_proses;
+        pbJenis.value = originalData.jenis_proses;
+        pbDeskripsi.value = originalData.deskripsi_proses;
+        pbSasaran.value = originalData.uraian_sasaran;
+    }
+
+    async function deleteProses(id) {
+        if (!canManage || !id) return;
+
+        const confirmation = await Swal.fire({
+            title: "Hapus proses bisnis?",
+            text: "Data yang masih memiliki Sasaran Kinerja tidak dapat dihapus.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Hapus",
+            cancelButtonText: "Batal",
+            reverseButtons: true
         });
 
-        refreshTable();
-      } catch (err) {
-        console.error(err);
+        if (!confirmation.isConfirmed) return;
 
-        PkAlert.error({
-          text: "Terjadi kesalahan",
-        });
-      }
+        try {
+            const response = await fetch(PROSES_URL.delete(id), {
+                method: "POST",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || result.status !== "success") {
+                PkAlert.error({
+                    text: result.message || "Gagal menghapus data."
+                });
+                return;
+            }
+
+            PkAlert.toast({
+                text: result.message || "Proses Bisnis berhasil dihapus.",
+                icon: "success"
+            });
+
+            await refreshTable();
+
+        } catch (err) {
+            console.error(err);
+
+            PkAlert.error({
+                text: "Terjadi kesalahan saat menghapus data."
+            });
+        }
+    }
+
+    // Tambah Proses Bisnis
+    getEl("pbBtnCreate")?.addEventListener("click", () => {
+        if (!canManage) return;
+
+        resetForm();
+        bsOffcanvas.show();
     });
 
-  async function refreshTable() {
-    try {
-      const response = await fetch(PROSES_URL.table, {
-        headers: {
-          "X-Requested-With": "XMLHttpRequest",
-        },
-      });
+    // Perubahan pilihan Proses Bisnis
+    pbProses.addEventListener("change", () => {
+        const selected = pbProses.selectedOptions[0];
+        pbJenis.value = selected?.dataset.jenis || "";
+    });
 
-      const html = await response.text();
+    // Batal: kembalikan data awal
+    getEl("pbBtnBatal")?.addEventListener("click", () => {
+        if (pbMode.value === "edit") {
+            restoreOriginalData();
+            setViewMode();
+        } else {
+            bsOffcanvas.hide();
+        }
+    });
 
-      document.getElementById("pkProsesBisnisTableWrapper").innerHTML = html;
-    } catch (err) {
-      console.error(err);
+    // Tombol Edit dan Hapus pada tabel
+    document.addEventListener("click", e => {
+        const editButton = e.target.closest(".btn-edit-pb");
+        const deleteButton = e.target.closest(".btn-delete-pb");
+
+        if (editButton) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            if (!canManage) return;
+
+            openDetail(
+                editButton.dataset.pbEdit,
+                editButton.dataset.pbJenis
+            );
+
+            return;
+        }
+
+        if (deleteButton) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            if (!canManage) return;
+
+            deleteProses(deleteButton.dataset.pbDelete);
+        }
+    });
+
+    // Simpan Proses Bisnis dan Sasaran Kinerja
+    form.addEventListener("submit", async e => {
+        e.preventDefault();
+
+        if (!canManage) return;
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const id = pbId.value;
+        const url = id
+            ? PROSES_URL.update(id)
+            : PROSES_URL.store;
+
+        try {
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                body: new FormData(form)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || result.status !== "success") {
+                PkAlert.error({
+                    text: result.message || "Gagal menyimpan data."
+                });
+                return;
+            }
+
+            bsOffcanvas.hide();
+
+            PkAlert.toast({
+                text: result.message || "Data berhasil disimpan.",
+                icon: "success"
+            });
+
+            await refreshTable();
+
+        } catch (err) {
+            console.error(err);
+
+            PkAlert.error({
+                text: "Terjadi kesalahan saat menyimpan data."
+            });
+        }
+    });
+
+    // Refresh tabel tanpa reload halaman
+    async function refreshTable() {
+        try {
+            const response = await fetch(PROSES_URL.table, {
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Gagal memperbarui tabel.");
+            }
+
+            const html = await response.text();
+            const wrapper = getEl("pkProsesBisnisTableWrapper");
+
+            if (wrapper) {
+                wrapper.innerHTML = html;
+            }
+
+        } catch (err) {
+            console.error(err);
+        }
     }
-  }
 });

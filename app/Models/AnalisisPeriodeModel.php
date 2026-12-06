@@ -11,7 +11,7 @@ class AnalisisPeriodeModel extends Model
     protected $returnType       = 'array';
 
     protected $allowedFields = [
-        'id_konteks',
+        'id_konteks', 
         'id_tim',
         'tahun',
         'triwulan',

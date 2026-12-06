@@ -98,6 +98,74 @@ class BaseContextController extends BaseController
             ->findAll();
     }
 
+
+/**
+ * Mengambil daftar ID tim yang dimiliki user.
+ */
+protected function getUserTeamIds(): array
+{
+    $userTim = session('user_tim') ?? session('user')['tim'] ?? [];
+
+    if (!is_array($userTim)) {
+        $userTim = [$userTim];
+    }
+
+    $ids = [];
+
+    foreach ($userTim as $tim) {
+        if (is_array($tim)) {
+            $id = $tim['id_tim'] ?? null;
+        } elseif (is_object($tim)) {
+            $id = $tim->id_tim ?? null;
+        } else {
+            $id = $tim;
+        }
+
+        if ($id !== null && $id !== '') {
+            $ids[] = (int) $id;
+        }
+    }
+
+    // Fallback untuk struktur session lama.
+    if (empty($ids) && session('id_tim')) {
+        $ids[] = (int) session('id_tim');
+    }
+
+    return array_values(array_unique($ids));
+}
+
+/**
+ * Validasi hak akses pengelolaan konteks.
+ */
+protected function canManageContext($idKonteks): bool
+{
+    $role = session('role') ?? session('user_role');
+
+    if ($role === 'admin') {
+        return true;
+    }
+
+    if ($role !== 'operator' || !$idKonteks) {
+        return false;
+    }
+
+    $konteks = (new KonteksModel())
+        ->select('id_tim')
+        ->where('id_konteks', $idKonteks)
+        ->first();
+
+    if (!$konteks) {
+        return false;
+    }
+
+    return in_array(
+        (int) $konteks['id_tim'],
+        $this->getUserTeamIds(),
+        true
+    );
+}
+
+
     protected function contextData($id = null): array
     {
         return [

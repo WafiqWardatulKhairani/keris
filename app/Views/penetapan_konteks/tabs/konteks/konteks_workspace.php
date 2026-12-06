@@ -239,193 +239,8 @@ if (session('global_id_kegiatan')) {
         </div>
     </div>
 
-
-    <div class="pk-section">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div class="pk-section-title mb-0">
-                Proses Bisnis & Sasaran Kinerja
-            </div>
-
-            <button type="button" class="btn btn-primary btn-sm" id="pbBtnCreate">
-                <i class="ti ti-plus"></i>Proses
-            </button>
-        </div>
-
-        <div id="pkProsesBisnisTableWrapper">
-            <?= view('penetapan_konteks/tabs/proses_bisnis/_table_section', [
-                'data' => $sasaranOrganisasi
-            ]) ?>
-        </div>
-    </div>
-
-    <div class="pk-section">
-        <div class="pk-section-title">
-            Pemangku Kepentingan
-        </div>
-
-        <div class="pk-context-panel">
-            <div class="pk-field-vertical">
-                <?php if (!$isViewMode): ?>
-                    <div class="pk-combobox" id="pkPemangkuBox">
-                        <input type="text"
-                            class="pk-combobox-input"
-                            id="pkPemangkuInput"
-                            placeholder="Pilih Pemangku Kepentingan"
-                            autocomplete="off">
-
-                        <div class="pk-combobox-dropdown">
-                            <div class="pk-combobox-options">
-                                <?php
-                                $groupPemangku = [];
-                                foreach ($listPemangku as $p) {
-                                    $groupPemangku[$p['hubungan']][] = $p;
-                                }
-                                ?>
-
-                                <?php foreach ($groupPemangku as $hubungan => $items): ?>
-                                    <div class="pk-option-group">
-                                        <?= esc($hubungan) ?>
-                                    </div>
-
-                                    <?php foreach ($items as $p): ?>
-                                        <div class="pk-option pk-option-entity"
-                                            data-value="<?= $p['id_pemangku'] ?>"
-                                            data-role="<?= esc($p['hubungan'] ?? '') ?>">
-
-                                            <div class="pk-option-title">
-                                                <?= esc($p['nama_instansi']) ?>
-                                            </div>
-                                        </div>
-                                    <?php endforeach; ?>
-
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    </div>
-                <?php endif; ?>
-                <div id="pkPemangkuTags"
-                    class="pk-pemangku-list mt-3">
-
-                    <?php
-                    $groupPemangkuSelected = [];
-
-                    foreach (($selectedPemangku ?? []) as $p) {
-                        $groupPemangkuSelected[$p['hubungan']][] = $p;
-                    }
-                    ?>
-
-                    <?php foreach ($groupPemangkuSelected as $hubungan => $items): ?>
-
-                        <div class="pk-pemangku-group"
-                            data-role="<?= esc($hubungan) ?>">
-
-                            <div class="pk-pemangku-title">
-                                <?= esc($hubungan) ?>
-                            </div>
-
-                            <div class="pk-pemangku-items">
-
-                                <?php foreach ($items as $p): ?>
-
-                                    <div class="pk-pemangku-item <?= !$isViewMode ? 'pk-editable' : '' ?>"
-                                        data-id="<?= $p['id_pemangku'] ?>">
-
-                                        <span>
-                                            <?= esc($p['nama_instansi']) ?>
-                                        </span>
-
-                                        <?php if (!$isViewMode): ?>
-                                            <span class="pk-tag-remove">×</span>
-                                        <?php endif; ?>
-
-                                        <input
-                                            type="hidden"
-                                            name="pemangku[]"
-                                            value="<?= $p['id_pemangku'] ?>">
-
-                                    </div>
-
-                                <?php endforeach; ?>
-
-                            </div>
-
-                        </div>
-
-                    <?php endforeach; ?>
-
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="pk-section">
-        <div class="pk-section-title">
-            Peraturan Terkait
-        </div>
-
-        <div class="pk-context-panel">
-            <div class="pk-field-vertical">
-                <?php if (!$isViewMode): ?>
-                    <div class="pk-combobox" id="pkPeraturanBox">
-                        <input type="text"
-                            class="pk-combobox-input"
-                            id="pkPeraturanInput"
-                            placeholder="Tambahkan Peraturan"
-                            autocomplete="off">
-
-                        <div class="pk-combobox-dropdown">
-                            <div class="pk-combobox-options">
-                                <?php foreach ($listPeraturan as $p): ?>
-                                    <?php if ($p['is_default'] !== 't'): ?>
-                                        <div class="pk-option"
-                                            data-value="<?= $p['id_peraturan'] ?>">
-                                            <?= esc($p['nama_peraturan']) ?>
-                                        </div>
-                                    <?php endif; ?>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    </div>
-                <?php endif; ?>
-
-                <div id="pkPeraturanTags" class="pk-law-list mt-3">
-
-                    <?php $loopIndex = 0; ?>
-
-                    <?php foreach (($selectedPeraturan ?? []) as $p): ?>
-
-                        <?php $loopIndex++; ?>
-
-                        <div class="pk-law-item"
-                            data-id="<?= $p['id_peraturan'] ?>">
-
-                            <div class="pk-law-number">
-                                <?= $loopIndex ?>.
-                            </div>
-
-                            <div class="pk-law-title">
-                                <?= esc($p['nama_peraturan']) ?>
-                            </div>
-
-                            <?php if (!$isViewMode): ?>
-                                <span class="pk-tag-remove">×</span>
-                            <?php endif; ?>
-
-                            <input
-                                type="hidden"
-                                name="peraturan[]"
-                                value="<?= $p['id_peraturan'] ?>">
-
-                        </div>
-
-                    <?php endforeach; ?>
-
-                </div>
-            </div>
-        </div>
-    </div>
-
     <?php
+    // Hak akses edit
     $user = session('user');
 
     $canEdit = false;
@@ -439,10 +254,8 @@ if (session('global_id_kegiatan')) {
         &&
         !empty($activeKonteks)
     ) {
-        // Semua tim yang dimiliki user
         $userTim = $user['tim'] ?? [];
 
-        // Fallback untuk akun/session lama
         if (empty($userTim) && !empty($user['id_tim'])) {
             $userTim = [$user['id_tim']];
         }
@@ -457,23 +270,275 @@ if (session('global_id_kegiatan')) {
     }
     ?>
 
-    <div class="d-flex justify-content-end gap-2 py-4">
+    <div class="pk-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="pk-section-title mb-0">
+                Proses Bisnis & Sasaran Kinerja
+            </div>
 
-        <?php if ($mode === 'view' && $canEdit): ?>
-            <a
-                href="<?= site_url('penetapan-konteks/konteks/' . $activeKonteks['id_konteks'] . '/edit') ?>"
-                class="btn btn-warning">
-                Edit
-            </a>
-        <?php endif; ?>
+            <?php if ($canEdit): ?>
+                <button type="button"
+                    class="btn btn-primary btn-sm"
+                    id="pbBtnCreate">
+                    <i class="ti ti-plus"></i> Proses
+                </button>
+            <?php endif; ?>
+        </div>
 
-        <?php if (in_array($mode, ['create', 'edit'])): ?>
-            <button type="submit" class="btn btn-primary">
-                Simpan
-            </button>
-        <?php endif; ?>
-
+        <div id="pkProsesBisnisTableWrapper">
+            <?= view('penetapan_konteks/tabs/proses_bisnis/_table_section', [
+                'data' => $sasaranOrganisasi,
+                'canEdit' => $canEdit
+            ]) ?>
+        </div>
     </div>
+
+
+    <?php
+    $pilihanHubungan = [
+        'Pimpinan Tinggi',
+        'Pemilik Risiko Entitas BPS',
+        'Stakeholder Internal',
+        'Stakeholder Eksternal',
+    ];
+
+    $pilihanNama = [
+        'Kepala dan Wakil Kepala BPS',
+        'Sekretaris Utama BPS',
+        'Deputi, Inspektur Utama',
+        'Direktur, Kepala Biro, Inspektur, Kepala Pusat',
+        'BPS Provinsi/Kabupaten/Kota',
+        'Pegawai BPS',
+        'Mitra Statistik',
+        'Badan Pemeriksa Keuangan (BPK)',
+        'Badan Pengawasan Keuangan dan Pembangunan (BPKP)',
+        'Kementerian PAN-RB',
+        'Badan Perencanaan Pembangunan Nasional (BAPPENAS)',
+        'Masyarakat (Responden)',
+        'Masyarakat (Pengguna Data)',
+        'Lainnya, sebutkan ...',
+    ];
+
+    // Hanya tampilkan pilihan baru pada dropdown
+    $listNamaBaru = array_values(array_filter(
+        $listPemangku,
+        fn($item) => in_array($item['nama_instansi'], $pilihanNama, true)
+    ));
+
+    $barisPemangku = $selectedPemangku ?? [];
+
+    if (empty($barisPemangku) && !$isViewMode) {
+        $barisPemangku = [[]];
+    }
+    ?>
+
+    <div class="pk-section" id="sectionPemangku">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="pk-section-title mb-0">
+                Pemangku Kepentingan
+            </div>
+
+            <?php if ($canEdit): ?>
+                <button type="button"
+                    class="btn btn-primary btn-sm"
+                    id="btnTambahPemangku">
+                    <i class="ti ti-plus me-1"></i>
+                    Tambah Pemangku
+                </button>
+            <?php endif; ?>
+        </div>
+
+        <div class="pk-context-panel">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" id="tabelPemangku">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width:65px">No.</th>
+                            <th>Nama/Instansi</th>
+                            <th>Hubungan</th>
+                            <?php if ($canEdit): ?>
+                                <th class="text-center" style="width:130px">Aksi</th>
+                            <?php endif; ?>
+                        </tr>
+                    </thead>
+
+                    <tbody id="bodyPemangku">
+                        <?php if (empty($barisPemangku)): ?>
+                            <tr class="baris-kosong">
+                                <td colspan="<?= $canEdit ? 4 : 3 ?>" class="text-center text-muted">
+                                    Belum ada pemangku kepentingan.
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+
+                        <?php foreach ($barisPemangku as $i => $p): ?>
+                            <?php
+                            $namaMaster = $p['nama_instansi'] ?? '';
+                            $namaCustom = $p['nama_lainnya'] ?? '';
+                            $isOther = trim($namaMaster) === 'Lainnya, sebutkan ...';
+
+                            $opsiBaris = $listNamaBaru;
+                            $idTerpilih = $p['id_pemangku'] ?? null;
+
+                            if (
+                                $idTerpilih &&
+                                !in_array(
+                                    (int) $idTerpilih,
+                                    array_map('intval', array_column($opsiBaris, 'id_pemangku')),
+                                    true
+                                )
+                            ) {
+                                foreach ($listPemangku as $item) {
+                                    if ((int) $item['id_pemangku'] === (int) $idTerpilih) {
+                                        $opsiBaris[] = $item;
+                                        break;
+                                    }
+                                }
+                            }
+                            ?>
+
+                            <tr data-id="<?= esc($p['id_konteks_pemangku'] ?? '') ?>">
+                                <td class="text-center nomor-pemangku"><?= $i + 1 ?></td>
+
+                                <td>
+                                    <span class="pemangku-display">
+                                        <?= esc(
+                                            $isOther
+                                                ? ($namaCustom ?: 'Lainnya, sebutkan ...')
+                                                : ($namaMaster ?: '-')
+                                        ) ?>
+                                    </span>
+
+                                    <div class="pemangku-editor d-none">
+                                        <select class="form-select pk-nama-select"
+                                            data-field="id_pemangku" disabled>
+                                            <option value="">Pilih Nama/Instansi</option>
+
+                                            <?php foreach ($opsiBaris as $item): ?>
+                                                <option
+                                                    value="<?= $item['id_pemangku'] ?>"
+                                                    <?= (int) $idTerpilih === (int) $item['id_pemangku'] ? 'selected' : '' ?>>
+                                                    <?= esc($item['nama_instansi']) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+
+                                        <input type="text"
+                                            class="form-control mt-2 pk-nama-lainnya"
+                                            data-field="nama_lainnya"
+                                            placeholder="Sebutkan nama instansi..."
+                                            value="<?= esc($namaCustom) ?>"
+                                            style="<?= $isOther ? '' : 'display:none;' ?>"
+                                            disabled>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="pemangku-display">
+                                        <?= esc($p['hubungan_konteks'] ?? '-') ?>
+                                    </span>
+
+                                    <div class="pemangku-editor d-none">
+                                        <select class="form-select" data-field="hubungan" disabled>
+                                            <option value="">Pilih Hubungan</option>
+
+                                            <?php foreach ($pilihanHubungan as $hubungan): ?>
+                                                <option
+                                                    value="<?= esc($hubungan) ?>"
+                                                    <?= ($p['hubungan_konteks'] ?? '') === $hubungan ? 'selected' : '' ?>>
+                                                    <?= esc($hubungan) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </td>
+
+                                <?php if ($canEdit): ?>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-1">
+                                            <button type="button"
+                                                class="btn btn-sm btn-outline-secondary btn-edit-pemangku"
+                                                title="Edit">
+                                                <i class="ti ti-pencil"></i>
+                                            </button>
+
+                                            <button type="button"
+                                                class="btn btn-sm btn-outline-danger btn-delete-pemangku"
+                                                title="Hapus">
+                                                <i class="ti ti-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <?php if ($canEdit): ?>
+        <template id="templateBarisPemangku">
+            <tr>
+                <td class="text-center nomor-pemangku"></td>
+
+                <td>
+                    <div class="pemangku-editor">
+                        <select class="form-select pk-nama-select" data-field="id_pemangku">
+                            <option value="">Pilih Nama/Instansi</option>
+                            <?php foreach ($listNamaBaru as $item): ?>
+                                <option value="<?= $item['id_pemangku'] ?>">
+                                    <?= esc($item['nama_instansi']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+
+                        <input type="text"
+                            class="form-control mt-2 pk-nama-lainnya"
+                            data-field="nama_lainnya"
+                            placeholder="Sebutkan nama instansi..."
+                            style="display:none;"
+                            disabled>
+                    </div>
+                </td>
+
+                <td>
+                    <div class="pemangku-editor">
+                        <select class="form-select" data-field="hubungan">
+                            <option value="">Pilih Hubungan</option>
+                            <?php foreach ($pilihanHubungan as $hubungan): ?>
+                                <option value="<?= esc($hubungan) ?>">
+                                    <?= esc($hubungan) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </td>
+
+                <?php if ($canEdit): ?>
+                    <td class="text-center">
+                        <div class="d-flex justify-content-center gap-1">
+
+                            <button type="button"
+                                class="btn btn-sm btn-outline-secondary btn-edit-pemangku"
+                                title="Edit">
+                                <i class="ti ti-pencil"></i>
+                            </button>
+
+                            <button type="button"
+                                class="btn btn-sm btn-outline-danger btn-delete-pemangku"
+                                title="Hapus">
+                                <i class="ti ti-trash"></i>
+                            </button>
+
+                        </div>
+                    </td>
+                <?php endif; ?>
+            </tr>
+        </template>
+    <?php endif; ?>
+
 </form>
 
 <?php if (!empty($activeKonteks['id_konteks'])): ?>

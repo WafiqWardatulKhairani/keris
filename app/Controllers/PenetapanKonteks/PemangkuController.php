@@ -2,7 +2,7 @@
 
 namespace App\Controllers\PenetapanKonteks;
 
-use App\Models\PemangkuKepentinganModel;
+use App\Models\PemangkuKepentinganModel; 
 
 class PemangkuController extends BaseContextController
 {

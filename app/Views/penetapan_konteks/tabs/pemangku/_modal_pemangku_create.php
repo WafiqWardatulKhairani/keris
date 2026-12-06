@@ -80,7 +80,7 @@
                 <button type="submit"
                     class="btn btn-sm btn-primary px-4">
                     <i class="ti ti-device-floppy me-1"></i>
-                    Simpan
+                    Simpan 
                 </button>
             </div>
         </form>

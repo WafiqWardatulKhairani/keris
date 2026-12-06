@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let currentMode = null;
   let currentId = null;
-  let originalData = null;
+  let originalData = null; 
 
   // ── MODE HELPERS ──────────────────────────────────────────
   function setCreateMode() {

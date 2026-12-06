@@ -139,3 +139,335 @@ table {
 thead { display: table-header-group; }
 tr { page-break-inside: avoid; break-inside: avoid; }
 .page-break { page-break-before: always; break-before: page; }
+
+
+/* =========================================
+   KHUSUS FORM 2 (LANDSCAPE)
+   ========================================= */
+
+.form2-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+    font-size: 7pt;
+    margin-top: 10px;
+}
+
+.form2-table th,
+.form2-table td {
+    border: 1px solid #000 !important;
+    padding: 3px 2px;
+    vertical-align: top;
+    line-height: 1.2;
+    overflow-wrap: break-word;
+}
+
+.form2-table th {
+    background-color: #80edb5 !important;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+    font-size: 7pt;
+    padding: 4px 2px;
+}
+
+.form2-table .number-row th {
+    font-size: 6.5pt;
+    font-style: italic;
+}
+
+/* Pengaturan pemisahan halaman */
+.form2-print thead {
+    display: table-header-group;
+}
+
+.form2-print tbody {
+    display: table-row-group;
+}
+
+.form2-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+/* Warna tetap muncul saat cetak PDF */
+.form2-table td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+
+/* =========================================
+   FORM 3 - RENCANA PENANGANAN RISIKO
+   ========================================= */
+
+.form3-section {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.form3-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+    font-size: 8pt;
+    margin-top: 10px;
+}
+
+.form3-table th,
+.form3-table td {
+    border: 1px solid #000;
+    padding: 4px 3px;
+    font-size: 8pt;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    vertical-align: top;
+}
+
+.form3-table th {
+    background-color: #80edb5 !important;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+    padding: 5px 3px;
+}
+
+.form3-table .number-row th {
+    font-size: 7pt;
+    font-style: italic;
+    padding: 3px 2px;
+}
+
+.form3-table .form3-priority,
+.form3-table .form3-pj,
+.form3-table .form3-residu,
+.form3-table .form3-waktu {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.form3-table .form3-priority,
+.form3-table .form3-residu {
+    font-weight: bold;
+}
+
+.form3-table .form3-risk-statement {
+    vertical-align: middle;
+}
+
+/* Pengulangan header saat pindah halaman */
+.form3-table thead {
+    display: table-header-group;
+}
+
+/* Pengaturan pemisahan halaman */
+.form3-table {
+    page-break-inside: auto;
+    break-inside: auto;
+}
+
+.form3-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.form3-table tbody.form3-risk-group {
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+/* Warna cetak */
+.form3-table th,
+.form3-table td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.form3-section .empty-message {
+    text-align: center;
+    padding: 15px;
+    font-size: 10pt;
+}
+
+
+/* =========================================
+   FORM 3 - PAGE BREAK PER KELOMPOK RISIKO
+   ========================================= */
+
+.form3-table .form3-group-row {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+}
+
+.form3-table .form3-plan-wrapper {
+    padding: 0 !important;
+    vertical-align: middle !important;
+}
+
+.form3-inner-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin: 0;
+}
+
+.form3-inner-table td {
+    border: 1px solid #000;
+    padding: 4px 3px;
+    font-size: 8pt;
+    line-height: 1.25;
+    vertical-align: middle;
+    overflow-wrap: break-word;
+}
+
+.form3-inner-table tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+}
+
+/* Hindari garis rangkap di tepi tabel */
+.form3-inner-table tr:first-child td {
+    border-top: 0;
+}
+
+.form3-inner-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.form3-inner-table td:first-child {
+    border-left: 0;
+}
+
+.form3-inner-table td:last-child {
+    border-right: 0;
+}
+
+/* =========================================
+   FORM 4 - PEMANTAUAN RISIKO
+   ========================================= */
+
+.form4-section {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.form4-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+    font-size: 7pt;
+    margin-top: 10px;
+}
+
+.form4-table th,
+.form4-table td {
+    border: 1px solid #000 !important;
+    padding: 3px 2px;
+    font-size: 7pt;
+    line-height: 1.2;
+    vertical-align: top;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+.form4-table th {
+    background-color: #80edb5 !important;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+    padding: 4px 2px;
+}
+
+.form4-table .number-row th {
+    font-size: 6.5pt;
+    font-style: italic;
+    text-align: center;
+}
+
+.form4-table .text-center {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.form4-table .form4-no {
+    text-align: center;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.form4-table thead {
+    display: table-header-group;
+}
+
+.form4-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.form4-table th,
+.form4-table td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+/* Warna skor risiko residual Form 4 */
+.form4-table .form4-score-risk {
+    text-align: center;
+    vertical-align: middle !important;
+    font-weight: bold;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+
+/* =========================================
+   FORM 4 - PENGATURAN PEMISAHAN HALAMAN
+   ========================================= */
+
+.form4-table {
+    page-break-inside: auto;
+    break-inside: auto;
+}
+
+.form4-table thead {
+    display: table-header-group;
+}
+
+.form4-table tbody.form4-risk-group {
+    page-break-inside: auto;
+    break-inside: auto;
+}
+
+.form4-table tbody.form4-risk-group tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.form4-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.form4-table td {
+    vertical-align: middle;
+}
+
+.form4-table .form4-score-risk {
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+
+.form4-score-risk {
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}

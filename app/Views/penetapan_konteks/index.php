@@ -17,7 +17,6 @@
                 resetActive: '<?= site_url('penetapan-konteks/konteks/reset-active') ?>',
 
                 show: (id) => `<?= site_url('penetapan-konteks/konteks') ?>/${id}`,
-
                 detail: (id) => `<?= site_url('penetapan-konteks/konteks/detail') ?>/${id}`,
                 table: '<?= site_url('penetapan-konteks/konteks/table') ?>',
 
@@ -31,15 +30,13 @@
 
 <?php if ($activeTab === 'konteks'): ?>
     <script>
-        window.PROSES_CONFIG = {
-            url: {
-                store: '<?= site_url('penetapan-konteks/proses-bisnis/store') ?>',
-                update: (id) => `<?= site_url('penetapan-konteks/proses-bisnis/update') ?>/${id}`,
-                delete: (id) => `<?= site_url('penetapan-konteks/proses-bisnis/delete') ?>/${id}`,
-                detail: (id) => `<?= site_url('penetapan-konteks/proses-bisnis/detail') ?>/${id}`,
-                table: '<?= site_url('penetapan-konteks/proses-bisnis/ajax-table') ?>',
-            }
-        };
+      window.PROSES_CONFIG = {
+    store: '<?= site_url('penetapan-konteks/proses-bisnis/store') ?>',
+    update: (id) => '<?= site_url('penetapan-konteks/proses-bisnis/update') ?>/' + id,
+    delete: (id) => '<?= site_url('penetapan-konteks/proses-bisnis/delete') ?>/' + id,
+    detail: (id) => '<?= site_url('penetapan-konteks/proses-bisnis/detail') ?>/' + id,
+    table: '<?= site_url('penetapan-konteks/proses-bisnis/ajax-table') ?>'
+};
 
         window.PEMANGKU_QUICK_CONFIG = {
             store: '<?= site_url('penetapan-konteks/pemangku/store') ?>'
@@ -58,26 +55,28 @@
             url: {
                 store: '<?= site_url('penetapan-konteks/konteks/store') ?>',
                 update: '<?= site_url('penetapan-konteks/konteks/update') ?>',
+                updatePemangku: '<?= site_url('penetapan-konteks/konteks/pemangku/update') ?>',
                 delete: '<?= site_url('penetapan-konteks/konteks/delete') ?>',
 
                 detail: (id) =>
                     `<?= site_url('penetapan-konteks/konteks/detail') ?>/${id}`,
 
+                // CRUD Pemangku per baris
+                storePemangku: '<?= site_url('penetapan-konteks/konteks/pemangku/store') ?>',
+                updatePemangkuRow: (id) =>
+                    `<?= site_url('penetapan-konteks/konteks/pemangku/update') ?>/${id}`,
+                deletePemangkuRow: (id) =>
+                    `<?= site_url('penetapan-konteks/konteks/pemangku/delete') ?>/${id}`,
+
                 table: '<?= site_url('penetapan-konteks/konteks/table') ?>',
-
                 getPemilik: '<?= site_url('penetapan-konteks/konteks/get-pemilik-provinsi') ?>',
-
                 getPengelola: '<?= site_url('penetapan-konteks/konteks/get-pengelola-list') ?>',
-
                 getTujuan: '<?= site_url('penetapan-konteks/konteks/get-tujuan') ?>',
-
                 getSasaran: (id) =>
                     `<?= site_url('penetapan-konteks/konteks/get-sasaran') ?>/${id}`,
-
                 getIndikator: (id) =>
                     `<?= site_url('penetapan-konteks/konteks/get-indikator') ?>/${id}`
             }
-
         };
     </script>
 

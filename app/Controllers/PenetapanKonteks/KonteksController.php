@@ -207,7 +207,13 @@ class KonteksController extends BaseContextController
         }
 
         $selectedPemangku = (new KonteksPemangkuModel())
-            ->select('pemangku_kepentingan.*')
+            ->select('
+        konteks_pemangku.id_konteks_pemangku,
+        pemangku_kepentingan.id_pemangku,
+        pemangku_kepentingan.nama_instansi,
+        konteks_pemangku.hubungan AS hubungan_konteks,
+        konteks_pemangku.nama_lainnya
+    ')
             ->join(
                 'pemangku_kepentingan',
                 'pemangku_kepentingan.id_pemangku = konteks_pemangku.id_pemangku'
@@ -385,7 +391,7 @@ class KonteksController extends BaseContextController
             }
         }
 
-       $perPage = (int) ($this->request->getGet('perPage') ?? 5);
+        $perPage = (int) ($this->request->getGet('perPage') ?? 5);
 
         $data  = $builder->orderBy('tahun', 'DESC')->paginate($perPage);
         $pager = $this->model->pager;
@@ -552,20 +558,6 @@ class KonteksController extends BaseContextController
             ]);
         }
 
-        // Simpan pemangku
-        $pemangkuModel = new KonteksPemangkuModel();
-
-        $pemangkuModel
-            ->where('id_konteks', $idKonteks)
-            ->delete();
-
-        foreach ($this->request->getPost('pemangku') ?? [] as $idPemangku) {
-            $pemangkuModel->insert([
-                'id_konteks' => $idKonteks,
-                'id_pemangku' => $idPemangku
-            ]);
-        }
-
         // Simpan peraturan
         $peraturanModel = new KonteksPeraturanModel();
 
@@ -671,20 +663,6 @@ class KonteksController extends BaseContextController
             ]);
         }
 
-        // UPDATE PEMANGKU
-        $pemangkuModel = new KonteksPemangkuModel();
-
-        $pemangkuModel
-            ->where('id_konteks', $id)
-            ->delete();
-
-        foreach ($this->request->getPost('pemangku') ?? [] as $idPemangku) {
-            $pemangkuModel->insert([
-                'id_konteks' => $id,
-                'id_pemangku' => $idPemangku
-            ]);
-        }
-
         // UPDATE PERATURAN
         $peraturanModel = new KonteksPeraturanModel();
 
@@ -719,26 +697,145 @@ class KonteksController extends BaseContextController
         ]);
     }
 
-    /* DELETE (AJAX) */
-    public function delete()
+    private function validatePemangkuRowAccess(int $idKonteks): bool
     {
-        $id = $this->request->getPost('id_konteks');
+        $role = session('user_role') ?? session('role');
 
-        if (!$this->validateKonteksAccess($id)) {
-            return $this->response
-                ->setStatusCode(403)
-                ->setJSON([
-                    'status' => 'error',
-                    'message' => 'Tidak punya akses'
-                ]);
+        if ($role === 'admin') {
+            return true;
         }
+
+        if ($role !== 'operator') {
+            return false;
+        }
+
+        return $this->validateKonteksAccess($idKonteks);
+    }
+
+    public function storePemangku()
+    {
         if (!$this->request->isAJAX()) {
-            return redirect()->back();
+            return $this->response->setStatusCode(400);
         }
 
-        $this->model->delete($this->request->getPost('id_konteks'));
+        $idKonteks = (int) $this->request->getPost('id_konteks');
 
-        return $this->response->setJSON(['status' => 'success', 'message' => 'Data berhasil dihapus']);
+        if (!$this->validatePemangkuRowAccess($idKonteks)) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'status' => 'error',
+                'message' => 'Anda tidak memiliki akses.'
+            ]);
+        }
+
+        $idPemangku = (int) $this->request->getPost('id_pemangku');
+        $hubungan = trim($this->request->getPost('hubungan') ?? '');
+        $namaLainnya = trim($this->request->getPost('nama_lainnya') ?? '');
+
+        $master = (new PemangkuKepentinganModel())->find($idPemangku);
+
+        if (!$master || $hubungan === '') {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'message' => 'Nama instansi dan hubungan wajib diisi.'
+            ]);
+        }
+
+        $isOther = ($master['nama_instansi'] ?? '') === 'Lainnya, sebutkan ...';
+
+        if ($isOther && $namaLainnya === '') {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'message' => 'Nama instansi lainnya wajib diisi.'
+            ]);
+        }
+
+        $model = new KonteksPemangkuModel();
+
+        $model->insert([
+            'id_konteks' => $idKonteks,
+            'id_pemangku' => $idPemangku,
+            'hubungan' => $hubungan,
+            'nama_lainnya' => $namaLainnya ?: null
+        ]);
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'message' => 'Pemangku Kepentingan berhasil ditambahkan.'
+        ]);
+    }
+
+    public function updatePemangkuRow($id)
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(400);
+        }
+
+        $model = new KonteksPemangkuModel();
+        $row = $model->find($id);
+
+        if (!$row || !$this->validatePemangkuRowAccess((int) $row['id_konteks'])) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'status' => 'error',
+                'message' => 'Anda tidak memiliki akses.'
+            ]);
+        }
+
+        $idPemangku = (int) $this->request->getPost('id_pemangku');
+        $hubungan = trim($this->request->getPost('hubungan') ?? '');
+        $namaLainnya = trim($this->request->getPost('nama_lainnya') ?? '');
+
+        $master = (new PemangkuKepentinganModel())->find($idPemangku);
+
+        if (!$master || $hubungan === '') {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'message' => 'Nama instansi dan hubungan wajib diisi.'
+            ]);
+        }
+
+        $isOther = ($master['nama_instansi'] ?? '') === 'Lainnya, sebutkan ...';
+
+        if ($isOther && $namaLainnya === '') {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'message' => 'Nama instansi lainnya wajib diisi.'
+            ]);
+        }
+
+        $model->update($id, [
+            'id_pemangku' => $idPemangku,
+            'hubungan' => $hubungan,
+            'nama_lainnya' => $namaLainnya ?: null
+        ]);
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'message' => 'Pemangku Kepentingan berhasil diperbarui.'
+        ]);
+    }
+
+    public function deletePemangkuRow($id)
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(400);
+        }
+
+        $model = new KonteksPemangkuModel();
+        $row = $model->find($id);
+
+        if (!$row || !$this->validatePemangkuRowAccess((int) $row['id_konteks'])) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'status' => 'error',
+                'message' => 'Anda tidak memiliki akses.'
+            ]);
+        }
+
+        $model->delete($id);
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'message' => 'Pemangku Kepentingan berhasil dihapus.'
+        ]);
     }
 
     /**

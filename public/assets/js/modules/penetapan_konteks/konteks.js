@@ -43,6 +43,7 @@ const KonteksModule = {
     this.initExistingPeraturanDelete();
     this.initFormSubmit();
     this.initPreventEnterSubmit();
+    this.initPemangkuSection();
   },
 
   // SELECT2
@@ -638,6 +639,265 @@ const KonteksModule = {
           }
         };
       });
+  },
+
+  initPemangkuSection() {
+    const section = document.getElementById("sectionPemangku");
+    if (!section) return;
+
+    const tbody = section.querySelector("#bodyPemangku");
+    const template = document.getElementById("templateBarisPemangku");
+    const btnTambah = document.getElementById("btnTambahPemangku");
+
+    if (!tbody || !template || !btnTambah) return;
+
+    const idKonteks = document.getElementById("pkId")?.value || "";
+
+    const updateNomor = () => {
+      tbody.querySelectorAll("tr:not(.baris-kosong)").forEach((row, index) => {
+        const nomor = row.querySelector(".nomor-pemangku");
+        if (nomor) nomor.textContent = index + 1;
+      });
+    };
+
+    const tampilkanKosong = () => {
+      if (tbody.querySelector("tr:not(.baris-kosong)")) return;
+
+      tbody.innerHTML = `
+      <tr class="baris-kosong">
+        <td colspan="4" class="text-center text-muted">
+          Belum ada pemangku kepentingan.
+        </td>
+      </tr>
+    `;
+    };
+
+    const setModeBaris = (row, edit) => {
+      row.querySelectorAll(".pemangku-display").forEach((el) => {
+        el.classList.toggle("d-none", edit);
+      });
+
+      row.querySelectorAll(".pemangku-editor").forEach((el) => {
+        el.classList.toggle("d-none", !edit);
+      });
+
+      row.querySelectorAll(".pemangku-editor [data-field]").forEach((el) => {
+        el.disabled = !edit;
+      });
+    };
+
+    const toggleNamaLainnya = (row) => {
+      const select = row.querySelector(".pk-nama-select");
+      const input = row.querySelector(".pk-nama-lainnya");
+
+      if (!select || !input) return;
+
+      const nama = select.options[select.selectedIndex]?.text.trim();
+      const isOther = nama === "Lainnya, sebutkan ...";
+
+      input.style.display = isOther ? "" : "none";
+      input.disabled = !isOther;
+
+      if (!isOther) input.value = "";
+    };
+
+    const aturTombol = (row, mode) => {
+      const aksi = row.querySelector("td:last-child");
+      if (!aksi) return;
+
+      if (mode === "edit") {
+        aksi.innerHTML = `
+        <div class="d-flex justify-content-center gap-1">
+          <button type="button"
+            class="btn btn-sm btn-primary btn-simpan-pemangku">
+            <i class="ti ti-check"></i>
+          </button>
+          <button type="button"
+            class="btn btn-sm btn-outline-secondary btn-batal-pemangku">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+      `;
+      } else {
+        aksi.innerHTML = `
+        <div class="d-flex justify-content-center gap-1">
+          <button type="button"
+            class="btn btn-sm btn-outline-secondary btn-edit-pemangku"
+            title="Edit">
+            <i class="ti ti-pencil"></i>
+          </button>
+          <button type="button"
+            class="btn btn-sm btn-outline-danger btn-delete-pemangku"
+            title="Hapus">
+            <i class="ti ti-trash"></i>
+          </button>
+        </div>
+      `;
+      }
+    };
+
+    const mulaiEdit = (row) => {
+      row.dataset.original = row.innerHTML;
+      row.dataset.isNew = row.dataset.id ? "0" : "1";
+
+      setModeBaris(row, true);
+      toggleNamaLainnya(row);
+      aturTombol(row, "edit");
+    };
+
+    const batalEdit = (row) => {
+      if (row.dataset.isNew === "1") {
+        row.remove();
+        tampilkanKosong();
+      } else {
+        row.innerHTML = row.dataset.original;
+      }
+
+      updateNomor();
+    };
+
+    const simpanBaris = (row) => {
+      const idPemangku =
+        row.querySelector('[data-field="id_pemangku"]')?.value || "";
+
+      const hubungan =
+        row.querySelector('[data-field="hubungan"]')?.value || "";
+
+      const namaLainnya =
+        row.querySelector('[data-field="nama_lainnya"]')?.value.trim() || "";
+
+      const select = row.querySelector(".pk-nama-select");
+      const namaTerpilih = select?.options[select.selectedIndex]?.text.trim();
+
+      if (!idPemangku || !hubungan) {
+        PkAlert.warning({
+          text: "Nama/Instansi dan Hubungan wajib diisi.",
+        });
+        return;
+      }
+
+      if (namaTerpilih === "Lainnya, sebutkan ..." && !namaLainnya) {
+        PkAlert.warning({
+          text: "Nama instansi lainnya wajib diisi.",
+        });
+        return;
+      }
+
+      const data = {
+        id_konteks: idKonteks,
+        id_pemangku: idPemangku,
+        hubungan: hubungan,
+        nama_lainnya: namaLainnya,
+      };
+
+      const id = row.dataset.id;
+      const isNew = !id;
+
+      const url = isNew
+        ? KONTEKS_URL.storePemangku
+        : KONTEKS_URL.updatePemangkuRow(id);
+
+      PkAjax.post({
+        url,
+        data,
+        onSuccess(res) {
+          if (res.status !== "success") {
+            PkAlert.warning({
+              text: res.message || "Gagal menyimpan data.",
+            });
+            return;
+          }
+
+          PkAlert.success({
+            text: res.message || "Data berhasil disimpan.",
+          }).then(() => {
+            window.location.reload();
+          });
+        },
+      });
+    };
+
+    btnTambah.addEventListener("click", () => {
+      tbody.querySelector(".baris-kosong")?.remove();
+
+      const row = template.content.firstElementChild.cloneNode(true);
+
+      row.dataset.id = "";
+      row.dataset.isNew = "1";
+
+      tbody.appendChild(row);
+
+      mulaiEdit(row);
+      updateNomor();
+    });
+
+    tbody.addEventListener("change", (event) => {
+      if (event.target.classList.contains("pk-nama-select")) {
+        toggleNamaLainnya(event.target.closest("tr"));
+      }
+    });
+
+    tbody.addEventListener("click", (event) => {
+      const row = event.target.closest("tr");
+      if (!row) return;
+
+      if (event.target.closest(".btn-edit-pemangku")) {
+        mulaiEdit(row);
+        return;
+      }
+
+      if (event.target.closest(".btn-batal-pemangku")) {
+        batalEdit(row);
+        return;
+      }
+
+      if (event.target.closest(".btn-simpan-pemangku")) {
+        simpanBaris(row);
+        return;
+      }
+
+      if (event.target.closest(".btn-delete-pemangku")) {
+        const id = row.dataset.id;
+
+        if (!id) {
+          row.remove();
+          tampilkanKosong();
+          updateNomor();
+          return;
+        }
+
+        PkAlert.warning({
+          title: "Hapus pemangku kepentingan?",
+          text: "Data yang dihapus tidak bisa dikembalikan.",
+          confirmText: "Hapus",
+        }).then((result) => {
+          if (!result.isConfirmed) return;
+
+          PkAjax.post({
+            url: KONTEKS_URL.deletePemangkuRow(id),
+            data: { id_konteks: idKonteks },
+            onSuccess(res) {
+              if (res.status !== "success") {
+                PkAlert.warning({
+                  text: res.message || "Gagal menghapus data.",
+                });
+                return;
+              }
+
+              row.remove();
+              tampilkanKosong();
+              updateNomor();
+
+              PkAlert.success({
+                text: res.message || "Data berhasil dihapus.",
+              });
+            },
+          });
+        });
+      }
+    });
+
+    updateNomor();
   },
 
   // FORM SUBMIT (CREATE / UPDATE)

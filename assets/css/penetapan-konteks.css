@@ -1100,3 +1100,30 @@
         max-height: calc(100vh - 32px) !important;
     }
 }
+
+/* Tulisan pada field readonly dan disabled */
+.pk-offcanvas-rl .form-control[readonly],
+.pk-offcanvas-rl .form-select:disabled {
+    color: #212529 !important;
+    -webkit-text-fill-color: #212529 !important;
+    opacity: 1 !important;
+    background-color: #fff !important;
+}
+
+/* Warna label */
+.pk-offcanvas-rl .ar-form-label {
+    color: #212529;
+}
+
+/* Tulisan keterangan */
+.pk-offcanvas-rl small.text-muted {
+    color: #495057 !important;
+}
+
+#pbSasaran {
+    min-height: 150px;
+    resize: vertical;
+    color: #212529 !important;
+    background-color: #fff !important;
+    opacity: 1 !important;
+}

@@ -6,6 +6,7 @@ use App\Models\AnalisisSwotPestleModel;
 use App\Models\AnalisisPeriodeModel;
 use App\Models\KonteksModel;
 use App\Models\TimKerjaModel;
+use App\Models\AnalisisSwotPestleTahunanModel;
 
 class AnalisisSwotPestleController extends BaseContextController
 {
@@ -13,13 +14,15 @@ class AnalisisSwotPestleController extends BaseContextController
     protected $periodeModel;
     protected $konteksModel;
     protected $timModel;
+    protected $analisisTahunanModel;
 
     public function __construct()
     {
         $this->analisisModel = new AnalisisSwotPestleModel();
-        $this->periodeModel  = new AnalisisPeriodeModel();
-        $this->konteksModel  = new KonteksModel();
-        $this->timModel      = new TimKerjaModel();
+        $this->analisisTahunanModel = new AnalisisSwotPestleTahunanModel();
+        $this->periodeModel = new AnalisisPeriodeModel();
+        $this->konteksModel = new KonteksModel();
+        $this->timModel = new TimKerjaModel();
     }
 
     private function canManage(): bool
@@ -82,14 +85,14 @@ class AnalisisSwotPestleController extends BaseContextController
     {
         $idTim = (int) (
             $post
-                ? $this->request->getPost('id_tim')
-                : $this->request->getGet('id_tim')
+            ? $this->request->getPost('id_tim')
+            : $this->request->getGet('id_tim')
         );
 
         $tahun = (int) (
             $post
-                ? $this->request->getPost('tahun')
-                : $this->request->getGet('tahun')
+            ? $this->request->getPost('tahun')
+            : $this->request->getGet('tahun')
         );
 
         $globalTim = (int) session('global_id_tim');
@@ -153,33 +156,25 @@ class AnalisisSwotPestleController extends BaseContextController
      * dan triwulan, bukan berdasarkan id_konteks.
      */
     private function getLegacyContextId(
-        int $idTim,
-        int $tahun
-    ): ?int {
-        $idKonteksAktif = (int) session('id_konteks_aktif');
+    int $idTim,
+    int $tahun
+): ?int {
+    $idKegiatan = (int) session('global_id_kegiatan');
 
-        if ($idKonteksAktif > 0) {
-            $konteks = $this->konteksModel
-                ->where('id_konteks', $idKonteksAktif)
-                ->where('id_tim', $idTim)
-                ->where('tahun', $tahun)
-                ->first();
-
-            if ($konteks) {
-                return (int) $konteks['id_konteks'];
-            }
-        }
-
-        $konteks = $this->konteksModel
-            ->where('id_tim', $idTim)
-            ->where('tahun', $tahun)
-            ->orderBy('id_konteks', 'ASC')
-            ->first();
-
-        return $konteks
-            ? (int) $konteks['id_konteks']
-            : null;
+    if ($idKegiatan <= 0) {
+        return null;
     }
+
+    $konteks = $this->konteksModel
+        ->where('id_tim', $idTim)
+        ->where('tahun', $tahun)
+        ->where('id_kegiatan', $idKegiatan)
+        ->first();
+
+    return $konteks
+        ? (int) $konteks['id_konteks']
+        : null;
+}
 
     private function isPeriodEditable(
         int $idTim,
@@ -259,46 +254,25 @@ class AnalisisSwotPestleController extends BaseContextController
             (string) $this->request->getGet('kategori')
         ));
 
-        $tahun = $scope['tahun'];
-        $idTim = $scope['id_tim'];
-        $triwulan = (int) $this->request->getGet('triwulan');
-
-        if (
-            !$this->isValidCategory($jenis, $kategori) ||
-            !$this->isValidQuarter($triwulan)
-        ) {
+        if (!$this->isValidCategory($jenis, $kategori)) {
             return $this->invalid(
-                'Jenis, kategori, atau triwulan tidak valid.'
+                'Jenis atau kategori analisis tidak valid.'
             );
         }
 
-        $data = $this->analisisModel
-            ->where('id_tim', $idTim)
-            ->where('jenis_analisis', $jenis)
-            ->where('kategori', $kategori)
-            ->where('tahun', $tahun)
-            ->where('triwulan', $triwulan)
-            ->orderBy('id_analisis', 'ASC')
-            ->findAll();
+        $data = $this->analisisTahunanModel
+            ->getByKategori(
+                $scope['id_tim'],
+                $scope['tahun'],
+                $jenis,
+                $kategori
+            );
 
         return $this->response->setJSON([
             'status' => 'success',
-            'data'   => $data,
-            'periode' => [
-                'tahun'          => $tahun,
-                'triwulan'       => $triwulan,
-                'editable'       => $this->canManage()
-                    && $this->isPeriodEditable(
-                        $idTim,
-                        $tahun,
-                        $triwulan
-                    ),
-                'status_periode' => $this->getPeriodStatus(
-                    $idTim,
-                    $tahun,
-                    $triwulan
-                ),
-            ],
+            'data' => $data,
+            'tahun' => $scope['tahun'],
+            'editable' => $this->canManage(),
         ]);
     }
 
@@ -316,9 +290,6 @@ class AnalisisSwotPestleController extends BaseContextController
             );
         }
 
-        $idTim = $scope['id_tim'];
-        $tahun = $scope['tahun'];
-
         $jenis = strtoupper(trim(
             (string) $this->request->getPost('jenis_analisis')
         ));
@@ -327,52 +298,52 @@ class AnalisisSwotPestleController extends BaseContextController
             (string) $this->request->getPost('kategori')
         ));
 
-        $triwulan = (int) $this->request->getPost('triwulan');
-        $uraian = trim((string) $this->request->getPost('uraian'));
+        $uraian = trim(
+            (string) $this->request->getPost('uraian')
+        );
 
         if (!$this->isValidCategory($jenis, $kategori)) {
-            return $this->invalid('Jenis atau kategori tidak valid.');
-        }
-
-        if (!$this->isValidQuarter($triwulan)) {
-            return $this->invalid('Triwulan tidak valid.');
-        }
-
-        if ($uraian === '') {
-            return $this->invalid('Uraian analisis wajib diisi.');
-        }
-
-        if (!$this->isPeriodEditable($idTim, $tahun, $triwulan)) {
-            return $this->locked();
-        }
-
-        $idKonteks = $this->getLegacyContextId($idTim, $tahun);
-
-        if (!$idKonteks) {
             return $this->invalid(
-                'Konteks untuk tim dan tahun ini belum tersedia. ' .
-                'Data tidak disimpan.'
+                'Jenis atau kategori analisis tidak valid.'
             );
         }
 
-        $id = $this->analisisModel->insert([
-            'id_konteks'     => $idKonteks,
-            'id_tim'         => $idTim,
+        if ($uraian === '') {
+            return $this->invalid(
+                'Uraian analisis wajib diisi.'
+            );
+        }
+
+        $idKonteks = $this->getLegacyContextId(
+            $scope['id_tim'],
+            $scope['tahun']
+        );
+
+        if (!$idKonteks) {
+            return $this->invalid(
+                'Konteks untuk tim dan tahun ini belum tersedia.'
+            );
+        }
+
+        $id = $this->analisisTahunanModel->insert([
+            'id_konteks' => $idKonteks,
+            'id_tim' => $scope['id_tim'],
             'jenis_analisis' => $jenis,
-            'kategori'       => $kategori,
-            'tahun'          => $tahun,
-            'triwulan'       => $triwulan,
-            'uraian'         => $uraian,
+            'kategori' => $kategori,
+            'tahun' => $scope['tahun'],
+            'uraian' => $uraian,
         ]);
 
         if (!$id) {
-            return $this->invalid('Gagal menyimpan analisis.');
+            return $this->invalid(
+                'Gagal menyimpan analisis.'
+            );
         }
 
         return $this->response->setJSON([
-            'status'  => 'success',
-            'message' => 'Poin analisis berhasil ditambahkan.',
-            'id'      => $id,
+            'status' => 'success',
+            'message' => 'Poin analisis tahunan berhasil ditambahkan.',
+            'id' => $id,
         ]);
     }
 
@@ -382,7 +353,7 @@ class AnalisisSwotPestleController extends BaseContextController
             return $this->forbidden();
         }
 
-        $row = $this->analisisModel->find((int) $id);
+        $row = $this->analisisTahunanModel->find((int) $id);
 
         if (!$row) {
             return $this->forbidden(
@@ -398,30 +369,27 @@ class AnalisisSwotPestleController extends BaseContextController
             (int) $row['tahun'] !== $scope['tahun']
         ) {
             return $this->forbidden(
-                'Data analisis bukan milik tim aktif.'
+                'Data analisis bukan milik tim atau tahun aktif.'
             );
         }
 
-        if (!$this->isPeriodEditable(
-            (int) $row['id_tim'],
-            (int) $row['tahun'],
-            (int) $row['triwulan']
-        )) {
-            return $this->locked();
-        }
-
-        $uraian = trim((string) $this->request->getPost('uraian'));
+        $uraian = trim(
+            (string) $this->request->getPost('uraian')
+        );
 
         if ($uraian === '') {
-            return $this->invalid('Uraian analisis wajib diisi.');
+            return $this->invalid(
+                'Uraian analisis wajib diisi.'
+            );
         }
 
-        $this->analisisModel->update((int) $id, [
-            'uraian' => $uraian,
-        ]);
+        $this->analisisTahunanModel->update(
+            (int) $id,
+            ['uraian' => $uraian]
+        );
 
         return $this->response->setJSON([
-            'status'  => 'success',
+            'status' => 'success',
             'message' => 'Poin analisis berhasil diperbarui.',
         ]);
     }
@@ -432,7 +400,7 @@ class AnalisisSwotPestleController extends BaseContextController
             return $this->forbidden();
         }
 
-        $row = $this->analisisModel->find((int) $id);
+        $row = $this->analisisTahunanModel->find((int) $id);
 
         if (!$row) {
             return $this->forbidden(
@@ -448,22 +416,14 @@ class AnalisisSwotPestleController extends BaseContextController
             (int) $row['tahun'] !== $scope['tahun']
         ) {
             return $this->forbidden(
-                'Data analisis bukan milik tim aktif.'
+                'Data analisis bukan milik tim atau tahun aktif.'
             );
         }
 
-        if (!$this->isPeriodEditable(
-            (int) $row['id_tim'],
-            (int) $row['tahun'],
-            (int) $row['triwulan']
-        )) {
-            return $this->locked();
-        }
-
-        $this->analisisModel->delete((int) $id);
+        $this->analisisTahunanModel->delete((int) $id);
 
         return $this->response->setJSON([
-            'status'  => 'success',
+            'status' => 'success',
             'message' => 'Poin analisis berhasil dihapus.',
         ]);
     }
@@ -596,114 +556,97 @@ class AnalisisSwotPestleController extends BaseContextController
     }
 
     /**
- * Daftar periode analisis yang memiliki data untuk tim aktif.
- * Riwayat dapat mencakup tahun-tahun sebelumnya.
- */
-public function riwayat()
-{
-    $idTim = (int) $this->request->getGet('id_tim');
-    $globalTim = (int) session('global_id_tim');
+     * Daftar periode analisis yang memiliki data untuk tim aktif.
+     * Riwayat dapat mencakup tahun-tahun sebelumnya.
+     */
+    public function riwayat()
+    {
+        $idTim = (int) $this->request->getGet('id_tim');
+        $globalTim = (int) session('global_id_tim');
 
-    // Riwayat harus mengikuti tim yang dipilih di global context.
-    if (
-        $idTim <= 0 ||
-        ($globalTim > 0 && $idTim !== $globalTim) ||
-        !$this->getAuthorizedTeam($idTim)
-    ) {
-        return $this->forbidden(
-            'Tim kerja tidak dapat diakses.'
-        );
+        if (
+            $idTim <= 0 ||
+            ($globalTim > 0 && $idTim !== $globalTim) ||
+            !$this->getAuthorizedTeam($idTim)
+        ) {
+            return $this->forbidden(
+                'Tim kerja tidak dapat diakses.'
+            );
+        }
+
+        $tahun = (int) $this->request->getGet('tahun');
+
+        $builder = $this->analisisTahunanModel
+            ->builder()
+            ->select('tahun, COUNT(*) AS jumlah_poin')
+            ->where('id_tim', $idTim);
+
+        if ($tahun > 0) {
+            $builder->where('tahun', $tahun);
+        }
+
+        $data = $builder
+            ->groupBy('tahun')
+            ->orderBy('tahun', 'DESC')
+            ->get()
+            ->getResultArray();
+
+        $tahunRows = $this->analisisTahunanModel
+            ->builder()
+            ->distinct()
+            ->select('tahun')
+            ->where('id_tim', $idTim)
+            ->orderBy('tahun', 'DESC')
+            ->get()
+            ->getResultArray();
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'data' => $data,
+            'tahun' => array_map(
+                'intval',
+                array_column($tahunRows, 'tahun')
+            ),
+        ]);
     }
 
-    $tahun = (int) $this->request->getGet('tahun');
-    $triwulan = (int) $this->request->getGet('triwulan');
+    /**
+     * Detail seluruh kategori SWOT dan PESTLE pada satu periode.
+     * Endpoint ini hanya membaca data.
+     */
+    public function detailRiwayat()
+    {
+        $idTim = (int) $this->request->getGet('id_tim');
+        $tahun = (int) $this->request->getGet('tahun');
 
-    $builder = $this->analisisModel
-        ->builder()
-        ->select('tahun, triwulan, COUNT(*) AS jumlah_poin')
-        ->where('id_tim', $idTim);
+        $globalTim = (int) session('global_id_tim');
 
-    if ($tahun > 0) {
-        $builder->where('tahun', $tahun);
+        if (
+            $idTim <= 0 ||
+            $tahun <= 0 ||
+            ($globalTim > 0 && $idTim !== $globalTim) ||
+            !$this->getAuthorizedTeam($idTim)
+        ) {
+            return $this->forbidden(
+                'Riwayat analisis tidak dapat diakses.'
+            );
+        }
+
+        $data = $this->analisisTahunanModel
+            ->getByTimTahun($idTim, $tahun);
+
+        $namaTim = $this->timModel->find($idTim);
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'periode' => [
+                'id_tim' => $idTim,
+                'nama_tim' => $namaTim['nama_tim'] ?? '',
+                'tahun' => $tahun,
+            ],
+            'data' => $data,
+        ]);
     }
-
-    if ($triwulan >= 1 && $triwulan <= 4) {
-        $builder->where('triwulan', $triwulan);
-    }
-
-    $data = $builder
-        ->groupBy(['tahun', 'triwulan'])
-        ->orderBy('tahun', 'DESC')
-        ->orderBy('triwulan', 'DESC')
-        ->get()
-        ->getResultArray();
-
-    // Tahun yang tersedia untuk filter.
-    $tahunRows = $this->analisisModel
-        ->builder()
-        ->distinct()
-        ->select('tahun')
-        ->where('id_tim', $idTim)
-        ->orderBy('tahun', 'DESC')
-        ->get()
-        ->getResultArray();
-
-    return $this->response->setJSON([
-        'status' => 'success',
-        'data' => $data,
-        'tahun' => array_map(
-            'intval',
-            array_column($tahunRows, 'tahun')
-        ),
-    ]);
-}
-
-/**
- * Detail seluruh kategori SWOT dan PESTLE pada satu periode.
- * Endpoint ini hanya membaca data.
- */
-public function detailRiwayat()
-{
-    $idTim = (int) $this->request->getGet('id_tim');
-    $tahun = (int) $this->request->getGet('tahun');
-    $triwulan = (int) $this->request->getGet('triwulan');
-
-    $globalTim = (int) session('global_id_tim');
-
-    if (
-        $idTim <= 0 ||
-        $tahun <= 0 ||
-        !$this->isValidQuarter($triwulan) ||
-        ($globalTim > 0 && $idTim !== $globalTim) ||
-        !$this->getAuthorizedTeam($idTim)
-    ) {
-        return $this->forbidden(
-            'Periode riwayat tidak dapat diakses.'
-        );
-    }
-
-    $data = $this->analisisModel
-        ->where('id_tim', $idTim)
-        ->where('tahun', $tahun)
-        ->where('triwulan', $triwulan)
-        ->orderBy('jenis_analisis', 'ASC')
-        ->orderBy('kategori', 'ASC')
-        ->orderBy('id_analisis', 'ASC')
-        ->findAll();
-
-    $namaTim = $this->timModel->find($idTim);
-
-    return $this->response->setJSON([
-        'status' => 'success',
-        'periode' => [
-            'id_tim' => $idTim,
-            'nama_tim' => $namaTim['nama_tim'] ?? '',
-            'tahun' => $tahun,
-            'triwulan' => $triwulan,
-        ],
-        'data' => $data,
-    ]);
-}
 
     private function forbidden(string $message = 'Akses ditolak.')
     {
@@ -726,7 +669,7 @@ public function detailRiwayat()
         return $this->response->setStatusCode(423)->setJSON([
             'status'  => 'error',
             'message' =>
-                'Periode sudah terkunci dan hanya dapat diedit ' .
+            'Periode sudah terkunci dan hanya dapat diedit ' .
                 'setelah dibuka kembali oleh admin.',
         ]);
     }

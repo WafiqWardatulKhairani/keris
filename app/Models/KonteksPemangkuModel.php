@@ -10,9 +10,11 @@ class KonteksPemangkuModel extends Model
     protected $primaryKey = 'id_konteks_pemangku';
 
     protected $allowedFields = [
-        'id_konteks',
-        'id_pemangku',
-    ];
+    'id_konteks',
+    'id_pemangku',
+    'hubungan',
+    'nama_lainnya'
+];
 
     protected $returnType = 'array';
 }

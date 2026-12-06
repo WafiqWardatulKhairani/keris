@@ -16,7 +16,7 @@ function rlSetMode(mode) {
     "rlBtnBatal",
     "rlBtnSimpan",
     "rlBtnDelete",
-    "rlBtnTutup",
+    "rlBtnTutup", 
   ].forEach(hide);
 
   if (isCreate) {

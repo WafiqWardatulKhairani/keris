@@ -8,27 +8,91 @@
 
     <?php else: ?>
 
+        <?php
+        // GROUP BERDASARKAN IDENTITAS RISIKO
+        $groupedRisiko = [];
+
+        foreach ($form4Data as $row) {
+            $groupedRisiko[$row['id_identifikasi']][] = $row;
+        }
+
+        // GROUP RTP DI DALAM SETIAP RISIKO
+        foreach ($groupedRisiko as $idRisiko => $items) {
+            $groupedRtp = [];
+
+            foreach ($items as $item) {
+                $idRtp = $item['id_rtp'] ?? null;
+
+                $key = $idRtp !== null
+                    ? 'rtp_' . $idRtp
+                    : 'rtp_' . md5(
+                        ($item['uraian_rtp'] ?? '') .
+                            ($item['target_output'] ?? '') .
+                            ($item['target_waktu'] ?? '')
+                    );
+
+                $groupedRtp[$key][] = $item;
+            }
+
+            $groupedRisiko[$idRisiko] = $groupedRtp;
+        }
+
+        // FORMAT NILAI TANGGAL
+        function form4Date($date)
+        {
+            if (empty($date)) return '-';
+
+            $timestamp = strtotime($date);
+
+            return $timestamp !== false
+                ? date('d/m/Y', $timestamp)
+                : '-';
+        }
+
+        // GABUNG NILAI YANG SAMA TANPA DUPLIKASI
+        function form4Values($items, $field, $date = false)
+        {
+            $values = [];
+
+            foreach ($items as $item) {
+                $value = trim((string) ($item[$field] ?? ''));
+
+                if ($value === '') continue;
+
+                $value = $date ? form4Date($value) : $value;
+
+                if (!in_array($value, $values, true)) {
+                    $values[] = $value;
+                }
+            }
+
+            return !empty($values)
+                ? implode('<br>', array_map('esc', $values))
+                : '-';
+        }
+        ?>
+
         <table class="report-table form4-table" style="width: 100%; table-layout: fixed;">
 
             <colgroup>
-                <col style="width: 2mm;">
-                <col style="width: 14%">
-                <col style="width: 8%">
-                <col style="width: 7%">
-                <col style="width: 6%">
-                <col style="width: 13%">
-                <col style="width: 9%">
-                <col style="width: 7%">
-                <col style="width: 9%">
-                <col style="width: 7%">
-                <col style="width: 5%">
-                <col style="width: 5%">
-                <col style="width: 5%">
-                <col style="width: 5%">
+                <col style="width: 3%">
+                <col style="width: 11%">
                 <col style="width: 5%">
                 <col style="width: 5%">
                 <col style="width: 4%">
+                <col style="width: 9%">
+                <col style="width: 6%">
                 <col style="width: 5%">
+                <col style="width: 8%">
+                <col style="width: 7%">
+                <col style="width: 5%">
+                <col style="width: 5%">
+                <col style="width: 6%">
+                <col style="width: 5%">
+                <col style="width: 7%">
+                <col style="width: 3%">
+                <col style="width: 3%">
+                <col style="width: 3%">
             </colgroup>
 
             <thead>
@@ -91,160 +155,165 @@
                 </tr>
             </thead>
 
-            <tbody>
-                <?php foreach ($form4Data as $index => $item): ?>
+            <?php $nomorRisiko = 1; ?>
 
-                    <tr class="form4-data-row">
-                        <!-- (1) NOMOR URUT -->
-                        <td class="form4-no" style="
-    width: 5mm !important;
-    min-width: 5mm !important;
-    max-width: 5mm !important;
-    text-align: center !important;
-    vertical-align: top !important;
-    padding: 4px 0 !important;
-    white-space: nowrap;
-">
-                            <?= $index + 1 ?>
-                        </td>
+            <?php foreach ($groupedRisiko as $itemsRtp): ?>
 
-                        <!-- (1) PERNYATAAN RISIKO -->
-                        <td>
-                            <?= nl2br(esc($item['pernyataan_risiko'] ?? '-')) ?>
-                        </td>
+                <tbody class="form4-risk-group">
 
-                        <!-- (2) RESPON RISIKO -->
-                        <td>
+                    <?php
+                    $firstRtpGroup = reset($itemsRtp);
+                    $first = $firstRtpGroup[0];
+
+                    $jumlahRtp = count($itemsRtp);
+                    $nomorRtp = 1;
+
+                    $statusKejadian = [
+                        'T'  => 'Terjadi',
+                        'TT' => 'Tidak Terjadi',
+                        'BT' => 'Belum Terjadi',
+                    ];
+                    ?>
+
+                    <?php foreach ($itemsRtp as $rtpItems): ?>
+
+                        <?php
+                        $item = $rtpItems[0];
+                        ?>
+
+                        <tr class="form4-data-row">
+
+                            <!-- NOMOR URUT -->
+                            <td class="form4-no text-center">
+                                <?= $nomorRtp === 1 ? $nomorRisiko : '' ?>
+                            </td>
+
+                            <!-- PERNYATAAN RISIKO -->
+                            <td>
+                                <?= $nomorRtp === 1
+                                    ? nl2br(esc($first['pernyataan_risiko'] ?? '-'))
+                                    : '' ?>
+                            </td>
+
+                            <!-- RESPON RISIKO -->
+                            <td class="text-center">
+                                <?= $nomorRtp === 1
+                                    ? esc($first['respon_risiko'] ?? '-') . ' Risiko'
+                                    : '' ?>
+                            </td>
+
+                            <!-- STATUS KETERJADIAN -->
+                            <td class="text-center">
+                                <?= $nomorRtp === 1
+                                    ? esc($statusKejadian[$first['keterjadian_risiko'] ?? ''] ?? '-')
+                                    : '' ?>
+                            </td>
+
+                            <!-- JUMLAH KETERJADIAN -->
+                            <td class="text-center">
+                                <?php if ($nomorRtp === 1): ?>
+                                    <?= ($first['keterjadian_risiko'] ?? '') === 'T'
+                                        ? esc($first['jumlah_keterjadian'] ?? 0)
+                                        : '-' ?>
+                                <?php endif; ?>
+                            </td>
+
+                            <!-- RTP -->
+                            <td>
+                                <?= $nomorRtp ?>.
+                                <?= nl2br(esc($item['uraian_rtp'] ?? '-')) ?>
+                            </td>
+
+                            <!-- TARGET OUTPUT -->
+                            <td>
+                                <?= nl2br(esc($item['target_output'] ?? '-')) ?>
+                            </td>
+
+                            <!-- TARGET WAKTU -->
+                            <td class="text-center">
+                                <?= form4Date($item['target_waktu'] ?? '') ?>
+                            </td>
+
+                            <!-- REALISASI TINDAK PENANGANAN -->
+                            <td>
+                                <?= form4Values($rtpItems, 'realisasi_tindak_penanganan') ?>
+                            </td>
+
+                            <!-- REALISASI OUTPUT -->
+                            <td>
+                                <?= form4Values($rtpItems, 'realisasi_output') ?>
+                            </td>
+
+                            <!-- REALISASI WAKTU -->
+                            <td class="text-center">
+                                <?= form4Values($rtpItems, 'realisasi_waktu', true) ?>
+                            </td>
+
+                            <!-- STATUS -->
+                            <td class="text-center">
+                                <?= form4Values($rtpItems, 'status') ?>
+                            </td>
+
+                            <!-- LINK BUKTI -->
+                            <td>
+                                <?= form4Values($rtpItems, 'link_bukti') ?>
+                            </td>
+
+                            <!-- EFEKTIVITAS -->
+                            <td class="text-center">
+                                <?= form4Values($rtpItems, 'efektivitas_pengendalian') ?>
+                            </td>
+
+                            <!-- PENJELASAN EFEKTIVITAS -->
+                            <td>
+                                <?= form4Values($rtpItems, 'catatan') ?>
+                            </td>
+
+                            <!-- KEMUNGKINAN RESIDUAL -->
+                            <td class="text-center">
+                                <?= esc($item['kemungkinan_residu'] ?? '-') ?>
+                            </td>
+
+                            <!-- DAMPAK RESIDUAL -->
+                            <td class="text-center">
+                                <?= esc($item['dampak_residu'] ?? '-') ?>
+                            </td>
+
+                            <!-- SKOR RISIKO RESIDUAL -->
                             <?php
-                            $responRisiko = trim($item['respon_risiko'] ?? '');
+                            $warnaMap = [
+                                'biru'   => '#bfdbfe',
+                                'hijau'  => '#bbf7d0',
+                                'kuning' => '#fde68a',
+                                'oranye' => '#fed7aa',
+                                'merah'  => '#fca5a5',
+                            ];
 
-                            echo esc(
-                                $responRisiko !== ''
-                                    ? $responRisiko . ' Risiko'
-                                    : 'Belum Diisi'
-                            );
+                            $namaWarna = strtolower(trim(
+                                $item['warna_risiko_residu'] ?? ''
+                            ));
+
+                            $warnaSkor = $warnaMap[$namaWarna] ?? '';
                             ?>
-                        </td>
-                        <!-- (3) STATUS KETERJADIAN -->
-                        <td class="text-center">
-                            <?php
-                            if (!empty($item['id_pemantauan_keterjadian'])) {
 
-                                $status = $item['keterjadian_risiko'] ?? '';
+                            <td class="form4-score-risk"
+                                style="<?= $warnaSkor
+                                            ? 'background-color: ' . $warnaSkor . ';'
+                                            : '' ?>">
+                                <?= esc($item['skor_risiko_residu'] ?? '-') ?>
+                            </td>
 
-                                $statusKejadian = [
-                                    'T'  => 'Terjadi',
-                                    'TT' => 'Tidak Terjadi',
-                                    'BT' => 'Belum Terjadi',
-                                ];
+                        </tr>
 
-                                echo esc($statusKejadian[$status] ?? '');
-                            }
-                            ?>
-                        </td>
+                        <?php $nomorRtp++; ?>
 
-                        <!-- (4) JUMLAH KETERJADIAN -->
-                        <td class="text-center">
-                            <?php
-                            if (
-                                !empty($item['id_pemantauan_keterjadian']) &&
-                                ($item['keterjadian_risiko'] ?? '') === 'T'
-                            ) {
-                                echo esc($item['jumlah_keterjadian'] ?? '');
-                            }
-                            ?>
-                        </td>
+                    <?php endforeach; ?>
 
-                        <!-- (4) JUMLAH KETERJADIAN -->
-                        <td class="text-center">
-                            <?php if (($item['keterjadian_risiko'] ?? '') === 'T'): ?>
-                                <?= esc($item['jumlah_keterjadian'] ?? 0) ?>
-                            <?php else: ?>
-                                -
-                            <?php endif; ?>
-                        </td>
+                    <?php $nomorRisiko++; ?>
 
-                        <!-- (5) RTP -->
-                        <td>
-                            <?= nl2br(esc($item['uraian_rtp'] ?? '-')) ?>
-                        </td>
+                </tbody>
 
-                        <!-- (6) TARGET OUTPUT -->
-                        <td>
-                            <?= nl2br(esc($item['target_output'] ?? '-')) ?>
-                        </td>
-
-                        <!-- (7) TARGET WAKTU -->
-                        <td class="text-center">
-                            <?php if (!empty($item['target_waktu'])): ?>
-                                <?= date('d/m/Y', strtotime($item['target_waktu'])) ?>
-                            <?php else: ?>
-                                -
-                            <?php endif; ?>
-                        </td>
-
-                        <!-- (8) TINDAK PENANGANAN -->
-                        <td>
-                            <?= nl2br(esc($item['uraian_rtp'] ?? '-')) ?>
-                        </td>
-
-                        <!-- (9) REALISASI OUTPUT -->
-                        <td>
-                            <?= nl2br(esc($item['realisasi_output'] ?? '-')) ?>
-                        </td>
-
-                        <!-- (10) REALISASI WAKTU -->
-                        <td class="text-center">
-                            <?php if (!empty($item['realisasi_waktu'])): ?>
-                                <?= date('d/m/Y', strtotime($item['realisasi_waktu'])) ?>
-                            <?php else: ?>
-                                -
-                            <?php endif; ?>
-                        </td>
-
-                        <!-- (11) STATUS -->
-                        <td class="text-center">
-                            <?= esc($item['status'] ?? 'Belum Dilaksanakan') ?>
-                        </td>
-
-                        <!-- (12) LINK BUKTI DUKUNG -->
-                        <td>
-                            <?php if (!empty($item['link_bukti'])): ?>
-                                <?= esc($item['link_bukti']) ?>
-                            <?php else: ?>
-                                -
-                            <?php endif; ?>
-                        </td>
-
-                        <!-- (13) EFEKTIVITAS RTP -->
-                        <td class="text-center">
-                            <?= esc($item['efektivitas_pengendalian'] ?? '-') ?>
-                        </td>
-
-                        <!-- PENJELASAN EFEKTIVITAS -->
-                        <td>
-                            <?= nl2br(esc($item['catatan'] ?? '-')) ?>
-                        </td>
-
-                        <!-- (15) KEMUNGKINAN RESIDUAL -->
-                        <td class="text-center">
-                            <?= esc($item['kemungkinan_residu'] ?? '-') ?>
-                        </td>
-
-                        <!-- (16) DAMPAK RESIDUAL -->
-                        <td class="text-center">
-                            <?= esc($item['dampak_residu'] ?? '-') ?>
-                        </td>
-
-                        <!-- (17) SKOR RISIKO RESIDUAL -->
-                        <td class="text-center">
-                            <?= esc($item['skor_risiko_residu'] ?? '-') ?>
-                        </td>
-
-                    </tr>
-
-                <?php endforeach; ?>
-            </tbody>
+            <?php endforeach; ?>
 
         </table>
 

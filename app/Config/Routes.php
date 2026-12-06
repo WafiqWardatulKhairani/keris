@@ -173,6 +173,7 @@ $routes->group('penetapan-konteks', [
 
     $routes->post('konteks/store', 'KonteksController::store', ['filter' => 'role:admin,operator']);
     $routes->post('konteks/update', 'KonteksController::update', ['filter' => 'role:admin,operator']);
+    $routes->post('konteks/pemangku/update', 'KonteksController::updatePemangku', ['filter' => 'role:admin,operator']);
     $routes->post('konteks/delete', 'KonteksController::delete', ['filter' => 'role:admin,operator']);
     $routes->get('konteks/detail/(:num)', 'KonteksController::detail/$1');
 
@@ -186,8 +187,13 @@ $routes->group('penetapan-konteks', [
     $routes->post('proses-bisnis/store', 'ProsesBisnisController::store', ['filter' => 'role:admin,operator']);
     $routes->post('proses-bisnis/update/(:num)', 'ProsesBisnisController::update/$1', ['filter' => 'role:admin,operator']);
     $routes->post('proses-bisnis/delete/(:num)', 'ProsesBisnisController::delete/$1', ['filter' => 'role:admin,operator']);
-    $routes->get('proses-bisnis/detail/(:num)', 'ProsesBisnisController::detail/$1', ['filter' => 'role:admin,operator,ketua']);
+    $routes->get('proses-bisnis/detail/(:num)', 'ProsesBisnisController::detail/$1', ['filter' => 'role:admin,operator,ketua,pimpinan']);
     $routes->get('proses-bisnis/ajax-table', 'ProsesBisnisController::ajaxTable');
+
+    // CRUD Pemangku Kepentingan per baris
+    $routes->post('konteks/pemangku/store', 'KonteksController::storePemangku');
+    $routes->post('konteks/pemangku/update/(:num)', 'KonteksController::updatePemangkuRow/$1');
+    $routes->post('konteks/pemangku/delete/(:num)', 'KonteksController::deletePemangkuRow/$1');
 
     // Sasaran Kinerja
     $routes->get('sasaran-kinerja', 'SasaranKinerjaController::index', ['filter' => 'role:admin,operator,ketua']);
@@ -219,19 +225,11 @@ $routes->group('penetapan-konteks', [
     $routes->get('konteks/get-sasaran/(:num)', 'KonteksController::getSasaran/$1');
     $routes->get('konteks/get-indikator/(:num)', 'KonteksController::getIndikator/$1');
 
-    // Analisis SWOT dan PESTLE
+    // Analisis SWOT dan PESTLE Tahunan
     $routes->get('analisis-swot-pestle/list', 'AnalisisSwotPestleController::list', ['filter' => 'role:admin,operator,ketua,pimpinan']);
-    // Riwayat Analisis SWOT & PESTLE
-    $routes->get('riwayat', 'AnalisisSwotPestleController::riwayat', ['filter' => 'role:admin,operator,ketua,pimpinan']);
-    $routes->get('detail-riwayat', 'AnalisisSwotPestleController::detailRiwayat', ['filter' => 'role:admin,operator,ketua,pimpinan']);
     $routes->post('analisis-swot-pestle/store', 'AnalisisSwotPestleController::store', ['filter' => 'role:admin,operator']);
     $routes->post('analisis-swot-pestle/update/(:num)', 'AnalisisSwotPestleController::update/$1', ['filter' => 'role:admin,operator']);
     $routes->post('analisis-swot-pestle/delete/(:num)', 'AnalisisSwotPestleController::delete/$1', ['filter' => 'role:admin,operator']);
-
-    // Pengelolaan Periode Analisis SWOT dan PESTLE
-    $routes->post('analisis-swot-pestle/buka-periode', 'AnalisisSwotPestleController::bukaPeriode', ['filter' => 'role:admin']);
-    // Mengunci kembali periode yang sebelumnya dibuka.
-    $routes->post('analisis-swot-pestle/tutup-periode', 'AnalisisSwotPestleController::tutupPeriode', ['filter' => 'role:admin']);
 });
 
 // Identifikasi

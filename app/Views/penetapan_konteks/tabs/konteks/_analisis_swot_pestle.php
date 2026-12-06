@@ -4,27 +4,22 @@ $idKonteks = (int) ($activeKonteks['id_konteks'] ?? 0);
 
 $idTim = (int) (
     session('global_id_tim')
-    ?? $activeKonteks['id_tim']
-    ?? 0
+    ?: ($activeKonteks['id_tim'] ?? 0)
 );
 
 $tahun = (int) (
     session('global_tahun')
-    ?? $activeKonteks['tahun']
-    ?? date('Y')
+    ?: ($activeKonteks['tahun'] ?? date('Y'))
 );
+
+$userRole = session('user_role');
+
+$canManage = !empty($canEdit)
+    && in_array($userRole, ['admin', 'operator'], true);
 $userRole  = session('user_role');
 
 $canManage = !empty($canEdit)
     && in_array($userRole, ['admin', 'operator'], true);
-
-$triwulanOptions = [
-    1 => 'Triwulan I (Jan–Mar)',
-    2 => 'Triwulan II (Apr–Jun)',
-    3 => 'Triwulan III (Jul–Sep)',
-    4 => 'Triwulan IV (Okt–Des)',
-];
-
 $swot = [
     'S' => ['nama' => 'Strengths', 'arti' => 'Kekuatan'],
     'W' => ['nama' => 'Weaknesses', 'arti' => 'Kelemahan'],
@@ -52,7 +47,7 @@ $pestle = [
     <div class="pk-section-title">Analisis SWOT dan PESTLE</div>
 
     <div class="pk-context-panel">
-        <!-- Filter periode bersama -->
+        <!-- Filter tahun analisis -->
         <div class="row g-2 align-items-end mb-3">
             <div class="col-4 col-md-3">
                 <label for="swotPestleTahun" class="form-label small mb-1">
@@ -66,22 +61,7 @@ $pestle = [
                     readonly>
             </div>
 
-            <div class="col-8 col-md-5">
-                <label for="swotPestleTriwulan" class="form-label small mb-1">
-                    Triwulan
-                </label>
-                <select
-                    id="swotPestleTriwulan"
-                    class="form-select form-select-sm">
-                    <?php foreach ($triwulanOptions as $nomor => $label): ?>
-                        <option value="<?= $nomor ?>">
-                            <?= esc($label) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-
-            <div class="col-12 col-md-4">
+            <div class="col-8 col-md-3">
                 <button
                     type="button"
                     class="btn btn-sm btn-outline-primary w-100"
@@ -94,7 +74,7 @@ $pestle = [
         <div
             id="swotPestlePeriodInfo"
             class="alert alert-info sp-period-info">
-            Pilih triwulan untuk melihat analisis.
+            Analisis SWOT dan PESTLE ditampilkan untuk satu tahun berjalan.
         </div>
 
         <!-- ANALISIS SWOT -->
@@ -218,27 +198,6 @@ $pestle = [
                 </div>
             </div>
         </div>
-
-        <?php if ($userRole === 'admin'): ?>
-            <hr class="my-3">
-
-            <div class="d-flex align-items-center justify-content-between gap-2">
-                <div>
-                    <div class="fw-semibold small">Pengelolaan Periode</div>
-                    <small class="text-muted" id="swotPestleStatusPeriode">
-                        Memeriksa status periode...
-                    </small>
-                </div>
-
-                <button
-                    type="button"
-                    class="btn btn-sm btn-outline-warning"
-                    id="btnTogglePeriode"
-                    hidden>
-                    Buka Kembali
-                </button>
-            </div>
-        <?php endif; ?>
     </div>
 </section>
 
