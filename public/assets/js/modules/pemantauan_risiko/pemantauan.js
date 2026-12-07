@@ -120,25 +120,23 @@ function prSetMode(mode) {
     if (el) el.classList.toggle("d-none", !show);
   };
 
-const hasPemantauan = Boolean(
-  document.getElementById("prIdPemantauan")?.value
-);
+  const hasPemantauan = Boolean(
+    document.getElementById("prIdPemantauan")?.value,
+  );
 
-toggle("prBtnEdit", isView && PR_CAN_EDIT);
-toggle("prBtnBatal", isEdit && PR_CAN_EDIT);
-toggle("prBtnSimpan", !isView && PR_CAN_EDIT);
-toggle("prBtnTutup", !isEdit);
-toggle("prBtnDelete", isView && PR_CAN_EDIT && !!PR_ID_PEMANTAUAN);
+  toggle("prBtnEdit", isView && PR_CAN_EDIT);
+  toggle("prBtnBatal", isEdit && PR_CAN_EDIT);
+  toggle("prBtnSimpan", !isView && PR_CAN_EDIT);
+  toggle("prBtnTutup", !isEdit);
+  toggle("prBtnDelete", isView && PR_CAN_EDIT && !!PR_ID_PEMANTAUAN);
 
   const titleEl = document.getElementById("prOffcanvasTitle");
   if (titleEl) {
-   const titleEl = document.getElementById("prOffcanvasTitle");
+    const titleEl = document.getElementById("prOffcanvasTitle");
 
-if (titleEl) {
-  titleEl.textContent = isEdit
-    ? "Edit Pemantauan"
-    : "Detail Pemantauan";
-}
+    if (titleEl) {
+      titleEl.textContent = isEdit ? "Edit Pemantauan" : "Detail Pemantauan";
+    }
   }
 
   // [FIX #2] Re-render bukti agar tombol ✕ muncul/hilang sesuai mode
@@ -329,8 +327,6 @@ function prPopulateInfo(d) {
   setVal("prCatatan", d.catatan);
   setVal("prStatusEfektivitas", d.status_efektivitas);
   setVal("prEfektivitasPengendalian", d.efektivitas_pengendalian);
-  setVal("prKemungkinanResidu", d.id_kemungkinan_residu);
-  setVal("prDampakResidu", d.id_dampak_residu);
   setVal("prKemungkinanResidu", d.id_kemungkinan_residu);
   setVal("prDampakResidu", d.id_dampak_residu);
 
@@ -753,6 +749,14 @@ function prGoToPage(page) {
   url.searchParams.set("filter", filter);
   url.searchParams.set("triwulan", triwulan);
 
+  // Pertahankan konteks yang sedang dibuka
+  const currentParams = new URLSearchParams(window.location.search);
+  const idKonteks = currentParams.get("id_konteks");
+
+  if (idKonteks) {
+    url.searchParams.set("id_konteks", idKonteks);
+  }
+
   tableContainer.style.opacity = "0.5";
 
   fetch(url.toString(), {
@@ -817,6 +821,12 @@ function prSimpanKeterjadian(select, jumlahInput) {
 
   const triwulan = document.getElementById("filterTriwulan")?.value || 1;
   data.append("triwulan", triwulan);
+  const currentParams = new URLSearchParams(window.location.search);
+  const idKonteks = currentParams.get("id_konteks");
+
+  if (idKonteks) {
+    data.append("id_konteks", idKonteks);
+  }
   data.append(prCsrfName, prCsrfToken);
 
   select.disabled = true;
@@ -834,7 +844,7 @@ function prSimpanKeterjadian(select, jumlahInput) {
 
       if (!response.ok || !result.success) {
         throw new Error(
-          result.message || "Gagal menyimpan keterjadian risiko."
+          result.message || "Gagal menyimpan keterjadian risiko.",
         );
       }
 
@@ -866,7 +876,6 @@ function prSimpanKeterjadian(select, jumlahInput) {
       jumlahInput.disabled = select.value !== "T";
     });
 }
-
 
 // Ketika dropdown status berubah
 document.addEventListener("change", function (e) {

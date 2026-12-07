@@ -65,10 +65,15 @@
         'filter'  => $filter ?? '',
         'pager'   => $pager ?? null,
     ]) ?>
-
     <!-- OFFCANVAS FORM -->
     <?= view('evaluasi_risiko/_offcanvas_form') ?>
 
+    <!-- NAVIGASI ALUR -->
+    <?= view('partials/mr_workflow_navigation', [
+        'mrNavCurrent'   => 4,
+        'mrNavIdKonteks' => $activeKonteks['id_konteks'] ?? null,
+        'mrNavParams'    => [],
+    ]) ?>
 </div>
 
 <!-- CSS -->

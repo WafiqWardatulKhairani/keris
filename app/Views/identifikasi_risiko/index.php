@@ -43,7 +43,7 @@
 
     <!-- Content: filter + table -->
     <?= view('identifikasi_risiko/content', [
-        'data'           => $data, 
+        'data'           => $data,
         'pager'          => $pager,
         'activeKonteks'  => $activeKonteks,
         'kategoriList'   => $kategoriList,
@@ -52,6 +52,14 @@
 
 </div>
 
+<?= view('partials/mr_workflow_navigation', [
+    'mrNavCurrent'   => 2,
+    'mrNavIdKonteks' => (int) ($activeKonteks['id_konteks'] ?? 0),
+    'mrNavParams'    => [
+        'filter_kategori' => $filterKategori ?? '',
+        'perPage' => $perPage ?? 10,
+    ],
+]) ?>
 <!-- Offcanvas Form -->
 <?= view('identifikasi_risiko/_offcanvas_form', [
     'listKonteksProses' => $listKonteksProses,

@@ -98,6 +98,13 @@
         'kriteriaDampak'      => $kriteriaDampak      ?? [],
     ]) ?>
 
+    <!-- NAVIGASI ALUR -->
+    <?= view('partials/mr_workflow_navigation', [
+        'mrNavCurrent'   => 5,
+        'mrNavIdKonteks' => $activeKonteks['id_konteks'] ?? null,
+        'mrNavParams'    => [],
+    ]) ?>
+
 </div>
 
 <!-- CSS -->

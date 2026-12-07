@@ -63,28 +63,23 @@
                 <?= esc($filter) ?>
             </span>
 
-            <a href="<?= site_url('pemantauan-risiko') ?>"
-                class="small text-decoration-none text-danger ms-2">
+            <a href="<?= site_url('pemantauan-risiko') . (!empty($activeKonteks['id_konteks']) ? '?' . http_build_query(['id_konteks' => $activeKonteks['id_konteks'], 'triwulan' => $triwulan ?? 1]) : '') ?>" class="small text-decoration-none text-danger ms-2">
                 ✕ Clear Filter
             </a>
         </div>
     <?php endif; ?>
 
-    <input type="hidden" id="filterTriwulan" value="1">
+    <input type="hidden" id="filterTriwulan" value="<?= esc($triwulan ?? 1) ?>">
 
     <div class="triwulan-tabs">
-        <button type="button" class="active" data-triwulan="1">
-            Triwulan I
-        </button>
-        <button type="button" data-triwulan="2">
-            Triwulan II
-        </button>
-        <button type="button" data-triwulan="3">
-            Triwulan III
-        </button>
-        <button type="button" data-triwulan="4">
-            Triwulan IV
-        </button>
+        <?php foreach ([1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV'] as $nomor => $label): ?>
+            <button
+                type="button"
+                class="<?= (int) ($triwulan ?? 1) === $nomor ? 'active' : '' ?>"
+                data-triwulan="<?= $nomor ?>">
+                Triwulan <?= $label ?>
+            </button>
+        <?php endforeach; ?>
     </div>
 
     <!-- TABLE -->
@@ -100,6 +95,16 @@
 
     <!-- Offcanvas Form -->
     <?= view('pemantauan_risiko/_offcanvas_form', []) ?>
+
+    <!-- NAVIGASI ALUR -->
+    <?= view('partials/mr_workflow_navigation', [
+        'mrNavCurrent'   => 6,
+        'mrNavIdKonteks' => $activeKonteks['id_konteks'] ?? null,
+        'mrNavParams'    => [
+            'filter'   => $filter ?? '',
+            'triwulan' => $triwulan ?? 1,
+        ],
+    ]) ?>
 
 </div>
 

@@ -1915,18 +1915,18 @@ pkr.jumlah_keterjadian,
                     'pr.id_penilaian = er.id_penilaian',
                     'left'
                 )
-                
-               // RISIKO RESIDUAL
-->join(
-    'kriteria_kemungkinan km_res',
-    'km_res.id_kriteria = rtp.id_kemungkinan_residu',
-    'left'
-)
-->join(
-    'kriteria_dampak kd_res',
-    'kd_res.id_kriteria = rtp.id_dampak_residu',
-    'left'
-)
+
+                // RISIKO RESIDUAL
+                ->join(
+                    'kriteria_kemungkinan km_res',
+                    'km_res.id_kriteria = rtp.id_kemungkinan_residu',
+                    'left'
+                )
+                ->join(
+                    'kriteria_dampak kd_res',
+                    'kd_res.id_kriteria = rtp.id_dampak_residu',
+                    'left'
+                )
                 ->join(
                     'matriks_risiko mr_res',
                     'mr_res.level_kemungkinan = km_res.level
@@ -1935,13 +1935,13 @@ pkr.jumlah_keterjadian,
                     false
                 )
 
-               ->join(
-    'selera_risiko sr_residu',
-    'mr_res.nilai_risiko BETWEEN sr_residu.nilai_min
+                ->join(
+                    'selera_risiko sr_residu',
+                    'mr_res.nilai_risiko BETWEEN sr_residu.nilai_min
      AND sr_residu.nilai_max',
-    'left',
-    false
-)
+                    'left',
+                    false
+                )
 
                 // BUKTI DUKUNG
                 ->join(

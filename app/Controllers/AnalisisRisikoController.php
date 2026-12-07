@@ -11,30 +11,42 @@ use App\Models\SeleraRisikoModel;
 
 class AnalisisRisikoController extends BaseController
 {
-   private function validateTimAccessByIdentifikasi($idIdentifikasi): bool
-{
-    $db = \Config\Database::connect();
+    private function validateTimAccessByIdentifikasi($idIdentifikasi): bool
+    {
+        $db = \Config\Database::connect();
 
-    $row = $db->table('identifikasi_risiko ir')
-        ->select('k.id_tim')
-        ->join('konteks_proses_bisnis kpb', 'kpb.id_konteks_proses = ir.id_konteks_proses')
-        ->join('konteks k', 'k.id_konteks = kpb.id_konteks')
-        ->where('ir.id_identifikasi', $idIdentifikasi)
-        ->get()
-        ->getRow();
+        $row = $db->table('identifikasi_risiko ir')
+            ->select('k.id_tim')
+            ->join('konteks_proses_bisnis kpb', 'kpb.id_konteks_proses = ir.id_konteks_proses')
+            ->join('konteks k', 'k.id_konteks = kpb.id_konteks')
+            ->where('ir.id_identifikasi', $idIdentifikasi)
+            ->get()
+            ->getRow();
 
-    if (!$row) return false;
+        if (!$row) return false;
 
-    $role = session('role');
+        $role = session('role');
 
-    if ($role === 'admin') return true;
-    if ($role === 'ketua') return true;
+        if ($role === 'admin') return true;
+        if ($role === 'ketua') return true;
 
-    $idTimAktif = session('global_id_tim');
+        $idTimAktif = session('global_id_tim');
 
-    return $idTimAktif !== null
-        && (string)$idTimAktif === (string)$row->id_tim;
-}
+        return $idTimAktif !== null
+            && (string)$idTimAktif === (string)$row->id_tim;
+    }
+
+    private function userCanAccessTeam($idTim): bool
+    {
+        $role = session('role');
+
+        if (in_array($role, ['admin', 'ketua'], true)) {
+            return true;
+        }
+
+        return session('global_id_tim') !== null
+            && (string) session('global_id_tim') === (string) $idTim;
+    }
 
     public function index()
     {
@@ -45,28 +57,33 @@ class AnalisisRisikoController extends BaseController
         $idPengelola = null;
 
         $activeKonteks = null;
+        $idKonteks = (int) ($this->request->getGet('id_konteks') ?? 0);
 
-        if ($idTim && $tahun) {
+        if ($idKonteks > 0) {
             $activeKonteks = (new KonteksModel())
-                ->select('
-            konteks.*,
-            kegiatan.nama_kegiatan,
-            tim_kerja.nama_tim,
-            sasaran_strategis.uraian_sasaran,
-            p.nama as nama_pemilik,
-            g.nama as nama_pengelola
-        ')
-                ->join('kegiatan', 'kegiatan.id_kegiatan = konteks.id_kegiatan', 'left')
-                ->join('tim_kerja', 'tim_kerja.id_tim = konteks.id_tim', 'left')
-                ->join('sasaran_strategis', 'sasaran_strategis.id_sasaran_strategis = konteks.id_sasaran_strategis', 'left')
-                ->join('pengelola_risiko p', 'p.id = konteks.pemilik_risiko_id', 'left')
-                ->join('pengelola_risiko g', 'g.id = konteks.pengelola_risiko_id', 'left')
-                ->where('konteks.id_tim', $idTim)
-                ->where('konteks.tahun', $tahun)
+                ->where('id_konteks', $idKonteks)
+                ->first();
+
+            if (
+                !$activeKonteks ||
+                ($idTim && (int) $activeKonteks['id_tim'] !== (int) $idTim) ||
+                ($tahun && (int) $activeKonteks['tahun'] !== (int) $tahun) ||
+                ($idKegiatan && (int) $activeKonteks['id_kegiatan'] !== (int) $idKegiatan) ||
+                !$this->userCanAccessTeam($activeKonteks['id_tim'] ?? null)
+            ) {
+                return $this->response->setStatusCode(403)
+                    ->setBody('Anda tidak memiliki akses ke konteks ini.');
+            }
+        } elseif ($idTim && $tahun) {
+            $activeKonteks = (new KonteksModel())
+                ->where('id_tim', $idTim)
+                ->where('tahun', $tahun)
                 ->when($idKegiatan, function ($q) use ($idKegiatan) {
-                    $q->where('konteks.id_kegiatan', $idKegiatan);
+                    $q->where('id_kegiatan', $idKegiatan);
                 })
                 ->first();
+
+            $idKonteks = (int) ($activeKonteks['id_konteks'] ?? 0);
         }
         $db            = \Config\Database::connect();
 
@@ -128,6 +145,10 @@ class AnalisisRisikoController extends BaseController
             $builder->where('k.tahun', $tahun);
         }
 
+        if ($idKonteks > 0) {
+            $builder->where('k.id_konteks', $idKonteks);
+        }
+
         $filter = $this->request->getGet('filter');
         if ($filter === 'sudah') {
             $builder->where('pr.id_penilaian IS NOT NULL', null, false);
@@ -162,8 +183,9 @@ class AnalisisRisikoController extends BaseController
         if ($idTim) $summaryBuilder->where('k.id_tim', $idTim);
         if ($idPengelola) $summaryBuilder->where('k.pengelola_risiko_id', $idPengelola);
         if ($idKegiatan) $summaryBuilder->where('k.id_kegiatan', $idKegiatan);
-        if ($tahun) $summaryBuilder->where('k.tahun', $tahun);
-        
+        if ($idKonteks > 0) {
+            $summaryBuilder->where('k.id_konteks', $idKonteks);
+        }
 
         $totalRisiko = $summaryBuilder->countAllResults();
 
@@ -176,7 +198,7 @@ class AnalisisRisikoController extends BaseController
         if ($idPengelola) $summaryBuilder->where('k.pengelola_risiko_id', $idPengelola);
         if ($idKegiatan) $summaryBuilder->where('k.id_kegiatan', $idKegiatan);
         if ($tahun) $summaryBuilder->where('k.tahun', $tahun);
-       
+
 
         $totalSudah = $summaryBuilder
             ->join('penilaian_risiko pr', 'pr.id_identifikasi = ir.id_identifikasi')
@@ -205,6 +227,9 @@ class AnalisisRisikoController extends BaseController
         if ($idPengelola) $distribusiBuilder->where('k.pengelola_risiko_id', $idPengelola);
         if ($idKegiatan) $distribusiBuilder->where('k.id_kegiatan', $idKegiatan);
         if ($tahun) $distribusiBuilder->where('k.tahun', $tahun);
+        if ($idKonteks > 0) {
+            $distribusiBuilder->where('k.id_konteks', $idKonteks);
+        }
 
         foreach ($distribusiBuilder->get()->getResultArray() as $row) {
             if (isset($levelRisiko[$row['nama_level']])) {
@@ -237,6 +262,7 @@ class AnalisisRisikoController extends BaseController
             'to'              => $to,
             'perPage'         => $perPage,
             'pager'           => $pager,
+            'activeKonteks' => $activeKonteks,
         ]);
     }
 
@@ -247,6 +273,23 @@ class AnalisisRisikoController extends BaseController
         $idTim       = session('global_id_tim');
         $idKegiatan  = session('global_id_kegiatan');
         $tahun       = session('global_tahun');
+        $idKonteks = (int) ($this->request->getGet('id_konteks') ?? 0);
+
+        if ($idKonteks > 0) {
+            $konteks = (new KonteksModel())->find($idKonteks);
+
+            if (
+                !$konteks ||
+                ($idTim && (int) $konteks['id_tim'] !== (int) $idTim) ||
+                ($tahun && (int) $konteks['tahun'] !== (int) $tahun) ||
+                ($idKegiatan && (int) $konteks['id_kegiatan'] !== (int) $idKegiatan) ||
+                !$this->userCanAccessTeam($konteks['id_tim'] ?? null)
+            ) {
+                return $this->response->setStatusCode(403)
+                    ->setBody('Anda tidak memiliki akses ke konteks ini.');
+            }
+        }
+
         $idPengelola = null;
         $db            = \Config\Database::connect();
 
@@ -306,7 +349,11 @@ class AnalisisRisikoController extends BaseController
 
         if ($tahun) {
             $builder->where('k.tahun', $tahun);
-        }        
+        }
+
+        if ($idKonteks > 0) {
+            $builder->where('k.id_konteks', $idKonteks);
+        }
 
         $filter = $this->request->getGet('filter');
         if ($filter === 'sudah') {
@@ -343,7 +390,7 @@ class AnalisisRisikoController extends BaseController
         if ($idPengelola) $summaryBuilder->where('k.pengelola_risiko_id', $idPengelola);
         if ($idKegiatan) $summaryBuilder->where('k.id_kegiatan', $idKegiatan);
         if ($tahun) $summaryBuilder->where('k.tahun', $tahun);
-        
+        if ($idKonteks > 0) {$summaryBuilder->where('k.id_konteks', $idKonteks);}
 
         $totalRisiko = $summaryBuilder->countAllResults();
 
@@ -384,6 +431,7 @@ class AnalisisRisikoController extends BaseController
         if ($idPengelola) $distribusiBuilder->where('k.pengelola_risiko_id', $idPengelola);
         if ($idKegiatan) $distribusiBuilder->where('k.id_kegiatan', $idKegiatan);
         if ($tahun) $distribusiBuilder->where('k.tahun', $tahun);
+        if ($idKonteks > 0) {$distribusiBuilder->where('k.id_konteks', $idKonteks);}
 
         foreach ($distribusiBuilder->get()->getResultArray() as $row) {
             if (isset($levelRisiko[$row['nama_level']])) {

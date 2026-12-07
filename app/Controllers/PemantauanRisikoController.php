@@ -20,7 +20,7 @@ class PemantauanRisikoController extends BaseController
         $this->db              = \Config\Database::connect();
     }
 
-    private function getSummary(int $triwulan = 1): array
+    private function getSummary(int $triwulan = 1, int $idKonteks = 0): array
     {
         $globalTahun    = session('global_tahun');
         $globalTim      = session('global_id_tim');
@@ -44,12 +44,17 @@ class PemantauanRisikoController extends BaseController
             $qTotal->where('k.id_kegiatan', $globalKegiatan);
         }
 
+        if ($idKonteks > 0) {
+            $qTotal->where('k.id_konteks', $idKonteks);
+        }
+
         $totalRtp = $qTotal->countAllResults();
 
         $distribusi = $this->pemantauanModel->getDistribusiStatus(
             $globalTahun,
             $globalTim,
-            $globalKegiatan
+            $globalKegiatan,
+            $idKonteks
         );
 
         $totalSudahDipantau = $totalRtp - ($distribusi['Belum Dilaksanakan'] ?? 0);
@@ -85,6 +90,10 @@ class PemantauanRisikoController extends BaseController
 
         if ($globalKegiatan) {
             $qKeterjadian->where('k.id_kegiatan', $globalKegiatan);
+        }
+
+        if ($idKonteks > 0) {
+            $qKeterjadian->where('k.id_konteks', $idKonteks);
         }
 
         $hasilKeterjadian = $qKeterjadian
@@ -322,7 +331,28 @@ class PemantauanRisikoController extends BaseController
         $globalTahun    = session('global_tahun');
         $globalTim      = session('global_id_tim');
         $globalKegiatan = session('global_id_kegiatan');
-        $triwulan       = max(1, min(4, (int) ($this->request->getGet('triwulan') ?? 1)));
+
+        $idKonteks = (int) ($this->request->getGet('id_konteks') ?? 0);
+        $triwulan  = max(1, min(4, (int) ($this->request->getGet('triwulan') ?? 1)));
+
+        // Ambil konteks aktif dan pastikan sesuai konteks global
+        $activeKonteks = null;
+
+        if ($idKonteks > 0) {
+            $activeKonteks = $this->db->table('konteks')
+                ->where('id_konteks', $idKonteks)
+                ->get()
+                ->getRowArray();
+
+            if (
+                !$activeKonteks ||
+                ($globalTahun && (string) $activeKonteks['tahun'] !== (string) $globalTahun) ||
+                ($globalTim && (string) $activeKonteks['id_tim'] !== (string) $globalTim) ||
+                ($globalKegiatan && (string) $activeKonteks['id_kegiatan'] !== (string) $globalKegiatan)
+            ) {
+                return redirect()->back()->with('error', 'Konteks tidak valid atau tidak sesuai dengan pilihan aktif.');
+            }
+        }
 
         $perPage = max(1, (int) ($this->request->getGet('perPage') ?? 10));
         $page    = max(1, (int) ($this->request->getGet('page') ?? 1));
@@ -385,16 +415,17 @@ class PemantauanRisikoController extends BaseController
         }
 
         /*
-    |--------------------------------------------------------------------------
-    | QUERY DASAR RISIKO
-    |--------------------------------------------------------------------------
-    | Mulai dari identifikasi_risiko.
-    | LEFT JOIN memungkinkan risiko tanpa RTP tetap muncul.
-    */
+        |--------------------------------------------------------------------------
+        | QUERY DASAR RISIKO
+        |--------------------------------------------------------------------------
+        | Mulai dari identifikasi_risiko.
+        | LEFT JOIN memungkinkan risiko tanpa RTP tetap muncul.
+        */
         $buildQuery = function () use (
             $globalTahun,
             $globalTim,
-            $globalKegiatan
+            $globalKegiatan,
+            $idKonteks
         ) {
             $builder = $this->db->table('identifikasi_risiko ir')
                 ->join(
@@ -435,15 +466,18 @@ class PemantauanRisikoController extends BaseController
                 $builder->where('k.id_kegiatan', $globalKegiatan);
             }
 
+            if ($idKonteks > 0) {
+                $builder->where('k.id_konteks', $idKonteks);
+            }
+
             return $builder;
         };
 
         /*
-    /*
-|--------------------------------------------------------------------------
-| AMBIL DAFTAR RISIKO DAN JUMLAH RTP
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | AMBIL DAFTAR RISIKO DAN JUMLAH RTP
+        |--------------------------------------------------------------------------
+        */
 
         $qIds = $buildQuery()
             ->select("
@@ -724,7 +758,7 @@ class PemantauanRisikoController extends BaseController
 
         unset($item);
 
-        $summary = $this->getSummary($triwulan);
+        $summary = $this->getSummary($triwulan, $idKonteks);
 
         // Daftar kriteria Risiko Residu
         $kriteriaKemungkinan = $this->db->table('kriteria_kemungkinan')
@@ -747,6 +781,8 @@ class PemantauanRisikoController extends BaseController
             'perPage'             => $perPage,
             'filter'              => $filter,
             'triwulan'            => $triwulan,
+            'activeKonteks' => $activeKonteks,
+            'idKonteks'     => $idKonteks,
             'pager' => [
                 'currentPage' => $page,
                 'totalPages'  => $totalPages,
@@ -782,7 +818,25 @@ class PemantauanRisikoController extends BaseController
         $globalTahun    = session('global_tahun');
         $globalTim      = session('global_id_tim');
         $globalKegiatan = session('global_id_kegiatan');
-        $triwulan       = max(1, min(4, (int) ($this->request->getGet('triwulan') ?? 1)));
+
+        $idKonteks = (int) ($this->request->getGet('id_konteks') ?? 0);
+        $triwulan  = max(1, min(4, (int) ($this->request->getGet('triwulan') ?? 1)));
+
+        if ($idKonteks > 0) {
+            $activeKonteks = $db->table('konteks')
+                ->where('id_konteks', $idKonteks)
+                ->get()
+                ->getRowArray();
+
+            if (
+                !$activeKonteks ||
+                ($globalTahun && (string) $activeKonteks['tahun'] !== (string) $globalTahun) ||
+                ($globalTim && (string) $activeKonteks['id_tim'] !== (string) $globalTim) ||
+                ($globalKegiatan && (string) $activeKonteks['id_kegiatan'] !== (string) $globalKegiatan)
+            ) {
+                return $this->response->setStatusCode(403)->setBody('Konteks tidak valid.');
+            }
+        }
 
         // Pagination berdasarkan risiko
         $perPage = max(1, (int) ($this->request->getGet('perPage') ?? 10));
@@ -847,10 +901,10 @@ class PemantauanRisikoController extends BaseController
 
         // Query dasar: mulai dari identifikasi risiko
         $buildQuery = function () use (
-            $db,
             $globalTahun,
             $globalTim,
-            $globalKegiatan
+            $globalKegiatan,
+            $idKonteks
         ) {
             $builder = $db->table('identifikasi_risiko ir')
                 ->join(
@@ -889,6 +943,10 @@ class PemantauanRisikoController extends BaseController
 
             if ($globalKegiatan) {
                 $builder->where('k.id_kegiatan', $globalKegiatan);
+            }
+
+            if ($idKonteks > 0) {
+                $builder->where('k.id_konteks', $idKonteks);
             }
 
             return $builder;

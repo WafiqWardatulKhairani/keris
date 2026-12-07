@@ -679,3 +679,15 @@ if (session('global_id_kegiatan')) {
 <?php endif; ?>
 
 <?= view('penetapan_konteks/tabs/proses_bisnis/_offcanvas_form') ?>
+
+<?php
+$mrNavCurrent = 1;
+$mrNavIdKonteks = (int) ($activeKonteks['id_konteks'] ?? 0);
+$mrNavParams = [];
+?>
+
+<?= view('partials/mr_workflow_navigation', [
+    'mrNavCurrent'   => $mrNavCurrent,
+    'mrNavIdKonteks' => $mrNavIdKonteks,
+    'mrNavParams'    => $mrNavParams,
+]) ?>

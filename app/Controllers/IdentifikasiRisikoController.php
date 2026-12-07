@@ -48,8 +48,70 @@ class IdentifikasiRisikoController extends BaseController
         $globalTim      = session('global_id_tim');
         $globalKegiatan = session('global_id_kegiatan');
 
+
         $idKonteks = null;
         $activeKonteks = null;
+
+        // Prioritaskan konteks yang dikirim melalui navigasi workflow.
+        $requestedIdKonteks = (int) ($this->request->getGet('id_konteks') ?? 0);
+
+        if ($requestedIdKonteks > 0) {
+            $activeKonteks = (new KonteksModel())
+                ->select('
+            konteks.*,
+            kegiatan.nama_kegiatan,
+            tim_kerja.nama_tim,
+            sasaran_strategis.uraian_sasaran,
+            p.nama as nama_pemilik,
+            g.nama as nama_pengelola
+        ')
+                ->join('kegiatan', 'kegiatan.id_kegiatan = konteks.id_kegiatan', 'left')
+                ->join('tim_kerja', 'tim_kerja.id_tim = konteks.id_tim', 'left')
+                ->join('sasaran_strategis', 'sasaran_strategis.id_sasaran_strategis = konteks.id_sasaran_strategis', 'left')
+                ->join('pengelola_risiko p', 'p.id = konteks.pemilik_risiko_id', 'left')
+                ->join('pengelola_risiko g', 'g.id = konteks.pengelola_risiko_id', 'left')
+                ->where('konteks.id_konteks', $requestedIdKonteks)
+                ->first();
+
+            // Pastikan konteks sesuai dengan Global Context.
+            if (
+                !$activeKonteks ||
+                ($globalTim && (int) $activeKonteks['id_tim'] !== (int) $globalTim) ||
+                ($globalTahun && (int) $activeKonteks['tahun'] !== (int) $globalTahun) ||
+                ($globalKegiatan && (int) $activeKonteks['id_kegiatan'] !== (int) $globalKegiatan) ||
+                !$this->userCanAccessTeam($activeKonteks['id_tim'] ?? null)
+            ) {
+                return $this->response->setStatusCode(403)
+                    ->setBody('Anda tidak memiliki akses ke konteks ini.');
+            }
+
+            $idKonteks = (int) $activeKonteks['id_konteks'];
+        } elseif ($globalTim && $globalTahun) {
+            // Perilaku lama tetap dipertahankan jika tidak ada id_konteks dari URL.
+            $activeKonteks = (new KonteksModel())
+                ->select('
+            konteks.*,
+            kegiatan.nama_kegiatan,
+            tim_kerja.nama_tim,
+            sasaran_strategis.uraian_sasaran,
+            p.nama as nama_pemilik,
+            g.nama as nama_pengelola
+        ')
+                ->join('kegiatan', 'kegiatan.id_kegiatan = konteks.id_kegiatan', 'left')
+                ->join('tim_kerja', 'tim_kerja.id_tim = konteks.id_tim', 'left')
+                ->join('sasaran_strategis', 'sasaran_strategis.id_sasaran_strategis = konteks.id_sasaran_strategis', 'left')
+                ->join('pengelola_risiko p', 'p.id = konteks.pemilik_risiko_id', 'left')
+                ->join('pengelola_risiko g', 'g.id = konteks.pengelola_risiko_id', 'left')
+                ->where('konteks.id_tim', $globalTim)
+                ->where('konteks.tahun', $globalTahun)
+                ->when($globalKegiatan, function ($q) use ($globalKegiatan) {
+                    $q->where('konteks.id_kegiatan', $globalKegiatan);
+                })
+                ->first();
+
+            $idKonteks = $activeKonteks['id_konteks'] ?? null;
+        }
+
 
         if ($globalTim && $globalTahun) {
             $activeKonteks = (new KonteksModel())
@@ -125,6 +187,10 @@ class IdentifikasiRisikoController extends BaseController
 
         if ($tahun) {
             $builder->where('k.tahun', $tahun);
+        }
+
+        if ($idKonteks) {
+            $builder->where('k.id_konteks', $idKonteks);
         }
 
         $idKategori = $this->request->getGet('filter_kategori');
@@ -545,6 +611,22 @@ class IdentifikasiRisikoController extends BaseController
         $globalTahun    = session('global_tahun');
         $globalTim      = session('global_id_tim');
         $globalKegiatan = session('global_id_kegiatan');
+        $idKonteks = (int) ($this->request->getGet('id_konteks') ?? 0);
+
+        if ($idKonteks > 0) {
+            $konteks = (new KonteksModel())->find($idKonteks);
+
+            if (
+                !$konteks ||
+                ($globalTim && (int) $konteks['id_tim'] !== (int) $globalTim) ||
+                ($globalTahun && (int) $konteks['tahun'] !== (int) $globalTahun) ||
+                ($globalKegiatan && (int) $konteks['id_kegiatan'] !== (int) $globalKegiatan) ||
+                !$this->userCanAccessTeam($konteks['id_tim'] ?? null)
+            ) {
+                return $this->response->setStatusCode(403)
+                    ->setBody('Anda tidak memiliki akses ke konteks ini.');
+            }
+        }
 
         $idTim = $globalTim;
         $idKegiatan = $globalKegiatan;
@@ -565,6 +647,10 @@ class IdentifikasiRisikoController extends BaseController
 
         if ($tahun) {
             $builder->where('k.tahun', $tahun);
+        }
+
+        if ($idKonteks > 0) {
+            $builder->where('k.id_konteks', $idKonteks);
         }
 
         $idKategori = $this->request->getGet('filter_kategori');

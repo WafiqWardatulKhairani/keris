@@ -64,9 +64,12 @@ class EvaluasiRisikoController extends BaseController
         $db            = \Config\Database::connect();
 
         $activeKonteks = null;
+        $idKonteks = (int) ($this->request->getGet('id_konteks') ?? 0);
 
-        if ($idTim && $tahun) {
-            $activeKonteks = (new KonteksModel())
+        $konteksModel = new KonteksModel();
+
+        if ($idKonteks > 0) {
+            $activeKonteks = $konteksModel
                 ->select('
             konteks.*,
             kegiatan.nama_kegiatan,
@@ -80,12 +83,29 @@ class EvaluasiRisikoController extends BaseController
                 ->join('sasaran_strategis', 'sasaran_strategis.id_sasaran_strategis = konteks.id_sasaran_strategis', 'left')
                 ->join('pengelola_risiko p', 'p.id = konteks.pemilik_risiko_id', 'left')
                 ->join('pengelola_risiko g', 'g.id = konteks.pengelola_risiko_id', 'left')
-                ->where('konteks.id_tim', $idTim)
-                ->where('konteks.tahun', $tahun)
+                ->where('konteks.id_konteks', $idKonteks)
+                ->first();
+
+            if (
+                !$activeKonteks ||
+                (int) $activeKonteks['id_tim'] !== (int) $idTim ||
+                (int) $activeKonteks['tahun'] !== (int) $tahun ||
+                ($idKegiatan && (int) $activeKonteks['id_kegiatan'] !== (int) $idKegiatan)
+            ) {
+                return $this->response
+                    ->setStatusCode(403)
+                    ->setBody('Konteks tidak sesuai dengan filter yang aktif.');
+            }
+        } elseif ($idTim && $tahun) {
+            $activeKonteks = $konteksModel
+                ->where('id_tim', $idTim)
+                ->where('tahun', $tahun)
                 ->when($idKegiatan, function ($q) use ($idKegiatan) {
-                    $q->where('konteks.id_kegiatan', $idKegiatan);
+                    $q->where('id_kegiatan', $idKegiatan);
                 })
                 ->first();
+
+            $idKonteks = (int) ($activeKonteks['id_konteks'] ?? 0);
         }
 
         /* PAGINATION CONFIG */
@@ -148,6 +168,10 @@ class EvaluasiRisikoController extends BaseController
 
         if ($tahun) {
             $builder->where('k.tahun', $tahun);
+        }
+
+        if ($idKonteks > 0) {
+            $builder->where('k.id_konteks', $idKonteks);
         }
 
         $filter = $this->request->getGet('filter');
@@ -265,6 +289,7 @@ class EvaluasiRisikoController extends BaseController
             'to'            => $to,
             'perPage'       => $perPage,
             'pager'         => $pager,
+            'activeKonteks' => $activeKonteks,
         ]);
     }
 
@@ -610,59 +635,58 @@ class EvaluasiRisikoController extends BaseController
         }
     }
 
-public function update($id)
-{
-    try {
-        $data = $this->evaluasiModel->find($id);
+    public function update($id)
+    {
+        try {
+            $data = $this->evaluasiModel->find($id);
 
-        if (!$data || !$this->validateTimAccessByIdentifikasi($data['id_identifikasi'])) {
-            return $this->response->setStatusCode(403)->setJSON([
-                'status' => 'error',
-                'message' => 'Tidak punya akses'
+            if (!$data || !$this->validateTimAccessByIdentifikasi($data['id_identifikasi'])) {
+                return $this->response->setStatusCode(403)->setJSON([
+                    'status' => 'error',
+                    'message' => 'Tidak punya akses'
+                ]);
+            }
+
+            // Ambil opsi tindakan dari form
+            $opsiTindakan = $this->request->getPost('opsi_tindakan');
+
+            $pesanValidasi = $this->validateResponseRisk(
+                $this->request->getPost('id_penilaian'),
+                $this->request->getPost('id_identifikasi'),
+                $opsiTindakan
+            );
+
+            if ($pesanValidasi !== null) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status'  => 'error',
+                    'message' => $pesanValidasi,
+                ]);
+            }
+
+            $this->evaluasiModel->update($id, [
+                'id_identifikasi' => $this->request->getPost('id_identifikasi'),
+                'id_penilaian'    => $this->request->getPost('id_penilaian'),
+                'opsi_tindakan'   => $opsiTindakan,
+                'prioritas'       => ($opsiTindakan === 'Mengurangi Risiko')
+                    ? $this->request->getPost('prioritas')
+                    : null,
+                'keterangan'      => $this->request->getPost('keterangan'),
             ]);
-        }
 
-        // Ambil opsi tindakan dari form
-        $opsiTindakan = $this->request->getPost('opsi_tindakan');
+            return $this->response->setJSON([
+                'status'     => 'success',
+                'message'    => 'Evaluasi risiko berhasil diperbarui',
+                'csrf_token' => csrf_hash(),
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', 'ER Update Error: ' . $e->getMessage());
 
-        $pesanValidasi = $this->validateResponseRisk(
-            $this->request->getPost('id_penilaian'),
-            $this->request->getPost('id_identifikasi'),
-            $opsiTindakan
-        );
-
-        if ($pesanValidasi !== null) {
-            return $this->response->setStatusCode(422)->setJSON([
+            return $this->response->setStatusCode(500)->setJSON([
                 'status'  => 'error',
-                'message' => $pesanValidasi,
+                'message' => $e->getMessage(),
             ]);
         }
-
-        $this->evaluasiModel->update($id, [
-            'id_identifikasi' => $this->request->getPost('id_identifikasi'),
-            'id_penilaian'    => $this->request->getPost('id_penilaian'),
-            'opsi_tindakan'   => $opsiTindakan,
-            'prioritas'       => ($opsiTindakan === 'Mengurangi Risiko')
-                ? $this->request->getPost('prioritas')
-                : null,
-            'keterangan'      => $this->request->getPost('keterangan'),
-        ]);
-
-        return $this->response->setJSON([
-            'status'     => 'success',
-            'message'    => 'Evaluasi risiko berhasil diperbarui',
-            'csrf_token' => csrf_hash(),
-        ]);
-
-    } catch (\Throwable $e) {
-        log_message('error', 'ER Update Error: ' . $e->getMessage());
-
-        return $this->response->setStatusCode(500)->setJSON([
-            'status'  => 'error',
-            'message' => $e->getMessage(),
-        ]);
     }
-}
 
     public function delete($id)
     {

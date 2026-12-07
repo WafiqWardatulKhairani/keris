@@ -223,7 +223,8 @@ THEN 'Belum Dilaksanakan'
     public function getDistribusiStatus(
         $tahun = null,
         $idTim = null,
-        $idKegiatan = null
+        $idKegiatan = null,
+        $idKonteks = null
     ): array {
         $statusList = [
             'Belum Dilaksanakan',
@@ -317,6 +318,10 @@ THEN 'Belum Dilaksanakan'
             $builder->where('k.id_kegiatan', $idKegiatan);
         }
 
+        if (!empty($idKonteks)) {
+            $builder->where('k.id_konteks', $idKonteks);
+        }
+        
         $builder->groupBy($statusCase, false);
 
         $rows = $builder->get()->getResultArray();

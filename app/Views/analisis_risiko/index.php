@@ -36,13 +36,13 @@ $idTim = session('id_tim')
 
 <script>
     window.APP_USER = <?= json_encode([
-        'id'     => session('user_id') ?? ($user['id'] ?? null),
-        'name'   => session('user_name') ?? ($user['name'] ?? ''),
-        'role'   => $activeRole,
-        'roles'  => $userRoles,
-        'id_tim' => $idTim,
-        'tim'    => $userTim,
-    ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
+                            'id'     => session('user_id') ?? ($user['id'] ?? null),
+                            'name'   => session('user_name') ?? ($user['name'] ?? ''),
+                            'role'   => $activeRole,
+                            'roles'  => $userRoles,
+                            'id_tim' => $idTim,
+                            'tim'    => $userTim,
+                        ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
 </script>
 
 
@@ -85,6 +85,15 @@ $idTim = session('id_tim')
         'pager'         => $pager ?? null,
     ]) ?>
 
+    <?= view('partials/mr_workflow_navigation', [
+        'mrNavCurrent'   => 3,
+        'mrNavIdKonteks' => (int) ($activeKonteks['id_konteks'] ?? 0),
+        'mrNavParams'    => [
+            'filter'  => $filter ?? '',
+            'perPage' => $perPage ?? 10,
+        ],
+    ]) ?>
+    
     <!-- Offcanvas Form -->
     <?= view('analisis_risiko/_offcanvas_form', [
         'kemungkinanList' => $kemungkinanList,
