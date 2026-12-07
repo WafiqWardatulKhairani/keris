@@ -194,6 +194,10 @@ $routes->group('penetapan-konteks', [
     $routes->post('konteks/pemangku/store', 'KonteksController::storePemangku');
     $routes->post('konteks/pemangku/update/(:num)', 'KonteksController::updatePemangkuRow/$1');
     $routes->post('konteks/pemangku/delete/(:num)', 'KonteksController::deletePemangkuRow/$1');
+    // CRUD Peraturan Terkait per baris
+    $routes->post('konteks/peraturan/store', 'KonteksController::storePeraturan');
+    $routes->post('konteks/peraturan/update/(:num)', 'KonteksController::updatePeraturan/$1');
+    $routes->post('konteks/peraturan/delete/(:num)', 'KonteksController::deletePeraturan/$1');
 
     // Sasaran Kinerja
     $routes->get('sasaran-kinerja', 'SasaranKinerjaController::index', ['filter' => 'role:admin,operator,ketua']);

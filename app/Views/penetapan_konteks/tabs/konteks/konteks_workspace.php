@@ -539,6 +539,135 @@ if (session('global_id_kegiatan')) {
         </template>
     <?php endif; ?>
 
+    <?php
+    $barisPeraturan = $selectedPeraturan ?? [];
+    ?>
+
+    <div class="pk-section" id="sectionPeraturan">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="pk-section-title mb-0">
+                Peraturan Terkait
+            </div>
+
+            <?php if ($canEdit): ?>
+                <button type="button"
+                    class="btn btn-primary btn-sm"
+                    id="btnTambahPeraturan">
+                    <i class="ti ti-plus me-1"></i>
+                    Tambah Peraturan
+                </button>
+            <?php endif; ?>
+        </div>
+
+        <div class="pk-context-panel">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" id="tabelPeraturan">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width:65px">No.</th>
+                            <th>Nama Peraturan</th>
+                            <?php if ($canEdit): ?>
+                                <th class="text-center" style="width:130px">Aksi</th>
+                            <?php endif; ?>
+                        </tr>
+                    </thead>
+
+                    <tbody id="bodyPeraturan">
+                        <?php if (empty($barisPeraturan)): ?>
+                            <tr class="baris-kosong">
+                                <td colspan="<?= $canEdit ? 3 : 2 ?>"
+                                    class="text-center text-muted">
+                                    Belum ada peraturan terkait.
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+
+                        <?php foreach ($barisPeraturan as $i => $p): ?>
+                            <tr data-id="<?= esc($p['id_konteks_peraturan']) ?>">
+                                <td class="text-center nomor-peraturan">
+                                    <?= $i + 1 ?>
+                                </td>
+
+                                <td>
+                                    <span class="peraturan-display">
+                                        <?= esc($p['nama_peraturan']) ?>
+                                    </span>
+
+                                    <div class="peraturan-editor d-none">
+                                        <select class="form-select"
+                                            data-field="id_peraturan"
+                                            disabled>
+                                            <option value="">Pilih Peraturan</option>
+
+                                            <?php foreach ($listPeraturan as $item): ?>
+                                                <option
+                                                    value="<?= esc($item['id_peraturan']) ?>"
+                                                    <?= (int) $p['id_peraturan'] === (int) $item['id_peraturan'] ? 'selected' : '' ?>>
+                                                    <?= esc($item['nama_peraturan']) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </td>
+
+                                <?php if ($canEdit): ?>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-1">
+                                            <button type="button"
+                                                class="btn btn-sm btn-outline-secondary btn-edit-peraturan"
+                                                title="Edit">
+                                                <i class="ti ti-pencil"></i>
+                                            </button>
+
+                                            <button type="button"
+                                                class="btn btn-sm btn-outline-danger btn-delete-peraturan"
+                                                title="Hapus">
+                                                <i class="ti ti-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <?php if ($canEdit): ?>
+            <template id="templateBarisPeraturan">
+                <tr>
+                    <td class="text-center nomor-peraturan"></td>
+                    <td>
+                        <span class="peraturan-display d-none"></span>
+
+                        <div class="peraturan-editor">
+                            <select class="form-select" data-field="id_peraturan">
+                                <option value="">Pilih Peraturan</option>
+                                <?php foreach ($listPeraturan as $item): ?>
+                                    <option value="<?= esc($item['id_peraturan']) ?>">
+                                        <?= esc($item['nama_peraturan']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex justify-content-center gap-1">
+                            <button type="button"
+                                class="btn btn-sm btn-primary btn-simpan-peraturan">
+                                <i class="ti ti-check"></i>
+                            </button>
+                            <button type="button"
+                                class="btn btn-sm btn-outline-secondary btn-batal-peraturan">
+                                <i class="ti ti-x"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </template>
+        <?php endif; ?>
+    </div>
 </form>
 
 <?php if (!empty($activeKonteks['id_konteks'])): ?>

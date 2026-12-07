@@ -221,14 +221,20 @@ class KonteksController extends BaseContextController
             ->where('konteks_pemangku.id_konteks', $id)
             ->findAll();
 
-        $selectedPeraturan = (new KonteksPeraturanModel())
-            ->select('peraturan_terkait.*')
-            ->join(
-                'peraturan_terkait',
-                'peraturan_terkait.id_peraturan = konteks_peraturan.id_peraturan'
-            )
-            ->where('konteks_peraturan.id_konteks', $id)
-            ->findAll();
+       $selectedPeraturan = (new KonteksPeraturanModel())
+    ->select('
+        konteks_peraturan.id_konteks_peraturan,
+        konteks_peraturan.id_konteks,
+        konteks_peraturan.id_peraturan,
+        peraturan_terkait.nama_peraturan,
+        peraturan_terkait.is_default
+    ')
+    ->join(
+        'peraturan_terkait',
+        'peraturan_terkait.id_peraturan = konteks_peraturan.id_peraturan'
+    )
+    ->where('konteks_peraturan.id_konteks', $id)
+    ->findAll();
 
         log_message('error', 'JUMLAH PEMANGKU: ' . count($selectedPemangku));
         log_message('error', 'JUMLAH PERATURAN: ' . count($selectedPeraturan));
@@ -837,6 +843,129 @@ class KonteksController extends BaseContextController
             'message' => 'Pemangku Kepentingan berhasil dihapus.'
         ]);
     }
+
+    public function storePeraturan()
+{
+    if (!$this->request->isAJAX()) {
+        return $this->response->setStatusCode(400);
+    }
+
+    $idKonteks = (int) $this->request->getPost('id_konteks');
+    $idPeraturan = (int) $this->request->getPost('id_peraturan');
+
+    if (!$this->validateKonteksAccess($idKonteks)) {
+        return $this->response->setStatusCode(403)->setJSON([
+            'status' => 'error',
+            'message' => 'Anda tidak memiliki akses.'
+        ]);
+    }
+
+    $peraturanModel = new PeraturanTerkaitModel();
+
+    if (!$peraturanModel->find($idPeraturan)) {
+        return $this->response->setJSON([
+            'status' => 'error',
+            'message' => 'Peraturan tidak ditemukan.'
+        ]);
+    }
+
+    $model = new KonteksPeraturanModel();
+
+    $duplikat = $model
+        ->where('id_konteks', $idKonteks)
+        ->where('id_peraturan', $idPeraturan)
+        ->first();
+
+    if ($duplikat) {
+        return $this->response->setJSON([
+            'status' => 'error',
+            'message' => 'Peraturan tersebut sudah ditambahkan.'
+        ]);
+    }
+
+    $model->insert([
+        'id_konteks' => $idKonteks,
+        'id_peraturan' => $idPeraturan,
+    ]);
+
+    return $this->response->setJSON([
+        'status' => 'success',
+        'message' => 'Peraturan berhasil ditambahkan.'
+    ]);
+}
+
+public function updatePeraturan($id)
+{
+    if (!$this->request->isAJAX()) {
+        return $this->response->setStatusCode(400);
+    }
+
+    $model = new KonteksPeraturanModel();
+    $row = $model->find($id);
+
+    if (!$row || !$this->validateKonteksAccess((int) $row['id_konteks'])) {
+        return $this->response->setStatusCode(403)->setJSON([
+            'status' => 'error',
+            'message' => 'Anda tidak memiliki akses.'
+        ]);
+    }
+
+    $idPeraturan = (int) $this->request->getPost('id_peraturan');
+
+    if (!(new PeraturanTerkaitModel())->find($idPeraturan)) {
+        return $this->response->setJSON([
+            'status' => 'error',
+            'message' => 'Peraturan tidak ditemukan.'
+        ]);
+    }
+
+    $duplikat = $model
+        ->where('id_konteks', $row['id_konteks'])
+        ->where('id_peraturan', $idPeraturan)
+        ->where('id_konteks_peraturan !=', $id)
+        ->first();
+
+    if ($duplikat) {
+        return $this->response->setJSON([
+            'status' => 'error',
+            'message' => 'Peraturan tersebut sudah ditambahkan.'
+        ]);
+    }
+
+    $model->update($id, [
+        'id_peraturan' => $idPeraturan
+    ]);
+
+    return $this->response->setJSON([
+        'status' => 'success',
+        'message' => 'Peraturan berhasil diperbarui.'
+    ]);
+}
+
+public function deletePeraturan($id)
+{
+    if (!$this->request->isAJAX()) {
+        return $this->response->setStatusCode(400);
+    }
+
+    $model = new KonteksPeraturanModel();
+    $row = $model->find($id);
+
+    if (!$row || !$this->validateKonteksAccess((int) $row['id_konteks'])) {
+        return $this->response->setStatusCode(403)->setJSON([
+            'status' => 'error',
+            'message' => 'Anda tidak memiliki akses.'
+        ]);
+    }
+
+    // Hanya menghapus relasi, bukan data master peraturan.
+    $model->delete($id);
+
+    return $this->response->setJSON([
+        'status' => 'success',
+        'message' => 'Peraturan berhasil dihapus dari konteks.'
+    ]);
+}
 
     /**
      * Mengambil seluruh data Tujuan

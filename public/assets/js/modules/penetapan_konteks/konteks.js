@@ -44,6 +44,7 @@ const KonteksModule = {
     this.initFormSubmit();
     this.initPreventEnterSubmit();
     this.initPemangkuSection();
+    this.initPeraturanSection();
   },
 
   // SELECT2
@@ -890,6 +891,221 @@ const KonteksModule = {
 
               PkAlert.success({
                 text: res.message || "Data berhasil dihapus.",
+              });
+            },
+          });
+        });
+      }
+    });
+
+    updateNomor();
+  },
+
+  initPeraturanSection() {
+    const section = document.getElementById("sectionPeraturan");
+    if (!section) return;
+
+    const tbody = section.querySelector("#bodyPeraturan");
+    const btnTambah = document.getElementById("btnTambahPeraturan");
+    const template = document.getElementById("templateBarisPeraturan");
+
+    if (!tbody) return;
+
+    const idKonteks = document.getElementById("pkId")?.value || "";
+
+    const updateNomor = () => {
+      tbody.querySelectorAll("tr:not(.baris-kosong)").forEach((row, index) => {
+        const nomor = row.querySelector(".nomor-peraturan");
+        if (nomor) nomor.textContent = index + 1;
+      });
+    };
+
+    const tampilkanKosong = () => {
+      if (tbody.querySelector("tr:not(.baris-kosong)")) return;
+
+      tbody.innerHTML = `
+        <tr class="baris-kosong">
+          <td colspan="${btnTambah ? 3 : 2}" class="text-center text-muted">
+            Belum ada peraturan terkait.
+          </td>
+        </tr>
+      `;
+    };
+
+    const setModeBaris = (row, edit) => {
+      row.querySelectorAll(".peraturan-display").forEach((el) => {
+        el.classList.toggle("d-none", edit);
+      });
+
+      row.querySelectorAll(".peraturan-editor").forEach((el) => {
+        el.classList.toggle("d-none", !edit);
+      });
+
+      row.querySelectorAll(".peraturan-editor [data-field]").forEach((el) => {
+        el.disabled = !edit;
+      });
+    };
+
+    const aturTombol = (row, mode) => {
+      const aksi = row.querySelector("td:last-child");
+      if (!aksi || !btnTambah) return;
+
+      aksi.innerHTML =
+        mode === "edit"
+          ? `
+          <div class="d-flex justify-content-center gap-1">
+            <button type="button" class="btn btn-sm btn-primary btn-simpan-peraturan">
+              <i class="ti ti-check"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary btn-batal-peraturan">
+              <i class="ti ti-x"></i>
+            </button>
+          </div>
+        `
+          : `
+          <div class="d-flex justify-content-center gap-1">
+            <button type="button" class="btn btn-sm btn-outline-secondary btn-edit-peraturan">
+              <i class="ti ti-pencil"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger btn-delete-peraturan">
+              <i class="ti ti-trash"></i>
+            </button>
+          </div>
+        `;
+    };
+
+    const mulaiEdit = (row) => {
+      row.dataset.original = row.innerHTML;
+      row.dataset.isNew = row.dataset.id ? "0" : "1";
+      setModeBaris(row, true);
+      aturTombol(row, "edit");
+    };
+
+    const batalEdit = (row) => {
+      if (row.dataset.isNew === "1") {
+        row.remove();
+        tampilkanKosong();
+      } else {
+        row.innerHTML = row.dataset.original;
+      }
+      updateNomor();
+    };
+
+    const simpanBaris = (row) => {
+      const idPeraturan =
+        row.querySelector('[data-field="id_peraturan"]')?.value || "";
+
+      if (!idPeraturan) {
+        PkAlert.warning({ text: "Silakan pilih peraturan terlebih dahulu." });
+        return;
+      }
+
+      const id = row.dataset.id;
+      const isNew = !id;
+
+      const url = isNew
+        ? KONTEKS_URL.storePeraturan
+        : KONTEKS_URL.updatePeraturan(id);
+
+      PkAjax.post({
+        url,
+        data: {
+          id_konteks: idKonteks,
+          id_peraturan: idPeraturan,
+        },
+        onSuccess(res) {
+          if (res.status !== "success") {
+            PkAlert.warning({
+              text: res.message || "Gagal menyimpan peraturan.",
+            });
+            return;
+          }
+
+          PkAlert.success({
+            text: res.message || "Peraturan berhasil disimpan.",
+          }).then(() => window.location.reload());
+        },
+      });
+    };
+
+    if (btnTambah && template) {
+      btnTambah.addEventListener("click", () => {
+        if (tbody.querySelector(".baris-kosong")) {
+          tbody.innerHTML = "";
+        }
+
+        if (tbody.querySelector(".btn-simpan-peraturan")) {
+          PkAlert.warning({
+            text: "Selesaikan penambahan atau pengeditan peraturan sebelumnya.",
+          });
+          return;
+        }
+
+        const row = template.content.firstElementChild.cloneNode(true);
+
+        row.dataset.id = "";
+        row.dataset.isNew = "1";
+
+        tbody.appendChild(row);
+
+        mulaiEdit(row);
+        updateNomor();
+      });
+    }
+
+    tbody.addEventListener("click", (event) => {
+      const row = event.target.closest("tr");
+      if (!row) return;
+
+      if (event.target.closest(".btn-edit-peraturan")) {
+        mulaiEdit(row);
+        return;
+      }
+
+      if (event.target.closest(".btn-batal-peraturan")) {
+        batalEdit(row);
+        return;
+      }
+
+      if (event.target.closest(".btn-simpan-peraturan")) {
+        simpanBaris(row);
+        return;
+      }
+
+      if (event.target.closest(".btn-delete-peraturan")) {
+        const id = row.dataset.id;
+
+        if (!id) {
+          row.remove();
+          tampilkanKosong();
+          updateNomor();
+          return;
+        }
+
+        PkAlert.warning({
+          title: "Hapus peraturan dari konteks?",
+          text: "Data master peraturan tidak akan dihapus.",
+          confirmText: "Hapus",
+        }).then((result) => {
+          if (!result.isConfirmed) return;
+
+          PkAjax.post({
+            url: KONTEKS_URL.deletePeraturan(id),
+            data: { id_konteks: idKonteks },
+            onSuccess(res) {
+              if (res.status !== "success") {
+                PkAlert.warning({
+                  text: res.message || "Gagal menghapus peraturan.",
+                });
+                return;
+              }
+
+              row.remove();
+              tampilkanKosong();
+              updateNomor();
+
+              PkAlert.success({
+                text: res.message || "Peraturan berhasil dihapus.",
               });
             },
           });
