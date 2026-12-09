@@ -252,3 +252,236 @@
     border-color: #2f80ed;
     color: #fff;
 }
+
+/* Modal Tambah dan Ubah Risiko */
+#irModalForm .modal-dialog {
+    max-width: 780px;
+    margin: 1.5rem auto;
+}
+
+#irModalForm .modal-content {
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+#irModalForm .modal-header {
+    padding: 14px 22px;
+    background: #f8f9fa;
+}
+
+#irModalForm .modal-body {
+    padding: 20px 22px;
+}
+
+#irModalForm .form-label {
+    font-weight: 500;
+    color: #344054;
+    margin-bottom: 6px;
+}
+
+#irModalForm .form-control,
+#irModalForm .form-select {
+    border-radius: 7px;
+}
+
+#irModalForm .ir-action-wrapper {
+    position: sticky;
+    bottom: -20px;
+    background: #fff;
+    padding: 14px 0 0;
+    border-top: 1px solid #e9ecef;
+    margin-top: 20px;
+}
+
+/* MODAL DETAIL RISIKO */
+#irModalDetail .modal-dialog {
+    max-width: 780px;
+    margin: 1.5rem auto;
+}
+
+#irModalDetail .modal-content {
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    max-height: 90vh;
+}
+
+/* Header */
+#irModalDetail .modal-header {
+    padding: 16px 22px;
+    background: #f8f9fa;
+}
+
+#irModalDetail .modal-title {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+#irModalDetail .modal-header small {
+    font-size: 13px;
+}
+
+/* Isi modal */
+#irModalDetail .modal-body {
+    padding: 22px;
+    overflow-y: auto;
+    font-size: 14px;
+}
+
+/* Informasi konteks */
+#irModalDetail .card {
+    border-radius: 10px;
+    margin-bottom: 20px !important;
+}
+
+#irModalDetail .card-body {
+    padding: 12px 16px !important;
+}
+
+#irModalDetail .card .row {
+    margin-bottom: 5px !important;
+}
+
+#irModalDetail .card .row:last-child {
+    margin-bottom: 0 !important;
+}
+
+#irModalDetail .card .col-4,
+#irModalDetail .card .col-8 {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Detail informasi */
+#irModalDetail .modal-body > .mb-3 {
+    margin-bottom: 16px !important;
+}
+
+#irModalDetail .form-label,
+#irModalDetail label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #344054;
+    margin-bottom: 5px;
+}
+
+#irModalDetail .text-dark,
+#irModalDetail .modal-body > .mb-3 > div,
+#irModalDetail .row > div > div {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #475467;
+}
+
+/* Footer */
+#irModalDetail .modal-footer {
+    padding: 12px 22px;
+    background: #fff;
+}
+
+#irModalDetail .modal-footer .btn {
+    font-size: 13px;
+    padding: 8px 20px;
+    border-radius: 7px;
+}
+
+
+/* =========================================
+   DETAIL RISIKO - COMPACT ADMINISTRATIVE
+========================================= */
+
+#irModalDetail .modal-dialog {
+    max-width: 760px;
+}
+
+#irModalDetail .modal-content {
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+#irModalDetail .modal-header,
+#irModalDetail .modal-footer {
+    border-color: #e5e9ef;
+}
+
+#irModalDetail .modal-title {
+    font-size: 17px;
+}
+
+#irModalDetail .modal-header small {
+    font-size: 12px;
+}
+
+#irModalDetail .modal-body {
+    font-size: 13px;
+    color: #343a40;
+}
+
+/* Judul kelompok informasi */
+.ir-table-heading {
+    font-size: 14px;
+    font-weight: 700;
+    color: #315d87;
+    padding-bottom: 7px;
+    margin: 0 0 8px;
+    border-bottom: 2px solid #dce6f0;
+}
+
+/* Tabel detail */
+.ir-detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.ir-detail-table th,
+.ir-detail-table td {
+    padding: 7px 11px;
+    vertical-align: top;
+    border: 1px solid #e5e9ef;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.ir-detail-table th {
+    width: 31%;
+    background: #f5f7fa;
+    color: #475467;
+    font-weight: 600;
+}
+
+.ir-detail-table td {
+    color: #343a40;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+/* Hover ringan */
+.ir-detail-table tbody tr:hover td,
+.ir-detail-table tbody tr:hover th {
+    background-color: #f8fafc;
+}
+
+/* Footer */
+#irModalDetail .modal-footer .btn {
+    font-size: 13px;
+    padding: 7px 18px;
+    border-radius: 6px;
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    #irModalDetail .modal-body {
+        padding: 14px !important;
+    }
+
+    .ir-detail-table th {
+        width: 38%;
+    }
+
+    .ir-detail-table th,
+    .ir-detail-table td {
+        padding: 7px 8px;
+        font-size: 12px;
+    }
+}

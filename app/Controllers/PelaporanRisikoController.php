@@ -72,7 +72,11 @@ class PelaporanRisikoController extends BaseController
     public function index()
     {
         $userRole  = session('user_role');
-        $idKonteks = session('id_konteks_pl');
+        $idKonteks = (int) (
+            $this->request->getGet('id_konteks')
+            ?? session('id_konteks_pl')
+            ?? 0
+        );
 
 
         $tahun = (int) ($this->request->getGet('tahun') ?? date('Y'));
@@ -180,12 +184,11 @@ class PelaporanRisikoController extends BaseController
                     ->get()
                     ->getRowArray();
             }
-        } else {
+        }
 
-            // Admin
-            if ($idKonteks) {
-                $builder->where('kpb.id_konteks', $idKonteks);
-            }
+        // Filter konteks aktif untuk semua role
+        if ($idKonteks > 0) {
+            $builder->where('kpb.id_konteks', $idKonteks);
         }
 
         if (!empty($idKegiatan)) {

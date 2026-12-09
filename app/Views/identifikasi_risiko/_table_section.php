@@ -23,6 +23,7 @@
                             <th width="150" class="py-2" style="font-size: 12px;">Kategori</th>
                             <th width="220" class="py-2" style="font-size: 12px;">Area Dampak</th>
                             <th width="110" class="py-2" style="font-size: 12px;">Sumber</th>
+                            <th class="text-center" style="width: 120px;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -82,6 +83,22 @@
                                         <span class="text-muted small">—</span>
                                     <?php endif; ?>
                                 </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <button type="button"
+                                            class="btn btn-sm btn-outline-primary ir-btn-edit"
+                                            title="Edit">
+                                            <i class="ti ti-pencil"></i>
+                                        </button>
+
+                                        <button type="button"
+                                            class="btn btn-sm btn-outline-danger ir-btn-delete"
+                                            title="Hapus">
+                                            <i class="ti ti-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -107,8 +124,8 @@
                         endforeach;
                         ?>
                         <select name="perPage"
-                                class="pk-perpage-select"
-                                onchange="document.getElementById('irPerPageForm').submit();">
+                            class="pk-perpage-select"
+                            onchange="document.getElementById('irPerPageForm').submit();">
                             <?php foreach ([5, 10, 25, 50] as $size): ?>
                                 <option value="<?= $size ?>" <?= ($perPage ?? 10) == $size ? 'selected' : '' ?>>
                                     <?= $size ?>
@@ -134,7 +151,7 @@
                             <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
                         <?php else:
                             $queryString['page'] = $currentPage - 1;
-                            ?>
+                        ?>
                             <li class="page-item"><a class="page-link" href="?<?= http_build_query($queryString) ?>">&laquo;</a></li>
                         <?php endif; ?>
 
@@ -145,7 +162,7 @@
                                     <li class="page-item active"><span class="page-link"><?= $i ?></span></li>
                                 <?php else:
                                     $queryString['page'] = $i;
-                                    ?>
+                                ?>
                                     <li class="page-item"><a class="page-link" href="?<?= http_build_query($queryString) ?>"><?= $i ?></a></li>
                                 <?php endif; ?>
                             <?php elseif ($i == 2 || $i == $totalPages - 1): ?>
@@ -158,7 +175,7 @@
                             <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
                         <?php else:
                             $queryString['page'] = $currentPage + 1;
-                            ?>
+                        ?>
                             <li class="page-item"><a class="page-link" href="?<?= http_build_query($queryString) ?>">&raquo;</a></li>
                         <?php endif; ?>
                     </ul>
@@ -187,25 +204,10 @@
                 if (newCard && wrapper) {
                     wrapper.innerHTML = newCard.outerHTML;
                     window.history.pushState({}, '', url.toString());
-                    window.scrollTo({ top: scrollY });
+                    window.scrollTo({
+                        top: scrollY
+                    });
                 }
             });
     }
-
-    // Event delegation untuk klik baris (buka form edit)
-    document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.ir-row').forEach(row => {
-            row.addEventListener('click', function(e) {
-                const id = this.dataset.id;
-                if (id) {
-                    // panggil fungsi global dari risiko.js
-                    if (typeof openEditRisiko === 'function') {
-                        openEditRisiko(id);
-                    } else {
-                        console.warn('openEditRisiko not defined');
-                    }
-                }
-            });
-        });
-    });
 </script>

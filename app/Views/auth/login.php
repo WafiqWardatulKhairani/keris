@@ -109,7 +109,7 @@
                     </button>
 
                     <div class="divider">atau</div>
-                     <a href="<?= site_url('auth/sso') ?>" class="btn-sso">
+                    <a href="<?= site_url('auth/sso') ?>" class="btn-sso">
                         <svg class="sso-icon"
                             xmlns="http://www.w3.org/2000/svg"
                             width="18"
@@ -124,7 +124,7 @@
                             <circle cx="12" cy="7" r="4" />
                         </svg>
                         Masuk dengan SSO
-                    </a> 
+                    </a>
 
                 </form>
 
@@ -158,12 +158,20 @@
                 <!-- Activity cards -->
                 <div class="visual-activity">
                     <div class="activity-item">
+                        <div class="activity-avatar">AD</div>
+                        <div class="activity-info">
+                            <div class="activity-name">Admin</div>
+                            <div class="activity-desc">Mengelola data dan hak akses pengguna</div>
+                        </div>
+                        <span class="activity-badge badge-blue">Kelola Sistem</span>
+                    </div>
+                    <div class="activity-item">
                         <div class="activity-avatar">OP</div>
                         <div class="activity-info">
                             <div class="activity-name">Operator</div>
                             <div class="activity-desc">Menambahkan laporan risiko baru</div>
                         </div>
-                        <span class="activity-badge badge-blue">Baru</span>
+                        <span class="activity-badge badge-blue">Input Data</span>
                     </div>
                     <div class="activity-item">
                         <div class="activity-avatar">KT</div>
@@ -171,7 +179,7 @@
                             <div class="activity-name">Ketua</div>
                             <div class="activity-desc">Menyetujui mitigasi Triwulan II</div>
                         </div>
-                        <span class="activity-badge badge-green">Disetujui</span>
+                        <span class="activity-badge badge-green">Persetujuan</span>
                     </div>
                 </div>
 

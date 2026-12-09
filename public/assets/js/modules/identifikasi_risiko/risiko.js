@@ -70,14 +70,21 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     irResetForm();
-    bootstrap.Offcanvas.getOrCreateInstance(
-      document.getElementById("offcanvasRisiko"),
+    bootstrap.Modal.getOrCreateInstance(
+      document.getElementById("irModalForm"),
     ).show();
   });
 
   document
-    .getElementById("offcanvasRisiko")
-    ?.addEventListener("hidden.bs.offcanvas", irResetForm);
+    .getElementById("irModalForm")
+    ?.addEventListener("hidden.bs.modal", irResetForm);
+
+  document
+    .getElementById("irModalDetail")
+    ?.addEventListener("shown.bs.modal", function () {
+      const body = this.querySelector(".modal-body");
+      if (body) body.scrollTop = 0;
+    });
   enableAutoNumbering("irPenyebab");
   enableAutoNumbering("irDampak");
 });
@@ -192,28 +199,18 @@ function irHideSuggest() {
   if (el) el.style.display = "none";
 }
 
-/* SET MODE: create | view | edit */
+/* SET MODE: create | edit */
 function irSetMode(mode) {
   const modeCreate = document.getElementById("irBtnCreate");
-  const modeView = document.getElementById("irBtnView");
   const modeEdit = document.getElementById("irBtnEdit");
 
-  const role = USER.role || "guest";
+  [modeCreate, modeEdit].forEach((el) => el?.classList.add("d-none"));
 
-  // 1. RESET SEMUA
-  [modeCreate, modeView, modeEdit].forEach((el) => el?.classList.add("d-none"));
-
-  // 2. SHOW SESUAI MODE
   if (mode === "create") {
     modeCreate?.classList.remove("d-none");
-  } else if (mode === "view") {
-    modeView?.classList.remove("d-none");
   } else if (mode === "edit") {
     modeEdit?.classList.remove("d-none");
   }
-
-  // 3. DISABLE FORM SAAT VIEW
-  const isView = mode === "view";
 
   [
     "irKonteksProses",
@@ -221,17 +218,15 @@ function irSetMode(mode) {
     "irDampak",
     "irPenyebab",
     "irKategori",
+    "irAreaDampak",
   ].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.disabled = isView;
+    if (el) el.disabled = false;
   });
 
   document
     .querySelectorAll('input[name="sumber_risiko"]')
-    .forEach((r) => (r.disabled = isView));
-
-  const areaSelect = document.getElementById("irAreaDampak");
-  if (areaSelect) areaSelect.disabled = isView;
+    .forEach((r) => (r.disabled = false));
 }
 
 /* RESET FORM */
@@ -254,28 +249,100 @@ function irResetForm() {
 /* BIND ROW CLICK */
 function irBindRowClick() {
   document.querySelectorAll(".ir-row").forEach((row) => {
-    row.addEventListener("click", function () {
+    row.onclick = function (e) {
+      if (e.target.closest(".ir-btn-edit, .ir-btn-delete")) return;
+
       const data = JSON.parse(this.dataset.row);
-      irLoadDetail(this.dataset.id, data);
-    });
+      irLoadDetail(this.dataset.id, data, false);
+    };
   });
 }
 
+/* HELPER: ISI TEKS MODAL */
+function irSetDetailText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value || "-";
+}
+
 /* LOAD DETAIL */
-function irLoadDetail(id, row) {
+function irLoadDetail(id, row, openAsEdit = false) {
   Promise.all([
     fetch(IR_URL.detail(id), {
       headers: { "X-Requested-With": "XMLHttpRequest" },
     }).then((r) => r.json()),
+
     fetch(IR_URL.detailArea(id), {
       headers: { "X-Requested-With": "XMLHttpRequest" },
     }).then((r) => r.json()),
   ])
     .then(([data, areas]) => {
-      document.getElementById("irId").value = data.id_identifikasi;
-      document.getElementById("irMode").value = "view";
-      document.getElementById("irOffcanvasTitle").textContent = "Detail Risiko";
+      const currentUser = window.APP_USER || {};
+      const userTeamIds = irGetUserTeamIds(currentUser);
 
+      const bolehAksesTim = userTeamIds.includes(String(row.id_tim));
+      const isOperator = currentUser.role === "operator";
+      const isKetua = currentUser.role === "ketua";
+
+      const isReadonlyMode = isKetua || (isOperator && !bolehAksesTim);
+
+      if (openAsEdit && isReadonlyMode) {
+        PkAlert.notAllowed({
+          text: "Anda tidak memiliki akses untuk mengubah risiko ini.",
+        });
+        return;
+      }
+
+      // MODE DETAIL: TAMPILKAN MODAL
+      if (!openAsEdit) {
+        const konteks = window.APP_KONTEKS || {};
+
+        const rowElement = document.querySelector(`.ir-row[data-id="${id}"]`);
+
+        const nomor = rowElement?.querySelector("td")?.textContent.trim();
+
+        irSetDetailText("irDetailNo", nomor);
+        irSetDetailText("irDetailKode", data.kode_proses || row.kode_proses);
+        irSetDetailText(
+          "irDetailTahun",
+          data.tahun || row.tahun || konteks.tahun,
+        );
+        irSetDetailText(
+          "irDetailTim",
+          data.nama_tim || row.nama_tim || konteks.nama_tim,
+        );
+        irSetDetailText(
+          "irDetailPengelola",
+          data.nama_pengelola || row.nama_pengelola || konteks.nama_pengelola,
+        );
+        irSetDetailText(
+          "irDetailSasaran",
+          data.uraian_sasaran || row.uraian_sasaran || konteks.uraian_sasaran,
+        );
+
+        irSetDetailText(
+          "irDetailProses",
+          `${data.kode_proses || row.kode_proses || ""} — ${
+            data.uraian_proses || row.uraian_proses || ""
+          }`,
+        );
+        irSetDetailText("irDetailPernyataan", data.pernyataan_risiko);
+        irSetDetailText("irDetailPenyebab", data.penyebab_risiko);
+        irSetDetailText(
+          "irDetailKategori",
+          data.nama_kategori || row.nama_kategori,
+        );
+        irSetDetailText("irDetailArea", row.area_dampak_list || "-");
+        irSetDetailText("irDetailSumber", data.sumber_risiko);
+        irSetDetailText("irDetailDampak", data.dampak_risiko);
+
+        bootstrap.Modal.getOrCreateInstance(
+          document.getElementById("irModalDetail"),
+        ).show();
+
+        return;
+      }
+
+      // MODE EDIT: ISI FORM OFFCANVAS
       const select = document.getElementById("irKonteksProses");
 
       if (!select.querySelector(`option[value="${data.id_konteks_proses}"]`)) {
@@ -284,6 +351,9 @@ function irLoadDetail(id, row) {
         opt.text = `${data.kode_proses} — ${data.uraian_proses}`;
         select.appendChild(opt);
       }
+
+      document.getElementById("irId").value = data.id_identifikasi;
+      document.getElementById("irMode").value = "edit";
 
       select.value = data.id_konteks_proses ?? "";
       document.getElementById("irPernyataan").value =
@@ -296,77 +366,23 @@ function irLoadDetail(id, row) {
       document.querySelectorAll('input[name="sumber_risiko"]').forEach((r) => {
         r.checked = r.value === data.sumber_risiko;
       });
+
       const areaSelect = document.getElementById("irAreaDampak");
       if (areaSelect) {
         areaSelect.value = areas[0] || "";
       }
 
+      document.getElementById("irOffcanvasTitle").textContent = "Ubah Risiko";
+
       irHideSuggest();
-      const currentUser = window.APP_USER || {};
+      irSetMode("edit");
 
-      const userTeamIds = irGetUserTeamIds(currentUser);
-
-      const bolehAksesTim = userTeamIds.includes(String(row.id_tim));
-
-      const isOperator = currentUser.role === "operator";
-      const isKetua = currentUser.role === "ketua";
-
-      const isReadonlyMode = isKetua || (isOperator && !bolehAksesTim);
-
-      irSetMode("view");
-
-      // APPLY READONLY MODE (COPY DARI KONTEKS)
-      const btnDelete = document.getElementById("irBtnDelete");
-      const btnEdit = document.getElementById("irBtnSwitchEdit");
-      const btnClose = document.querySelector(
-        "#irBtnView button[data-bs-dismiss='offcanvas']",
-      );
-
-      // DEFAULT
-      if (btnDelete) btnDelete.style.display = "";
-      if (btnEdit) btnEdit.style.display = "";
-      if (btnClose) {
-        btnClose.classList.remove("btn-secondary");
-        btnClose.classList.add("btn-light");
-      }
-
-      // READONLY MODE
-      if (isReadonlyMode) {
-        if (btnDelete) btnDelete.style.display = "none";
-        if (btnEdit) btnEdit.style.display = "none";
-
-        if (btnClose) {
-          btnClose.classList.remove("btn-light");
-          btnClose.classList.add("btn-secondary");
-        }
-      }
-      bootstrap.Offcanvas.getOrCreateInstance(
-        document.getElementById("offcanvasRisiko"),
+      bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("irModalForm"),
       ).show();
     })
-    .catch(() => PkAlert.error({ text: "Gagal memuat detail risiko." }));
+    .catch(() => PkAlert.error({ text: "Gagal memuat data risiko." }));
 }
-
-/* SWITCH TO EDIT */
-document.addEventListener("click", function (e) {
-  if (e.target?.id === "irBtnSwitchEdit") {
-    document.getElementById("irMode").value = "edit";
-    document.getElementById("irOffcanvasTitle").textContent = "Ubah Risiko";
-    irSetMode("edit");
-  }
-});
-
-/* CANCEL EDIT */
-document.addEventListener("click", function (e) {
-  if (e.target?.id === "irBtnCancelEdit") {
-    const id = document.getElementById("irId").value;
-    if (id) {
-      const rowEl = document.querySelector(`.ir-row[data-id="${id}"]`);
-      const row = rowEl ? JSON.parse(rowEl.dataset.row) : null;
-      if (row) irLoadDetail(id, row);
-    }
-  }
-});
 
 /* REFRESH TABLE */
 function irRefreshTable() {
@@ -435,8 +451,8 @@ document.addEventListener("submit", function (e) {
       success(res) {
         irRefreshCsrf(res);
         if (res.status === "success") {
-          bootstrap.Offcanvas.getInstance(
-            document.getElementById("offcanvasRisiko"),
+          bootstrap.Modal.getInstance(
+            document.getElementById("irModalForm"),
           )?.hide();
           PkAlert.toast({
             text: isEdit
@@ -457,10 +473,7 @@ document.addEventListener("submit", function (e) {
 });
 
 /* DELETE */
-document.addEventListener("click", function (e) {
-  if (!e.target?.closest("#irBtnDelete")) return;
-
-  const id = document.getElementById("irId").value;
+function irDeleteRisiko(id) {
   if (!id) return;
 
   PkAlert.warning({
@@ -479,53 +492,17 @@ document.addEventListener("click", function (e) {
       headers: { "X-Requested-With": "XMLHttpRequest" },
       success(res) {
         irRefreshCsrf(res);
-        if (res.status === "success") {
-          bootstrap.Offcanvas.getInstance(
-            document.getElementById("offcanvasRisiko"),
-          )?.hide();
-          PkAlert.toast({ text: "Risiko berhasil dihapus.", icon: "success" });
-          irRefreshTable();
-        } else {
-          PkAlert.error({ text: res.message ?? "Gagal menghapus." });
-        }
-      },
-      error() {
-        PkAlert.error();
-      },
-    });
-  });
-});
 
-document.addEventListener("click", function (e) {
-  if (e.target?.id !== "irBtnRequest") return;
-
-  const pernyataan = document.getElementById("irPernyataan").value.trim();
-
-  if (!pernyataan) {
-    PkAlert.toast({ text: "Pernyataan risiko wajib diisi.", icon: "warning" });
-    return;
-  }
-
-  PkAlert.confirm({
-    title: "Kirim ke Bank Risiko?",
-    text: "Data akan dikirim sebagai request (pending).",
-    icon: "question",
-    confirmText: "Kirim",
-  }).then((result) => {
-    if (!result.isConfirmed) return;
-
-    $.ajax({
-      url: baseUrl + "identifikasi-risiko/request-bank-risiko",
-      method: "POST",
-      data: {
-        pernyataan_risiko: pernyataan,
-        [csrfName]: csrfToken,
-      },
-      success(res) {
         if (res.status === "success") {
           PkAlert.toast({
-            text: "Berhasil dikirim ke Bank Risiko (pending approval).",
+            text: "Risiko berhasil dihapus.",
             icon: "success",
+          });
+
+          irRefreshTable();
+        } else {
+          PkAlert.error({
+            text: res.message ?? "Gagal menghapus.",
           });
         }
       },
@@ -534,6 +511,45 @@ document.addEventListener("click", function (e) {
       },
     });
   });
+}
+
+/* AKSI LANGSUNG DARI TABEL */
+document.addEventListener("click", function (e) {
+  const btnEdit = e.target.closest(".ir-btn-edit");
+  const btnDelete = e.target.closest(".ir-btn-delete");
+
+  if (!btnEdit && !btnDelete) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+
+  const row = e.target.closest(".ir-row");
+  if (!row) return;
+
+  const id = row.dataset.id;
+  const data = JSON.parse(row.dataset.row);
+
+  const user = window.APP_USER || {};
+  const userTeamIds = irGetUserTeamIds(user);
+
+  const isOperator = user.role === "operator";
+  const isKetua = user.role === "ketua";
+  const bolehAksesTim = userTeamIds.includes(String(data.id_tim));
+
+  if (isKetua || (isOperator && !bolehAksesTim)) {
+    PkAlert.notAllowed({
+      text: "Anda tidak memiliki akses untuk mengubah atau menghapus risiko ini.",
+    });
+    return;
+  }
+
+  if (btnEdit) {
+    irLoadDetail(id, data, true);
+  }
+
+  if (btnDelete) {
+    irDeleteRisiko(id);
+  }
 });
 
 function enableAutoNumbering(textareaId) {

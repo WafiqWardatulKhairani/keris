@@ -18,6 +18,7 @@ function arGetUserTeamIds(user) {
 }
 
 /* MODE MANAGEMENT */
+
 function arSetMode(mode) {
   const isView = mode === "view";
   const isEdit = mode === "edit";
@@ -26,28 +27,28 @@ function arSetMode(mode) {
   document.getElementById("arMode").value = mode;
 
   const role = USER.role || "guest";
+  const isReadonly =
+    role === "ketua" || (role === "operator" && window.AR_IS_BEDA_TIM === true);
 
-  let isReadonly = false; 
-
-  if (role === "ketua") {
-    isReadonly = true;
-  } else if (role === "operator") {
-    isReadonly = window.AR_IS_BEDA_TIM === true;
-  }
-
-  // ===== BUTTONS =====
   const btnEdit = document.getElementById("arBtnEdit");
   const btnBatal = document.getElementById("arBtnBatal");
   const btnSimpan = document.getElementById("arBtnSimpan");
   const btnDelete = document.getElementById("arBtnDelete");
   const btnTutup = document.getElementById("arBtnTutup");
 
-  // reset semua
-  [btnEdit, btnBatal, btnSimpan, btnDelete].forEach((b) =>
-    b?.classList.add("d-none"),
-  );
+  // Reset seluruh tombol terlebih dahulu
+  [btnEdit, btnBatal, btnSimpan, btnDelete, btnTutup].forEach((btn) => {
+    btn?.classList.add("d-none");
+  });
 
-  // ===== DISABLE FIELD =====
+  // Atur ukuran modal sesuai mode
+  const dialog = document.getElementById("arModalDialog");
+  if (dialog) {
+    dialog.classList.toggle("modal-lg", isView);
+    dialog.classList.toggle("modal-xl", !isView);
+  }
+
+  // Atur kondisi field
   [
     "arKemungkinan",
     "arDampak",
@@ -58,39 +59,30 @@ function arSetMode(mode) {
     if (el) el.disabled = isView || isReadonly;
   });
 
-  // ===== MODE LOGIC =====
-  if (isCreate) {
+  // Atur tombol berdasarkan mode
+  if (isView) {
+    // Mode detail hanya menampilkan tombol Tutup
+    btnTutup?.classList.remove("d-none");
+  } else if (isEdit) {
     if (!isReadonly) {
+      btnBatal?.classList.remove("d-none");
       btnSimpan?.classList.remove("d-none");
     }
-  } else if (isView) {
-    if (!isReadonly && (role === "admin" || role === "operator")) {
-      btnEdit?.classList.remove("d-none");
-    }
-
-    if (!isReadonly && (role === "admin" || role === "operator")) {
-      btnDelete?.classList.remove("d-none");
-    }
-  } else if (isEdit) {
+  } else if (isCreate) {
     if (!isReadonly) {
       btnBatal?.classList.remove("d-none");
       btnSimpan?.classList.remove("d-none");
     }
   }
 
-  // Tutup hanya di mode view/create, BUKAN saat edit
-  if (!isEdit) {
-    btnTutup?.classList.remove("d-none");
-  }
-
-  // ===== TITLE =====
+  // Judul modal
   document.getElementById("arOffcanvasTitle").textContent = isCreate
     ? "Tambah Analisis Risiko"
     : isEdit
       ? "Edit Analisis Risiko"
       : "Detail Analisis Risiko";
 
-  // ===== VIEW / EDIT SWITCH =====
+  // Tampilan pengendalian
   const viewEl = document.getElementById("arInfoPengendalian");
   const editEl = document.getElementById("arUraianPengendalian");
 
@@ -233,9 +225,7 @@ function arBatal() {
   if (id) {
     arLoadDetail(id).then(() => arSetMode("view"));
   } else {
-    bootstrap.Offcanvas.getInstance(
-      document.getElementById("arOffcanvas"),
-    ).hide();
+    bootstrap.Modal.getInstance(document.getElementById("arModalForm"))?.hide();
   }
 }
 
@@ -244,8 +234,8 @@ function openAnalisisRisiko(idIdentifikasi, idPenilaian = null) {
   window.AR_IS_BEDA_TIM = false;
 
   arResetForm();
-  bootstrap.Offcanvas.getOrCreateInstance(
-    document.getElementById("arOffcanvas"),
+  bootstrap.Modal.getOrCreateInstance(
+    document.getElementById("arModalForm"),
   ).show();
 
   if (idPenilaian) {
@@ -269,6 +259,26 @@ function openAnalisisRisiko(idIdentifikasi, idPenilaian = null) {
         arSetMode("create");
       });
   }
+}
+
+/* EDIT LANGSUNG DARI TABEL */
+function arEditFromTable(idPenilaian) {
+  if (!idPenilaian) return;
+
+  window.AR_IS_BEDA_TIM = false;
+
+  arResetForm();
+
+  bootstrap.Modal.getOrCreateInstance(
+    document.getElementById("arModalForm"),
+  ).show();
+
+  arLoadDetail(idPenilaian).then(() => {
+    // Operator yang tidak memiliki akses tim tetap hanya bisa melihat
+    const role = USER.role || "guest";
+
+    arSetMode(role === "ketua" || window.AR_IS_BEDA_TIM ? "view" : "edit");
+  });
 }
 
 /* PREVIEW SKOR RISIKO */
@@ -320,6 +330,12 @@ function arHapus() {
   const id = document.getElementById("arId").value;
   if (!id) return;
 
+  arHapusById(id);
+}
+
+function arHapusById(id) {
+  if (!id) return;
+
   Swal.fire({
     title: "Hapus analisis ini?",
     text: "Data penilaian akan dihapus permanen.",
@@ -341,9 +357,11 @@ function arHapus() {
       headers: { "X-Requested-With": "XMLHttpRequest" },
       success(res) {
         if (res.csrf_token) arCsrfToken = res.csrf_token;
-        bootstrap.Offcanvas.getInstance(
-          document.getElementById("arOffcanvas"),
-        ).hide();
+
+        bootstrap.Modal.getInstance(
+          document.getElementById("arModalForm"),
+        )?.hide();
+
         Swal.fire({
           icon: "success",
           title: "Berhasil dihapus",
@@ -392,9 +410,9 @@ document.getElementById("arForm")?.addEventListener("submit", function (e) {
       headers: { "X-Requested-With": "XMLHttpRequest" },
       success(res) {
         if (res.csrf_token) arCsrfToken = res.csrf_token;
-        bootstrap.Offcanvas.getInstance(
-          document.getElementById("arOffcanvas"),
-        ).hide();
+        bootstrap.Modal.getInstance(
+          document.getElementById("arModalForm"),
+        )?.hide();
         Swal.fire({
           icon: "success",
           title: "Berhasil disimpan",
@@ -452,5 +470,31 @@ document.addEventListener("click", function (e) {
 
   if (e.target.closest("#arBtnDelete")) {
     arHapus();
+  }
+});
+
+/* AKSI LANGSUNG DARI TABEL */
+document.addEventListener("click", function (e) {
+  const btnEdit = e.target.closest(".ar-btn-edit");
+  const btnDelete = e.target.closest(".ar-btn-delete");
+
+  if (btnEdit) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const row = btnEdit.closest(".ar-row");
+    if (!row) return;
+
+    arEditFromTable(row.dataset.penilaian);
+  }
+
+  if (btnDelete) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const row = btnDelete.closest(".ar-row");
+    if (!row) return;
+
+    arHapusById(row.dataset.penilaian);
   }
 });

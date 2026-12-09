@@ -494,14 +494,96 @@ function prLoadDetail(idRtp) {
 }
 
 /* ======================================================
-   OPEN ROW
+   OPEN ROW & ACTION BUTTONS
 ====================================================== */
 document.addEventListener("click", function (e) {
-  // Abaikan klik pada dropdown dan input jumlah keterjadian
-  if (e.target.closest(".pr-keterjadian-select, .pr-jumlah-keterjadian")) {
+  // TOMBOL EDIT
+  const editBtn = e.target.closest(".pr-btn-edit");
+
+  if (editBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const row = editBtn.closest(".rtp-row");
+    const idRtp = row?.dataset.rtp;
+
+    if (!idRtp) return;
+
+    prResetForm();
+
+    bootstrap.Offcanvas.getOrCreateInstance(
+      document.getElementById("prOffcanvas"),
+    ).show();
+
+    prLoadDetail(idRtp).then(() => {
+      if (!PR_CAN_EDIT) {
+        Swal.fire(
+          "Akses ditolak",
+          "Kamu tidak memiliki hak untuk mengedit data ini.",
+          "warning",
+        );
+        return;
+      }
+
+      if (!PR_ID_PEMANTAUAN) {
+        Swal.fire(
+          "Data belum tersedia",
+          "Pemantauan untuk RTP ini belum memiliki data yang dapat diedit.",
+          "info",
+        );
+        return;
+      }
+
+      prSetMode("edit");
+    });
+
     return;
   }
 
+  // TOMBOL HAPUS
+  const deleteBtn = e.target.closest(".pr-btn-delete");
+
+  if (deleteBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const row = deleteBtn.closest(".rtp-row");
+    const idRtp = row?.dataset.rtp;
+
+    if (!idRtp) return;
+
+    prResetForm();
+
+    bootstrap.Offcanvas.getOrCreateInstance(
+      document.getElementById("prOffcanvas"),
+    ).show();
+
+    prLoadDetail(idRtp).then(() => {
+      if (!PR_CAN_EDIT || !PR_ID_PEMANTAUAN) {
+        Swal.fire(
+          "Akses ditolak",
+          "Data pemantauan tidak dapat dihapus.",
+          "warning",
+        );
+        return;
+      }
+
+      prHapus();
+    });
+
+    return;
+  }
+
+  // KLIK DROPDOWN DAN INPUT
+  if (
+    e.target.closest(
+      ".pr-keterjadian-select, .pr-jumlah-keterjadian, button, a, select, input, textarea",
+    )
+  ) {
+    return;
+  }
+
+  // KLIK BARIS
   const row = e.target.closest(".rtp-row");
   if (!row) return;
 
@@ -514,21 +596,8 @@ document.addEventListener("click", function (e) {
     document.getElementById("prOffcanvas"),
   ).show();
 
-  prLoadDetail(idRtp).then((d) => {
-    console.log("DATA SETELAH LOAD:", d);
-    console.log("PR_CAN_EDIT:", PR_CAN_EDIT);
-    console.log("ID PEMANTAUAN:", d.id_pemantauan);
-
-    if (d.id_pemantauan) {
-      prSetMode("view");
-    } else {
-      prSetMode("view");
-    }
-
-    console.log(
-      "CLASS TOMBOL SETELAH MODE:",
-      document.getElementById("prBtnEdit").className,
-    );
+  prLoadDetail(idRtp).then(() => {
+    prSetMode("view");
   });
 });
 

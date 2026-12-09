@@ -457,7 +457,7 @@ if (session('global_id_kegiatan')) {
                                     <td class="text-center">
                                         <div class="d-flex justify-content-center gap-1">
                                             <button type="button"
-                                                class="btn btn-sm btn-outline-secondary btn-edit-pemangku"
+                                                class="btn btn-sm btn-outline-primary btn-edit-pemangku"
                                                 title="Edit">
                                                 <i class="ti ti-pencil"></i>
                                             </button>
@@ -521,7 +521,7 @@ if (session('global_id_kegiatan')) {
                         <div class="d-flex justify-content-center gap-1">
 
                             <button type="button"
-                                class="btn btn-sm btn-outline-secondary btn-edit-pemangku"
+                                class="btn btn-sm btn-outline-primary btn-edit-pemangku"
                                 title="Edit">
                                 <i class="ti ti-pencil"></i>
                             </button>
@@ -614,7 +614,7 @@ if (session('global_id_kegiatan')) {
                                     <td class="text-center">
                                         <div class="d-flex justify-content-center gap-1">
                                             <button type="button"
-                                                class="btn btn-sm btn-outline-secondary btn-edit-peraturan"
+                                                class="btn btn-sm btn-outline-primary btn-edit-peraturan"
                                                 title="Edit">
                                                 <i class="ti ti-pencil"></i>
                                             </button>

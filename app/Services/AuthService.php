@@ -125,7 +125,7 @@ class AuthService
             $finalRole = $userRoles[0] ?? null;
         }
 
-        // Ambil semua tim kerja yang dimiliki user dari tabel user_tim_kerja
+        // Ambil semua tim kerja yang dimiliki user
         $timRows = $db->table('user_tim_kerja utk')
             ->select('tk.id_tim, tk.nama_tim')
             ->join('tim_kerja tk', 'tk.id_tim = utk.id_tim')
@@ -141,7 +141,29 @@ class AuthService
             $userTim = [$user['id_tim']];
         }
 
+        // Tentukan tim default berdasarkan hak akses
+        $defaultTimQuery = $db->table('tim_kerja')
+            ->where('nama_tim !=', 'Bagian Umum')
+            ->orderBy('nama_tim', 'ASC');
+
+        if ($finalRole !== 'admin') {
+            if (!empty($userTim)) {
+                $defaultTimQuery->whereIn('id_tim', $userTim);
+            } else {
+                $defaultTimQuery->where('id_tim', 0);
+            }
+        }
+
+        $defaultTim = $defaultTimQuery->get()->getRowArray();
+
+        $globalTahun = date('Y');
+        $globalIdTim = $defaultTim['id_tim'] ?? null;
+        $globalIdKegiatan = null;
+
         session()->set([
+            'global_tahun'       => $globalTahun,
+            'global_id_tim'      => $globalIdTim,
+            'global_id_kegiatan' => $globalIdKegiatan,
             'user_id'      => $user['id'],
             'user_name'    => $user['name'],
 

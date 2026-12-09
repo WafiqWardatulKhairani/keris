@@ -148,6 +148,17 @@
         </div>
     </div>
 
+    <?= view('partials/mr_workflow_navigation', [
+        'mrNavCurrent'   => 7,
+        'mrNavIdKonteks' => $idKonteks ?? null,
+        'mrNavParams'    => [
+            'tahun'        => $tahun ?? date('Y'),
+            'triwulan'     => $triwulan ?? '',
+            'id_kegiatan'  => $idKegiatan ?? '',
+            'status_validasi' => $statusValidasi ?? '',
+        ],
+    ]) ?>
+
 </div>
 
 <link rel="stylesheet" href="<?= base_url('assets/css/pelaporan-risiko.css') ?>">

@@ -510,19 +510,131 @@ function rtpBatal() {
   }
 }
 
-/* ================= CLICK ROW ================= */
+/* ================= EDIT & DELETE DARI TABEL ================= */
+
+function rtpEditFromTable(idRtp) {
+  rtpResetForm();
+
+  const offcanvasEl = document.getElementById("rtpOffcanvas");
+  const offcanvas = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
+
+  offcanvas.show();
+
+  rtpLoadDetail(idRtp).then(() => {
+    rtpSetMode(RTP_CAN_EDIT ? "edit" : "view");
+  });
+}
+
+function rtpHapus() {
+  const idRtp = document.getElementById("rtpId").value;
+
+  if (!idRtp) return;
+
+  Swal.fire({
+    title: "Hapus RTP?",
+    text: "Data rencana tindak penanganan ini akan dihapus.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Ya, hapus",
+    cancelButtonText: "Batal",
+    confirmButtonColor: "#dc3545",
+  }).then((result) => {
+    if (!result.isConfirmed) return;
+
+    const body = new URLSearchParams();
+    body.append(rtpCsrfName, rtpCsrfToken);
+
+    fetch(RTP_URL.delete(idRtp), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "X-Requested-With": "XMLHttpRequest",
+      },
+      body: body.toString(),
+    })
+      .then(async (response) => {
+        const res = await response.json();
+
+        if (!response.ok || res.status !== "success") {
+          throw new Error(res.message || "Gagal menghapus RTP.");
+        }
+
+        if (res.csrf_token) rtpCsrfToken = res.csrf_token;
+
+        location.reload();
+      })
+      .catch((error) => {
+        Swal.fire("Gagal", error.message, "error");
+      });
+  });
+}
+
+/* ================= CLICK ROW & ACTION ================= */
 document.addEventListener("click", function (e) {
+  // TOMBOL EDIT
+  const editBtn = e.target.closest(".rtp-btn-edit");
+
+  if (editBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const row = editBtn.closest("tr[data-rtp]");
+    const idRtp = row?.dataset.rtp;
+
+    if (idRtp) {
+      rtpEditFromTable(idRtp);
+    }
+
+    return;
+  }
+
+  // TOMBOL HAPUS
+  const deleteBtn = e.target.closest(".rtp-btn-delete");
+
+  if (deleteBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const row = deleteBtn.closest("tr[data-rtp]");
+    const idRtp = row?.dataset.rtp;
+
+    if (!idRtp) return;
+
+    rtpResetForm();
+
+    rtpLoadDetail(idRtp)
+      .then(() => {
+        if (!RTP_CAN_EDIT) {
+          Swal.fire(
+            "Akses ditolak",
+            "Kamu tidak memiliki hak untuk menghapus RTP ini.",
+            "warning",
+          );
+          return;
+        }
+
+        rtpHapus();
+      })
+      .catch((error) => {
+        console.error("Gagal memuat RTP:", error);
+        Swal.fire("Gagal", "Data RTP tidak dapat dimuat.", "error");
+      });
+
+    return;
+  }
+
+  // KLIK ELEMEN LAIN
   if (e.target.closest("a, button, select, input, textarea")) return;
+
   const row = e.target.closest("tr[data-rtp]");
 
   if (!row) return;
-
-  console.log("ROW CLICKED", row);
 
   const idRtp = row.dataset.rtp || "";
   const idEvaluasi = row.dataset.idEvaluasi || "";
 
   const offcanvasEl = document.getElementById("rtpOffcanvas");
+
   if (!offcanvasEl) {
     console.error("Offcanvas tidak ditemukan");
     return;
@@ -540,10 +652,6 @@ document.addEventListener("click", function (e) {
       .then((r) => r.json())
       .then((d) => {
         document.getElementById("rtpIdEvaluasi").value = d.id_evaluasi;
-        console.log("USER", USER);
-        console.log("DATA (CREATE)", d);
-        console.log("CAN EDIT?", rtpCanEdit(d));
-        console.log("ID EVALUASI DIKIRIM:", d.id_evaluasi);
 
         rtpPopulateInfo(d);
         rtpSetMode("create");

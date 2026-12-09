@@ -1,20 +1,21 @@
 <div class="card border-0 shadow-sm" id="prTableCard">
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table rtp-table align-middle mb-0">
+            <table class="table rtp-table align-middle mb-0" style="min-width: 1450px;">
                 <colgroup>
                     <col style="width: 3%">
                     <col style="width: 7%">
-                    <col style="width: 13%">
-                    <col style="width: 13%">
-                    <col style="width: 9%">
+                    <col style="width: 12%">
+                    <col style="width: 12%">
                     <col style="width: 8%">
+                    <col style="width: 7%">
+                    <col style="width: 10%">
+                    <col style="width: 9%">
                     <col style="width: 5%">
-                    <col style="width: 10%">
+                    <col style="width: 9%">
+                    <col style="width: 5%">
+                    <col style="width: 7%">
                     <col style="width: 6%">
-                    <col style="width: 10%">
-                    <col style="width: 6%">
-                    <col style="width: 10%">
                 </colgroup>
 
                 <thead>
@@ -28,6 +29,7 @@
                         <th rowspan="2" class="rtp-th">RTP</th>
                         <th colspan="2" class="rtp-th text-center">Target</th>
                         <th colspan="3" class="rtp-th text-center">Realisasi</th>
+                        <th rowspan="2" class="rtp-th text-center">Aksi</th>
 
                     </tr>
                     <tr class="rtp-thead-sub">
@@ -42,7 +44,7 @@
                 <tbody>
                     <?php if (empty($grouped)): ?>
                         <tr>
-                            <td colspan="12" class="text-center py-5 text-muted">
+                            <td colspan="13" class="text-center py-5 text-muted">
                                 <i class="ti ti-inbox fs-3 d-block mb-2 opacity-25"></i>
                                 Belum ada data.
                             </td>
@@ -215,6 +217,28 @@
                                         <span class="badge bg-<?= $statusClass ?>-subtle text-<?= $statusClass ?> border border-<?= $statusClass ?>">
                                             <?= esc($status) ?>
                                         </span>
+                                    </td>
+
+                                    <!-- AKSI -->
+                                    <td class="text-center" style="min-width: 100px; white-space: nowrap;">
+                                        <?php if (!empty($rtp['id_rtp'])): ?>
+                                            <div class="d-flex justify-content-center gap-1">
+                                                <button type="button"
+                                                    class="btn btn-sm btn-outline-primary pr-btn-edit"
+                                                    title="Edit">
+                                                    <i class="ti ti-pencil"></i>
+                                                </button>
+
+                                                <button type="button"
+                                                    class="btn btn-sm btn-outline-danger pr-btn-delete"
+                                                    title="Hapus"
+                                                    <?= empty($rtp['id_pemantauan']) ? 'disabled' : '' ?>>
+                                                    <i class="ti ti-trash"></i>
+                                                </button>
+                                            </div>
+                                        <?php else: ?>
+                                            <span class="text-muted">—</span>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
 

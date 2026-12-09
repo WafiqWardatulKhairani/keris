@@ -346,6 +346,13 @@ class ProsesBisnisController extends BaseContextController
 {
     $activeKonteks = $this->getActiveKonteks();
 
+    log_message('error', 'DEBUG PENETAPAN KONTEKS: ' . json_encode([
+    'global_tahun' => session('global_tahun'),
+    'global_id_tim' => session('global_id_tim'),
+    'global_id_kegiatan' => session('global_id_kegiatan'),
+    'active_konteks' => $activeKonteks['id_konteks'] ?? null,
+]));
+
     $selectedProsesData = [];
     $idKonteks = null;
 

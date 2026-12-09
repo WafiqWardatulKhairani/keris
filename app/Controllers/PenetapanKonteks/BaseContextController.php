@@ -57,9 +57,25 @@ class BaseContextController extends BaseController
             $builder->where('konteks.id_kegiatan', $idKegiatan);
         }
 
-        return $builder
-            ->orderBy('konteks.created_at', 'DESC')
-            ->first();
+       $result = $builder
+    ->orderBy(
+        "CASE WHEN konteks.status = 'lengkap' THEN 0 ELSE 1 END",
+        'ASC',
+        false
+    )
+    ->orderBy('konteks.created_at', 'DESC')
+    ->first();
+
+log_message('error', 'HASIL ACTIVE KONTEKS: ' . json_encode([
+    'user_id'       => session('user_id'),
+    'role'          => session('user_role'),
+    'tahun'         => session('global_tahun'),
+    'id_tim'        => session('global_id_tim'),
+    'id_kegiatan'   => session('global_id_kegiatan'),
+    'hasil'         => $result,
+]));
+
+return $result;
     }
 
 
@@ -99,71 +115,71 @@ class BaseContextController extends BaseController
     }
 
 
-/**
- * Mengambil daftar ID tim yang dimiliki user.
- */
-protected function getUserTeamIds(): array
-{
-    $userTim = session('user_tim') ?? session('user')['tim'] ?? [];
+    /**
+     * Mengambil daftar ID tim yang dimiliki user.
+     */
+    protected function getUserTeamIds(): array
+    {
+        $userTim = session('user_tim') ?? session('user')['tim'] ?? [];
 
-    if (!is_array($userTim)) {
-        $userTim = [$userTim];
-    }
-
-    $ids = [];
-
-    foreach ($userTim as $tim) {
-        if (is_array($tim)) {
-            $id = $tim['id_tim'] ?? null;
-        } elseif (is_object($tim)) {
-            $id = $tim->id_tim ?? null;
-        } else {
-            $id = $tim;
+        if (!is_array($userTim)) {
+            $userTim = [$userTim];
         }
 
-        if ($id !== null && $id !== '') {
-            $ids[] = (int) $id;
+        $ids = [];
+
+        foreach ($userTim as $tim) {
+            if (is_array($tim)) {
+                $id = $tim['id_tim'] ?? null;
+            } elseif (is_object($tim)) {
+                $id = $tim->id_tim ?? null;
+            } else {
+                $id = $tim;
+            }
+
+            if ($id !== null && $id !== '') {
+                $ids[] = (int) $id;
+            }
         }
+
+        // Fallback untuk struktur session lama.
+        if (empty($ids) && session('id_tim')) {
+            $ids[] = (int) session('id_tim');
+        }
+
+        return array_values(array_unique($ids));
     }
 
-    // Fallback untuk struktur session lama.
-    if (empty($ids) && session('id_tim')) {
-        $ids[] = (int) session('id_tim');
+    /**
+     * Validasi hak akses pengelolaan konteks.
+     */
+    protected function canManageContext($idKonteks): bool
+    {
+        $role = session('role') ?? session('user_role');
+
+        if ($role === 'admin') {
+            return true;
+        }
+
+        if ($role !== 'operator' || !$idKonteks) {
+            return false;
+        }
+
+        $konteks = (new KonteksModel())
+            ->select('id_tim')
+            ->where('id_konteks', $idKonteks)
+            ->first();
+
+        if (!$konteks) {
+            return false;
+        }
+
+        return in_array(
+            (int) $konteks['id_tim'],
+            $this->getUserTeamIds(),
+            true
+        );
     }
-
-    return array_values(array_unique($ids));
-}
-
-/**
- * Validasi hak akses pengelolaan konteks.
- */
-protected function canManageContext($idKonteks): bool
-{
-    $role = session('role') ?? session('user_role');
-
-    if ($role === 'admin') {
-        return true;
-    }
-
-    if ($role !== 'operator' || !$idKonteks) {
-        return false;
-    }
-
-    $konteks = (new KonteksModel())
-        ->select('id_tim')
-        ->where('id_konteks', $idKonteks)
-        ->first();
-
-    if (!$konteks) {
-        return false;
-    }
-
-    return in_array(
-        (int) $konteks['id_tim'],
-        $this->getUserTeamIds(),
-        true
-    );
-}
 
 
     protected function contextData($id = null): array

@@ -12,6 +12,7 @@
                     <th colspan="2" class="rtp-th text-center rtp-th-target-group">Target</th>
                     <th rowspan="2" class="rtp-th rtp-th-pj">Penanggung<br>Jawab</th>
                     <th colspan="3" class="rtp-th text-center rtp-th-residu-group">Risiko Residu</th>
+                    <th rowspan="2" class="rtp-th text-center">Aksi</th>
                 </tr>
                 <tr class="rtp-thead-sub">
                     <th class="rtp-th rtp-th-output text-center">Output</th>
@@ -25,7 +26,7 @@
             <tbody>
                 <?php if (empty($grouped)): ?>
                     <tr>
-                        <td colspan="10" class="text-center py-5 text-muted">
+                        <td colspan="11" class="text-center py-5 text-muted">
                             <i class="ti ti-inbox fs-3 d-block mb-2 opacity-25"></i>
                             Belum ada data.
                         </td>
@@ -120,6 +121,10 @@
                                 <td class="rtp-td text-center text-muted">—</td>
                                 <td class="rtp-td text-center text-muted">—</td>
                                 <td class="rtp-td text-center text-muted">—</td>
+
+                                <td class="rtp-td text-center">
+                                    <span class="text-muted">—</span>
+                                </td>
 
                             </tr>
 
@@ -265,6 +270,23 @@
                                         </td>
                                     <?php endif; ?>
 
+                                    <!-- AKSI -->
+<td class="rtp-td text-center">
+    <div class="d-flex justify-content-center gap-1">
+        <button type="button"
+            class="btn btn-sm btn-outline-primary rtp-btn-edit"
+            title="Edit">
+            <i class="ti ti-pencil"></i>
+        </button>
+
+        <button type="button"
+            class="btn btn-sm btn-outline-danger rtp-btn-delete"
+            title="Hapus">
+            <i class="ti ti-trash"></i>
+        </button>
+    </div>
+</td>
+
                                 </tr>
 
                             <?php endforeach; ?>
@@ -381,8 +403,8 @@
                 if (newCard && wrapper) {
                     wrapper.outerHTML = newCard.outerHTML;
                     if (typeof rtpInitJenisPenanganan === "function") {
-    rtpInitJenisPenanganan();
-}
+                        rtpInitJenisPenanganan();
+                    }
                     window.history.pushState({}, '', url.toString());
                     window.scrollTo({
                         top: scrollY

@@ -327,13 +327,24 @@ async function initGlobalContext() {
     await loadKegiatan(selectedTim, GC_DEFAULT.id_kegiatan);
   }
 
-  savePreviousContext();
+  // Simpan pilihan awal ke session jika konteks global belum lengkap
+  const tahun = document.getElementById("ctx_tahun").value;
+  const idTim = document.getElementById("ctx_tim").value;
+  const idKegiatan = document.getElementById("ctx_kegiatan").value;
+
+  const contextChanged =
+    String(tahun) !== String(GC_DEFAULT.tahun) ||
+    String(idTim) !== String(GC_DEFAULT.id_tim) ||
+    String(idKegiatan) !== String(GC_DEFAULT.id_kegiatan);
 
   gcInitialized = true;
 
-  if (!GC_DEFAULT.has_context) {
+  if (!GC_DEFAULT.has_context || contextChanged) {
     await saveGlobalContext();
+    return;
   }
+
+  savePreviousContext();
 }
 
 /* SIMPAN PILIHAN FILTER SEBELUMNYA */
@@ -363,7 +374,7 @@ function bindEvents() {
   const kegiatan = document.getElementById("ctx_kegiatan");
 
   tahun.addEventListener("change", async function () {
-   if (!(await confirmContextChange())) {
+    if (!(await confirmContextChange())) {
       this.value = gcPrevious.tahun;
       return;
     }
@@ -374,7 +385,7 @@ function bindEvents() {
   tim.addEventListener("change", async function () {
     const selectedTim = this.value;
 
- if (!(await confirmContextChange())) {
+    if (!(await confirmContextChange())) {
       this.value = gcPrevious.idTim;
       return;
     }
@@ -387,7 +398,7 @@ function bindEvents() {
   });
 
   kegiatan.addEventListener("change", async function () {
- if (!(await confirmContextChange())) {
+    if (!(await confirmContextChange())) {
       this.value = gcPrevious.idKegiatan;
       applySelectedAlias();
       return;

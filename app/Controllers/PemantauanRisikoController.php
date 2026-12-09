@@ -901,6 +901,7 @@ class PemantauanRisikoController extends BaseController
 
         // Query dasar: mulai dari identifikasi risiko
         $buildQuery = function () use (
+            $db,
             $globalTahun,
             $globalTim,
             $globalKegiatan,

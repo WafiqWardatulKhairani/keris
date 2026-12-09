@@ -1,4 +1,3 @@
-
 <?php
 $canEdit = $canEdit ?? false;
 $allProses = $allProses ?? [];
@@ -71,7 +70,7 @@ $idKonteks = $idKonteks ?? null;
                                                 value="<?= esc($p['id_proses']) ?>"
                                                 data-kode="<?= esc($p['kode_proses']) ?>"
                                                 data-jenis="<?= esc($p['jenis_proses']) ?>"
-                                              <?= (string) $p['id_proses'] === (string) ($row['id_proses'] ?? '') ? 'selected' : '' ?>>
+                                                <?= (string) $p['id_proses'] === (string) ($row['id_proses'] ?? '') ? 'selected' : '' ?>>
                                                 [<?= esc($p['kode_proses']) ?>]
                                                 <?= esc($p['uraian_proses']) ?>
                                             </option>
@@ -100,19 +99,19 @@ $idKonteks = $idKonteks ?? null;
                                 <td class="text-center">
                                     <div class="d-flex justify-content-center gap-1">
                                         <button type="button"
-    class="btn btn-sm btn-outline-secondary btn-edit-pb"
-    data-pb-edit="<?= esc($row['id_konteks_proses'] ?? '') ?>"
-    data-pb-jenis="<?= esc($row['jenis_proses'] ?? '') ?>"
-    title="Edit">
-    <i class="ti ti-pencil"></i>
-</button>
+                                            class="btn btn-sm btn-outline-primary btn-edit-pb"
+                                            data-pb-edit="<?= esc($row['id_konteks_proses'] ?? '') ?>"
+                                            data-pb-jenis="<?= esc($row['jenis_proses'] ?? '') ?>"
+                                            title="Edit">
+                                            <i class="ti ti-pencil"></i>
+                                        </button>
 
-<button type="button"
-    class="btn btn-sm btn-outline-danger btn-delete-pb"
-    data-pb-delete="<?= esc($row['id_konteks_proses'] ?? '') ?>"
-    title="Hapus">
-    <i class="ti ti-trash"></i>
-</button>
+                                        <button type="button"
+                                            class="btn btn-sm btn-outline-danger btn-delete-pb"
+                                            data-pb-delete="<?= esc($row['id_konteks_proses'] ?? '') ?>"
+                                            title="Hapus">
+                                            <i class="ti ti-trash"></i>
+                                        </button>
                                     </div>
                                 </td>
                             <?php endif; ?>
@@ -126,56 +125,56 @@ $idKonteks = $idKonteks ?? null;
 </div>
 
 <?php if ($canEdit): ?>
-<template id="templateBarisProsesBisnis">
-    <tr class="pb-row" data-id="">
-        <td class="nomor-pb"></td>
+    <template id="templateBarisProsesBisnis">
+        <tr class="pb-row" data-id="">
+            <td class="nomor-pb"></td>
 
-        <td>
-            <span class="pb-editor">
-                <span class="badge bg-primary kode-pb-editor">-</span>
-            </span>
-        </td>
+            <td>
+                <span class="pb-editor">
+                    <span class="badge bg-primary kode-pb-editor">-</span>
+                </span>
+            </td>
 
-        <td>
-            <span class="pb-editor jenis-pb-editor">-</span>
-        </td>
+            <td>
+                <span class="pb-editor jenis-pb-editor">-</span>
+            </td>
 
-        <td>
-            <select class="form-select form-select-sm pb-editor"
-                data-field="id_proses">
-                <option value="">Pilih Proses Bisnis</option>
-                <?php foreach ($allProses as $p): ?>
-                    <option
-                        value="<?= esc($p['id_proses']) ?>"
-                        data-kode="<?= esc($p['kode_proses']) ?>"
-                        data-jenis="<?= esc($p['jenis_proses']) ?>">
-                        [<?= esc($p['kode_proses']) ?>]
-                        <?= esc($p['uraian_proses']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </td>
+            <td>
+                <select class="form-select form-select-sm pb-editor"
+                    data-field="id_proses">
+                    <option value="">Pilih Proses Bisnis</option>
+                    <?php foreach ($allProses as $p): ?>
+                        <option
+                            value="<?= esc($p['id_proses']) ?>"
+                            data-kode="<?= esc($p['kode_proses']) ?>"
+                            data-jenis="<?= esc($p['jenis_proses']) ?>">
+                            [<?= esc($p['kode_proses']) ?>]
+                            <?= esc($p['uraian_proses']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </td>
 
-        <td>
-            <textarea class="form-control form-control-sm pb-editor"
-                rows="2"
-                data-field="deskripsi_proses"></textarea>
-        </td>
+            <td>
+                <textarea class="form-control form-control-sm pb-editor"
+                    rows="2"
+                    data-field="deskripsi_proses"></textarea>
+            </td>
 
-        <td>-</td>
+            <td>-</td>
 
-        <td class="text-center">
-            <div class="d-flex justify-content-center gap-1">
-                <button type="button"
-                    class="btn btn-sm btn-primary btn-simpan-pb">
-                    <i class="ti ti-check"></i>
-                </button>
-                <button type="button"
-                    class="btn btn-sm btn-outline-secondary btn-batal-pb">
-                    <i class="ti ti-x"></i>
-                </button>
-            </div>
-        </td>
-    </tr>
-</template>
+            <td class="text-center">
+                <div class="d-flex justify-content-center gap-1">
+                    <button type="button"
+                        class="btn btn-sm btn-primary btn-simpan-pb">
+                        <i class="ti ti-check"></i>
+                    </button>
+                    <button type="button"
+                        class="btn btn-sm btn-outline-primary btn-batal-pb">
+                        <i class="ti ti-x"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    </template>
 <?php endif; ?>

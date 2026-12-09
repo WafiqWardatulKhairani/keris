@@ -51,7 +51,7 @@ function erSetMode(mode) {
     .getElementById("erBtnSimpan")
     .classList.toggle("d-none", isView || !ER_CAN_EDIT);
 
-  // TUTUP 
+  // TUTUP
   document.getElementById("erBtnTutup").classList.toggle("d-none", isEdit);
 
   document
@@ -264,8 +264,52 @@ function erBatal() {
   }
 }
 
-/* OPEN ROW */
+/* OPEN ROW & AKSI TABEL */
 document.addEventListener("click", function (e) {
+  const btnEdit = e.target.closest(".er-btn-edit");
+  const btnDelete = e.target.closest(".er-btn-delete");
+
+  // EDIT LANGSUNG DARI TABEL
+  if (btnEdit) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const row = btnEdit.closest(".er-row");
+    const idEvaluasi = row?.dataset.evaluasi;
+
+    if (!idEvaluasi) return;
+
+    erResetForm();
+
+    bootstrap.Offcanvas.getOrCreateInstance(
+      document.getElementById("erOffcanvas"),
+    ).show();
+
+    erLoadDetail(idEvaluasi).then(() => {
+      erSetMode(ER_CAN_EDIT ? "edit" : "view");
+    });
+
+    return;
+  }
+
+  // HAPUS LANGSUNG DARI TABEL
+  if (btnDelete) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const row = btnDelete.closest(".er-row");
+    const idEvaluasi = row?.dataset.evaluasi;
+
+    if (!idEvaluasi) return;
+
+    erLoadDetail(idEvaluasi).then(() => {
+      erHapus();
+    });
+
+    return;
+  }
+
+  // KLIK BARIS BIASA
   const row = e.target.closest(".er-row");
   if (!row) return;
 
@@ -274,16 +318,14 @@ document.addEventListener("click", function (e) {
   const idEvaluasi = row.dataset.evaluasi;
 
   erResetForm();
+
   bootstrap.Offcanvas.getOrCreateInstance(
     document.getElementById("erOffcanvas"),
   ).show();
 
   if (idEvaluasi) {
-    // Sudah dievaluasi → load detail evaluasi (view mode)
     erLoadDetail(idEvaluasi).then(() => erSetMode("view"));
   } else {
-    // Belum dievaluasi → load detail identifikasi untuk create mode
-    // [FIX] Gunakan idIdentifikasi, bukan idPenilaian
     document.getElementById("erIdIdentifikasi").value = idIdentifikasi;
     document.getElementById("erIdPenilaian").value = idPenilaian;
 
@@ -296,7 +338,6 @@ document.addEventListener("click", function (e) {
       .then((d) => {
         erPopulateInfo(d);
 
-        // Jika ada id_penilaian dari response, update hidden field
         if (d.id_penilaian) {
           document.getElementById("erIdPenilaian").value = d.id_penilaian;
         }

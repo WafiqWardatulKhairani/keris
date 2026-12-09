@@ -12,12 +12,13 @@
                         <th class="py-2" style="width:150px">Respon Risiko</th>
                         <th class="py-2" style="width:100px">Prioritas</th>
                         <th class="py-2" style="width:150px">Status</th>
+                        <th class="text-center py-2" style="width:110px">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($data)): ?>
                         <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">
+                            <td colspan="9" class="text-center py-5 text-muted">
                                 <i class="ti ti-inbox fs-3 d-block mb-2 opacity-25"></i>
                                 Belum ada data.
                             </td>
@@ -177,6 +178,27 @@
                                         <span class="badge bg-info-subtle text-info border border-info">
                                             <i class="ti ti-clock me-1"></i>Belum Dievaluasi
                                         </span>
+                                    <?php endif; ?>
+                                </td>
+
+                                <!-- AKSI -->
+                                <td class="text-center py-1.5">
+                                    <?php if ($sudah): ?>
+                                        <div class="d-flex justify-content-center gap-1">
+                                            <button type="button"
+                                                class="btn btn-sm btn-outline-primary er-btn-edit"
+                                                title="Edit">
+                                                <i class="ti ti-pencil"></i>
+                                            </button>
+
+                                            <button type="button"
+                                                class="btn btn-sm btn-outline-danger er-btn-delete"
+                                                title="Hapus">
+                                                <i class="ti ti-trash"></i>
+                                            </button>
+                                        </div>
+                                    <?php else: ?>
+                                        <span class="text-muted">—</span>
                                     <?php endif; ?>
                                 </td>
                             </tr>
