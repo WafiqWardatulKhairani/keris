@@ -231,9 +231,14 @@ $routes->group('penetapan-konteks', [
 
     // Analisis SWOT dan PESTLE Tahunan
     $routes->get('analisis-swot-pestle/list', 'AnalisisSwotPestleController::list', ['filter' => 'role:admin,operator,ketua,pimpinan']);
+    $routes->get('analisis-swot-pestle/riwayat','AnalisisSwotPestleController::riwayat',    ['filter' => 'role:admin,operator,ketua,pimpinan']
+);
     $routes->post('analisis-swot-pestle/store', 'AnalisisSwotPestleController::store', ['filter' => 'role:admin,operator']);
     $routes->post('analisis-swot-pestle/update/(:num)', 'AnalisisSwotPestleController::update/$1', ['filter' => 'role:admin,operator']);
     $routes->post('analisis-swot-pestle/delete/(:num)', 'AnalisisSwotPestleController::delete/$1', ['filter' => 'role:admin,operator']);
+
+    // Update Sasaran Strategis
+    $routes->post('konteks/update-sasaran-strategis', 'KonteksController::updateSasaranStrategis', ['filter' => 'role:admin,operator']);
 });
 
 // Identifikasi

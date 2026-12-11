@@ -16,7 +16,7 @@
   if (!root) return;
 
   const idTim = Number(root.dataset.idTim);
-  const tahun = Number(root.dataset.tahun);
+  let tahun = Number(root.dataset.tahun);
   const canManage = root.dataset.canManage === "1";
 
   const BASE = `${window.BASE_URL ?? window.location.origin}/penetapan-konteks/analisis-swot-pestle`;
@@ -41,6 +41,19 @@
   let activeCategory = null;
   let modal = null;
   let currentEditable = false;
+
+  function setLoading(isLoading, message = "Memuat data analisis...") {
+    const loading = document.getElementById("swotPestleLoading");
+    const loadingText = document.getElementById("swotPestleLoadingText");
+
+    if (!loading) return;
+
+    loading.hidden = !isLoading;
+
+    if (loadingText) {
+      loadingText.textContent = message;
+    }
+  }
 
   function requestHeaders() {
     const headers = {
@@ -107,6 +120,64 @@
     }
 
     return result;
+  }
+
+  async function loadAvailableYears() {
+    const select = document.getElementById("swotPestleTahun");
+
+    if (!select) return;
+
+    const query = new URLSearchParams({
+      id_tim: idTim,
+    });
+
+    const result = await request(`${BASE}/riwayat?${query}`);
+
+    const years = (result.tahun || [])
+      .map(Number)
+      .filter((year) => Number.isInteger(year) && year > 0)
+      .sort((a, b) => b - a);
+
+    select.innerHTML = "";
+
+    if (!years.length) {
+      select.innerHTML = '<option value="">Belum ada data tahun</option>';
+      select.disabled = true;
+
+      return;
+    }
+
+    years.forEach((year) => {
+      const option = document.createElement("option");
+
+      option.value = year;
+      option.textContent = year;
+
+      select.appendChild(option);
+    });
+
+    const selectedYear = Number(select.dataset.selectedYear);
+
+    tahun = years.includes(selectedYear) ? selectedYear : years[0];
+
+    select.value = String(tahun);
+    select.disabled = false;
+
+    // Aktifkan Select2 jika tersedia.
+    if (window.jQuery?.fn?.select2) {
+      const $select = $(select);
+
+      if ($select.hasClass("select2-hidden-accessible")) {
+        $select.select2("destroy");
+      }
+
+      $select.select2({
+        width: "100%",
+        placeholder: "Pilih tahun",
+        minimumResultsForSearch: 0,
+        dropdownParent: $(document.body),
+      });
+    }
   }
 
   function post(url, values) {
@@ -290,6 +361,7 @@
   }
 
   async function loadCategoryCounts() {
+    setLoading(true, `Menghitung poin analisis tahun ${tahun}...`);
     const tasks = [];
 
     Object.entries(categories).forEach(([jenis, items]) => {
@@ -325,8 +397,11 @@
         );
       });
     });
-
-    await Promise.all(tasks);
+    try {
+      await Promise.all(tasks);
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function openCategory(jenis, kategori) {
@@ -515,9 +590,33 @@
     });
   });
 
-  document.getElementById("btnMuatAnalisis")?.addEventListener("click", () => {
-    loadCategoryCounts().catch(showError);
-  });
+  const selectTahun = document.getElementById("swotPestleTahun");
 
-  loadCategoryCounts().catch(showError);
+  async function handleYearChange() {
+    const tahunDipilih = Number(selectTahun.value);
+
+    if (!tahunDipilih || tahunDipilih === tahun) return;
+
+    tahun = tahunDipilih;
+    root.dataset.tahun = String(tahun);
+
+    selectTahun.disabled = true;
+
+    try {
+      await loadCategoryCounts();
+    } finally {
+      selectTahun.disabled = false;
+    }
+  }
+
+  selectTahun?.addEventListener("change", handleYearChange);
+
+  if (window.jQuery && selectTahun) {
+    $(selectTahun).on("select2:select", handleYearChange);
+  }
+
+  // Muat daftar tahun dan jumlah poin saat halaman pertama kali dibuka.
+  loadAvailableYears()
+    .then(() => loadCategoryCounts())
+    .catch(showError);
 })();

@@ -6,7 +6,7 @@ function rlSetMode(mode) {
   const isView = mode === "view";
   const isEdit = mode === "edit";
   const isCreate = mode === "create";
- 
+
   const show = (id) => document.getElementById(id)?.classList.remove("d-none");
 
   const hide = (id) => document.getElementById(id)?.classList.add("d-none");
@@ -16,7 +16,7 @@ function rlSetMode(mode) {
     "rlBtnBatal",
     "rlBtnSimpan",
     "rlBtnDelete",
-    "rlBtnTutup", 
+    "rlBtnTutup",
   ].forEach(hide);
 
   if (isCreate) {
@@ -376,13 +376,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
   rlSetMode("create");
   // FILTER RUANG LINGKUP
+  // FILTER RUANG LINGKUP
   const filterForm = document.querySelector(".pk-filter-bar");
 
   if (filterForm) {
-    filterForm.querySelectorAll("select").forEach((select) => {
-      select.addEventListener("change", () => {
-        sessionStorage.setItem("pkScrollY", window.scrollY);
+    // Select2 hanya untuk Tahun dan Tim Kerja
+    $(filterForm)
+      .find(".pk-filter-select2")
+      .each(function () {
+        if (!$(this).hasClass("select2-hidden-accessible")) {
+          $(this).select2({
+            width: "100%",
+            minimumResultsForSearch: 0,
+            placeholder: "Pilih...",
+            allowClear: false,
+          });
+        }
+      });
 
+    // Submit filter ketika pilihan berubah
+    filterForm.querySelectorAll("select").forEach((select) => {
+      $(select).on("change", function () {
+        sessionStorage.setItem("pkScrollY", window.scrollY);
         filterForm.submit();
       });
     });

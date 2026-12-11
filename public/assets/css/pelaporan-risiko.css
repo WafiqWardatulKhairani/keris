@@ -1119,3 +1119,270 @@
         grid-template-columns: 95px minmax(0, 1fr);
     }
 }
+
+/* =========================================
+   PELAPORAN RISIKO - TABLE
+========================================= */
+
+#plTableCard {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #dbe5f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#plTableCard .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#plTableCard .pl-report-table {
+    width: 100%;
+    min-width: 1050px;
+    table-layout: fixed;
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
+/* HEADER */
+#plTableCard .pl-report-table thead th {
+    background: #edf4fc;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 12px 7px;
+    line-height: 1.4;
+    text-align: center;
+    vertical-align: middle;
+    border: 1px solid #dbe5f0;
+}
+
+/* SUBHEADER */
+#plTableCard .pl-report-table thead tr:nth-child(2) th {
+    background: #f4f8fd;
+}
+
+/* BODY */
+#plTableCard .pl-report-table tbody td {
+    padding: 10px 7px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #334155;
+    vertical-align: middle;
+    border: 1px solid #e2eaf3;
+}
+
+/* ZEBRA */
+#plTableCard .pl-report-table tbody tr.pl-row:nth-child(even) td {
+    background: #f8fbff;
+}
+
+/* HOVER */
+#plTableCard .pl-report-table tbody tr.pl-row:hover td {
+    background: #edf5ff;
+}
+
+/* PEMISAH KEGIATAN */
+#plTableCard .pl-kegiatan-separator td {
+    background: #edf4fc !important;
+    border: 1px solid #dbe5f0 !important;
+    padding: 10px 12px !important;
+}
+
+/* FOOTER */
+#plTableCard .ar-table-bottom {
+    padding: 10px 14px;
+    border-top: 1px solid #dbe5f0;
+    background: #f8fafc;
+}
+
+
+/* =========================================
+   PELAPORAN RISIKO - FIT 1 HALAMAN
+========================================= */
+
+/* Desktop: tabel memenuhi lebar container */
+#plTableCard {
+    width: 100%;
+    border: 1px solid #dbe5f0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+
+#plTableCard .table-responsive {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+#plTableCard .pl-report-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    margin-bottom: 0;
+    font-size: 11.5px;
+}
+
+/* Header */
+#plTableCard .pl-report-table thead th {
+    padding: 10px 6px;
+    background: #edf4fc;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    vertical-align: middle;
+    border: 1px solid #dbe5f0;
+}
+
+/* Subheader */
+#plTableCard .pl-report-table thead tr:nth-child(2) th {
+    background: #f4f8fd;
+}
+
+/* Body */
+#plTableCard .pl-report-table tbody td {
+    padding: 9px 7px;
+    color: #334155;
+    font-size: 11.5px;
+    line-height: 1.4;
+    vertical-align: middle;
+    border: 1px solid #e2eaf3;
+}
+
+/* Teks maksimal 2 baris */
+#plTableCard .pl-truncate {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+    max-height: 2.8em;
+}
+
+/* Nama tim */
+#plTableCard .pl-col-risiko .text-muted {
+    margin-top: 4px;
+    font-size: 10px !important;
+}
+
+/* Waktu */
+#plTableCard .pl-report-table td:nth-child(5),
+#plTableCard .pl-report-table td:nth-child(7) {
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Status */
+#plTableCard .pl-report-table td:nth-child(8) {
+    text-align: center;
+}
+
+#plTableCard .pl-report-table td:nth-child(8) .badge {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.3;
+    font-size: 10px;
+}
+
+/* Pemisah kegiatan */
+#plTableCard .pl-kegiatan-separator td {
+    background: #edf4fc !important;
+    border: 1px solid #dbe5f0 !important;
+    padding: 9px 10px !important;
+}
+
+/* Footer */
+#plTableCard + .ar-table-bottom {
+    padding: 10px 14px;
+    border-top: 1px solid #dbe5f0;
+    background: #f8fafc;
+}
+
+/* HP: tetap bisa scroll horizontal */
+@media (max-width: 768px) {
+    #plTableCard .table-responsive {
+        overflow-x: auto;
+    }
+
+    #plTableCard .pl-report-table {
+        min-width: 950px;
+    }
+}
+
+
+/* =========================================
+   FINAL FIX - TABEL PELAPORAN RISIKO
+========================================= */
+
+/* 1. RTP maksimal 2 baris */
+#plTableCard .pl-col-rtp .pl-truncate {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+    max-height: 2.8em;
+}
+
+/* 2. Header Target dan Realisasi seragam */
+#plTableCard .pl-report-table thead th {
+    background-color: #edf4fc !important;
+    color: #334155;
+    border-color: #dbe5f0 !important;
+}
+
+#plTableCard .pl-report-table thead tr:nth-child(2) th {
+    background-color: #edf4fc !important;
+}
+
+/* 3. Kolom nomor lebih lega */
+#plTableCard .pl-report-table th:first-child,
+#plTableCard .pl-report-table td:first-child {
+    width: 4.5% !important;
+    min-width: 38px;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    text-align: center;
+}
+
+/* 4. Sesuaikan lebar kolom */
+#plTableCard .pl-report-table colgroup col:nth-child(1) {
+    width: 4.5% !important;
+}
+
+#plTableCard .pl-report-table colgroup col:nth-child(2) {
+    width: 25% !important;
+}
+
+#plTableCard .pl-report-table colgroup col:nth-child(3) {
+    width: 18% !important;
+}
+
+#plTableCard .pl-report-table colgroup col:nth-child(4) {
+    width: 13% !important;
+}
+
+#plTableCard .pl-report-table colgroup col:nth-child(5) {
+    width: 7% !important;
+}
+
+#plTableCard .pl-report-table colgroup col:nth-child(6) {
+    width: 13% !important;
+}
+
+#plTableCard .pl-report-table colgroup col:nth-child(7) {
+    width: 7% !important;
+}
+
+#plTableCard .pl-report-table colgroup col:nth-child(8) {
+    width: 12.5% !important;
+}

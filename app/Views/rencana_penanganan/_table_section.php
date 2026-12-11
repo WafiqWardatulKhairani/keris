@@ -262,7 +262,7 @@
                                                     <div class="fw-semibold mt-1"
                                                         style="font-size:0.7rem;color:<?= esc($warnaSR) ?>">
                                                         <?= esc($namaSelera) ?>
-                                                    </div>
+                                                     </div>
                                                 <?php endif; ?>
                                             <?php else: ?>
                                                 <span class="text-muted">—</span>
@@ -271,21 +271,21 @@
                                     <?php endif; ?>
 
                                     <!-- AKSI -->
-<td class="rtp-td text-center">
-    <div class="d-flex justify-content-center gap-1">
-        <button type="button"
-            class="btn btn-sm btn-outline-primary rtp-btn-edit"
-            title="Edit">
-            <i class="ti ti-pencil"></i>
-        </button>
+                                    <td class="rtp-td text-center">
+                                        <div class="d-flex justify-content-center gap-1">
+                                            <button type="button"
+                                                class="btn btn-sm btn-outline-primary rtp-btn-edit"
+                                                title="Edit">
+                                                <i class="ti ti-pencil"></i>
+                                            </button>
 
-        <button type="button"
-            class="btn btn-sm btn-outline-danger rtp-btn-delete"
-            title="Hapus">
-            <i class="ti ti-trash"></i>
-        </button>
-    </div>
-</td>
+                                            <button type="button"
+                                                class="btn btn-sm btn-outline-danger rtp-btn-delete"
+                                                title="Hapus">
+                                                <i class="ti ti-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
 
                                 </tr>
 

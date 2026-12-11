@@ -113,6 +113,7 @@ const KonteksModule = {
 
     const mode = document.getElementById("pkMode")?.value || "create";
     const isViewMode = mode === "view";
+    let isEditing = false;
 
     const selectedTujuan = tujuanSelect.dataset.selectedId || "";
     const selectedSasaran = sasaranSelect.dataset.selectedId || "";
@@ -132,6 +133,16 @@ const KonteksModule = {
         option.value = item[idField];
         option.textContent = item[textField];
         select.appendChild(option);
+      });
+    };
+
+    // Tooltip berisi teks lengkap pilihan dropdown
+    const updateSasaranTooltip = () => {
+      [tujuanSelect, sasaranSelect, indikatorSelect].forEach((select) => {
+        const selectedOption = select.options[select.selectedIndex];
+        select.title = selectedOption?.value
+          ? selectedOption.textContent.trim()
+          : "";
       });
     };
 
@@ -167,7 +178,7 @@ const KonteksModule = {
         }
 
         indikatorValue.value = indikatorSelect.value;
-        indikatorSelect.disabled = isViewMode;
+        indikatorSelect.disabled = isViewMode && !isEditing;
       } catch (error) {
         console.error("Gagal memuat indikator:", error);
         indikatorValue.value = "";
@@ -212,7 +223,7 @@ const KonteksModule = {
           sasaranSelect.value = String(selectedSasaranId);
         }
 
-        sasaranSelect.disabled = isViewMode;
+        sasaranSelect.disabled = isViewMode && !isEditing;
 
         if (sasaranSelect.value) {
           await loadIndikator(sasaranSelect.value, selectedIndikatorId);
@@ -246,7 +257,7 @@ const KonteksModule = {
         await loadSasaran(selectedTujuan, selectedSasaran, selectedIndikator);
       }
 
-      tujuanSelect.disabled = isViewMode;
+      tujuanSelect.disabled = isViewMode && !isEditing;
     } catch (error) {
       console.error("Gagal memuat tujuan:", error);
     }
@@ -254,16 +265,104 @@ const KonteksModule = {
     // Ketika tujuan diganti
     tujuanSelect.addEventListener("change", async function () {
       await loadSasaran(this.value);
+      updateSasaranTooltip();
     });
 
     // Ketika sasaran diganti
     sasaranSelect.addEventListener("change", async function () {
       await loadIndikator(this.value);
+      updateSasaranTooltip();
     });
 
     // Ketika indikator dipilih
     indikatorSelect.addEventListener("change", function () {
       indikatorValue.value = this.value;
+      updateSasaranTooltip();
+    });
+
+    // Tooltip saat pertama kali data selesai dimuat
+    updateSasaranTooltip();
+
+    // TOMBOL EDIT SASARAN STRATEGIS
+    const btnEdit = document.getElementById("btnEditSasaranStrategis");
+    const btnBatal = document.getElementById("btnBatalSasaranStrategis");
+    const btnSimpan = document.getElementById("btnSimpanSasaranStrategis");
+
+    const section = document.getElementById("sectionSasaranStrategis");
+
+    const nilaiAwal = {
+      tujuan: selectedTujuan,
+      sasaran: selectedSasaran,
+      indikator: selectedIndikator,
+    };
+
+    // Klik Edit
+    btnEdit?.addEventListener("click", function () {
+      isEditing = true;
+
+      tujuanSelect.disabled = false;
+      sasaranSelect.disabled = !tujuanSelect.value;
+      indikatorSelect.disabled = !sasaranSelect.value;
+
+      btnEdit.classList.add("d-none");
+      btnBatal?.classList.remove("d-none");
+      btnSimpan?.classList.remove("d-none");
+    });
+
+    // Klik Batal
+    btnBatal?.addEventListener("click", async function () {
+      isEditing = false;
+
+      tujuanSelect.value = nilaiAwal.tujuan;
+
+      await loadSasaran(
+        nilaiAwal.tujuan,
+        nilaiAwal.sasaran,
+        nilaiAwal.indikator,
+      );
+
+      tujuanSelect.disabled = true;
+      sasaranSelect.disabled = true;
+      indikatorSelect.disabled = true;
+
+      indikatorValue.value = nilaiAwal.indikator;
+
+      btnEdit.classList.remove("d-none");
+      btnBatal.classList.add("d-none");
+      btnSimpan.classList.add("d-none");
+    });
+
+    // Klik Simpan
+    btnSimpan?.addEventListener("click", function () {
+      const idKonteks = document.getElementById("pkId")?.value || "";
+      const idIndikator = indikatorValue.value;
+
+      PkAlert.confirm({
+        text: "Simpan perubahan Sasaran Strategis?",
+        confirmText: "Simpan",
+      }).then((result) => {
+        if (!result.isConfirmed) return;
+
+        PkAjax.post({
+          url: section.dataset.saveUrl,
+          data: {
+            id_konteks: idKonteks,
+            id_sasaran_strategis: idIndikator,
+          },
+          onSuccess(res) {
+            if (res.status !== "success") {
+              PkAlert.warning({
+                text: res.message || "Gagal menyimpan Sasaran Strategis.",
+              });
+              return;
+            }
+
+            PkAlert.success({
+              text: res.message || "Sasaran Strategis berhasil diperbarui.",
+            }).then(() => window.location.reload());
+          },
+        });
+      });
     });
   },
 
@@ -744,6 +843,21 @@ const KonteksModule = {
       setModeBaris(row, true);
       toggleNamaLainnya(row);
       aturTombol(row, "edit");
+
+      setTimeout(() => {
+        row.querySelectorAll(".pemangku-editor select").forEach((select) => {
+          if ($(select).hasClass("select2-hidden-accessible")) {
+            $(select).select2("destroy");
+          }
+
+          $(select).select2({
+            width: "100%",
+            placeholder: "Cari atau pilih...",
+            minimumResultsForSearch: 0,
+            dropdownParent: $(document.body),
+          });
+        });
+      }, 100);
     };
 
     const batalEdit = (row) => {
@@ -977,8 +1091,20 @@ const KonteksModule = {
     const mulaiEdit = (row) => {
       row.dataset.original = row.innerHTML;
       row.dataset.isNew = row.dataset.id ? "0" : "1";
+
       setModeBaris(row, true);
       aturTombol(row, "edit");
+
+      const select = row.querySelector('[data-field="id_peraturan"]');
+
+      if (select && !$(select).hasClass("select2-hidden-accessible")) {
+        $(select).select2({
+          width: "100%",
+          placeholder: "Cari atau pilih peraturan...",
+          minimumResultsForSearch: 0,
+          dropdownParent: $(document.body),
+        });
+      }
     };
 
     const batalEdit = (row) => {

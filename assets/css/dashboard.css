@@ -14,7 +14,7 @@
 }
 .dash-header h4 {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 700; 
   margin: 0 0 4px;
   color: #0f172a;
 }
@@ -31,7 +31,6 @@
   padding: 6px 14px;
   border-radius: 8px;
 }
-
 
 /* ── Filter bar ─────────────────────────────────────── */
 .filter-bar {
@@ -1097,4 +1096,755 @@ body.risk-popup-open {
   .risk-popup-table-wrap {
     margin: 12px 16px 16px;
   }
+}
+
+
+/* SASARAN STRATEGIS - COMPACT */
+
+#sectionSasaranStrategis .pk-sasaran-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .03);
+}
+
+.pk-sasaran-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.pk-sasaran-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.pk-sasaran-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.pk-sasaran-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #172554;
+}
+
+.pk-sasaran-subtitle {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.pk-btn-edit {
+    border: 1px solid #dbeafe;
+    color: #2563eb;
+    background: #eff6ff;
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.pk-sasaran-divider {
+    height: 1px;
+    background: #edf0f5;
+    margin-bottom: 14px;
+}
+
+.pk-sasaran-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 9px;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 9px;
+}
+
+.pk-sasaran-item:last-of-type {
+    margin-bottom: 0;
+}
+
+.pk-sasaran-number {
+    width: 29px;
+    height: 29px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #eaf2ff;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.pk-sasaran-content {
+    flex: 1;
+    min-width: 0;
+}
+
+#sectionSasaranStrategis .pk-field-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+#sectionSasaranStrategis .pk-sasaran-select:disabled {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    background-image: none;
+    border: 0;
+    padding: 2px 0;
+    color: #1e293b;
+    opacity: 1;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: default;
+    box-shadow: none;
+}
+
+#sectionSasaranStrategis .pk-sasaran-select:not(:disabled) {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 8px 11px;
+    font-size: 13px;
+}
+
+#sectionSasaranStrategis .pk-sasaran-select:not(:disabled):focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .1);
+}
+
+@media (max-width: 576px) {
+    #sectionSasaranStrategis .pk-sasaran-card {
+        padding: 14px;
+    }
+
+    .pk-sasaran-subtitle {
+        max-width: 190px;
+    }
+
+    .pk-sasaran-item {
+        padding: 10px;
+    }
+}
+
+
+/* SASARAN STRATEGIS - EXTRA COMPACT */
+
+#sectionSasaranStrategis .pk-sasaran-card {
+    padding: 13px 16px;
+    border-radius: 12px;
+}
+
+.pk-sasaran-header {
+    margin-bottom: 10px;
+}
+
+.pk-sasaran-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pk-sasaran-title {
+    font-size: 14px;
+}
+
+.pk-sasaran-subtitle {
+    font-size: 10px;
+}
+
+.pk-btn-edit {
+    padding: 5px 12px;
+    font-size: 12px;
+}
+
+.pk-sasaran-divider {
+    margin-bottom: 10px;
+}
+
+.pk-sasaran-item {
+    padding: 8px 11px;
+    margin-bottom: 6px;
+    gap: 10px;
+    border-radius: 8px;
+}
+
+.pk-sasaran-number {
+    width: 25px;
+    height: 25px;
+    font-size: 10px;
+    border-radius: 7px;
+}
+
+#sectionSasaranStrategis .pk-field-label {
+    font-size: 9px;
+    margin-bottom: 2px;
+}
+
+#sectionSasaranStrategis .pk-sasaran-select:disabled {
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 0;
+}
+
+#sectionSasaranStrategis .pk-sasaran-select:not(:disabled) {
+    padding: 7px 10px;
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   RUANG LINGKUP AKTIF - MODERN COMPACT
+===================================================== */
+
+.pk-section > .pk-context-panel {
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #e5eaf2;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .025);
+}
+
+.pk-context-panel > .row {
+    --bs-gutter-x: 12px;
+    --bs-gutter-y: 12px;
+}
+
+.pk-info-card {
+    position: relative;
+    min-height: 82px;
+    padding: 14px 16px;
+    background: #fbfcfe;
+    border: 1px solid #edf0f5;
+    border-radius: 11px;
+    border-left: 3px solid #bfdbfe;
+    transition: all .2s ease;
+}
+
+.pk-info-card:hover {
+    background: #f8fbff;
+    border-color: #dbeafe;
+    border-left-color: #3b82f6;
+    transform: translateY(-1px);
+}
+
+.pk-info-card-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 6px;
+    color: #8492a6;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+
+.pk-info-card-value {
+    color: #172554;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================================
+   PENGELOLA RISIKO - PROFILE CARD
+===================================================== */
+
+.pk-structure-panel {
+    position: relative;
+    padding: 16px 18px;
+    background: #fff;
+    border: 1px solid #e5eaf2;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .025);
+    transition: all .2s ease;
+}
+
+.pk-structure-panel:hover {
+    border-color: #d5e3f7;
+    box-shadow: 0 5px 16px rgba(15, 23, 42, .045);
+}
+
+.pk-structure-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 5px;
+    color: #1e3a8a;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .055em;
+    text-transform: uppercase;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.pk-structure-title::before {
+    content: "";
+    width: 4px;
+    height: 19px;
+    flex-shrink: 0;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #3b82f6, #60a5fa);
+}
+
+.pk-info-row {
+    display: grid;
+    grid-template-columns: 75px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f4f8;
+}
+
+.pk-info-row:last-of-type {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.pk-info-label {
+    padding-top: 1px;
+    color: #8492a6;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.pk-info-value {
+    display: block;
+    min-width: 0;
+    color: #25334a;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* =====================================================
+   SASARAN STRATEGIS - JARAK ANTARBAGIAN
+===================================================== */
+
+#sectionSasaranStrategis {
+    margin-top: 2px;
+}
+
+#sectionSasaranStrategis .pk-sasaran-card {
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .025);
+}
+
+.pk-sasaran-header {
+    margin-bottom: 9px;
+}
+
+.pk-sasaran-divider {
+    margin-bottom: 9px;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 767px) {
+    .pk-info-card {
+        min-height: auto;
+        padding: 12px 14px;
+    }
+
+    .pk-structure-panel {
+        padding: 14px;
+    }
+
+    .pk-info-row {
+        grid-template-columns: 60px minmax(0, 1fr);
+        gap: 8px;
+    }
+}
+
+
+
+/* =====================================================
+   PENETAPAN KONTEKS - FINAL SPACING & HEADING
+===================================================== */
+
+/* Jarak antarbagian */
+.pk-section {
+    margin-bottom: 26px;
+}
+
+#sectionSasaranStrategis {
+    margin-top: 0;
+}
+
+/* Heading seluruh bagian */
+.pk-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+    margin-bottom: 14px;
+}
+
+/* Ikon */
+.pk-section-heading-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 19px;
+}
+
+/* Judul */
+.pk-section-heading-title {
+    color: #172554;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.pk-section-heading-subtitle {
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* Pengelola Risiko */
+.pk-section > .row.g-3 {
+    margin-top: 0;
+}
+
+/* Sasaran Strategis */
+.pk-sasaran-section-heading {
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.pk-section-heading-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.pk-sasaran-section-heading .pk-btn-edit {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border: 1px solid #dbeafe;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+}
+
+.pk-sasaran-section-heading .pk-btn-edit:hover {
+    background: #dbeafe;
+}
+
+/* Card Sasaran */
+#sectionSasaranStrategis .pk-sasaran-card {
+    padding: 14px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .025);
+}
+
+/* Responsif */
+@media (max-width: 576px) {
+    .pk-section {
+        margin-bottom: 22px;
+    }
+
+    .pk-sasaran-section-heading {
+        flex-wrap: wrap;
+    }
+
+    .pk-sasaran-section-heading > div:last-child {
+        margin-left: 50px;
+    }
+}
+
+/* CARD SECTION SERAGAM */
+.pk-section-card {
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .025);
+}
+
+/* HEADER DI DALAM CARD */
+.pk-section-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+/* Isi card tidak perlu border luar tambahan */
+.pk-section-card .pk-info-card {
+    min-height: 82px;
+}
+
+.pk-section-card .pk-structure-panel {
+    box-shadow: none;
+}
+
+/* Sasaran Strategis tetap menggunakan header yang sama */
+#sectionSasaranStrategis .pk-sasaran-section-heading {
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+
+/* =====================================================
+   PENETAPAN KONTEKS - CLEAN & CONSISTENT DESIGN
+   ===================================================== */
+
+/* Background dan jarak antarbagian */
+.pk-section {
+    margin-bottom: 22px;
+}
+
+/* Card utama */
+.pk-section > .pk-section-card,
+#sectionSasaranStrategis .pk-sasaran-card {
+    background: #fff;
+    border: 1px solid #e5eaf2;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+}
+
+/* Header setiap section */
+.pk-section-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 13px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+/* Ikon section */
+.pk-section-heading-icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 18px;
+}
+
+/* Judul dan subtitle */
+.pk-section-heading-title {
+    color: #172554;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.pk-section-heading-subtitle {
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+/* RUANG LINGKUP AKTIF */
+.pk-section-card .pk-info-card {
+    min-height: 76px;
+    padding: 10px 14px;
+    background: transparent;
+    border: 0;
+    border-left: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.pk-section-card .pk-info-card:hover {
+    background: transparent;
+    border-color: transparent;
+    transform: none;
+}
+
+.pk-info-card-label {
+    margin-bottom: 5px;
+    color: #8492a6;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+}
+
+.pk-info-card-value {
+    color: #172554;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Pemisah antar kolom ruang lingkup */
+.pk-context-panel .row.g-3 > div + div .pk-info-card {
+    border-left: 1px solid #edf1f6;
+}
+
+/* PENGELOLA RISIKO */
+.pk-section-card .pk-structure-panel {
+    height: 100%;
+    padding: 8px 12px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.pk-section-card .pk-structure-panel:hover {
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.pk-structure-title {
+    padding-bottom: 10px;
+    margin-bottom: 5px;
+    font-size: 12px;
+}
+
+.pk-info-row {
+    grid-template-columns: 70px minmax(0, 1fr);
+    padding: 9px 0;
+}
+
+.pk-info-label {
+    font-size: 13px;
+}
+
+.pk-info-value {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* SASARAN STRATEGIS */
+#sectionSasaranStrategis .pk-sasaran-card {
+    padding: 15px 17px;
+}
+
+#sectionSasaranStrategis .pk-sasaran-item {
+    padding: 10px 12px;
+    margin-bottom: 7px;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 9px;
+}
+
+#sectionSasaranStrategis .pk-sasaran-item:last-of-type {
+    margin-bottom: 0;
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+    .pk-context-panel .row.g-3 > div + div .pk-info-card {
+        border-left: 0;
+        border-top: 1px solid #edf1f6;
+    }
+
+    .pk-section-card .pk-structure-panel {
+        padding: 10px 4px;
+    }
+}
+
+/* PENETAPAN KONTEKS - FONT ADJUSTMENT */
+.pk-section-heading-title {
+    font-size: 14px;
+}
+
+.pk-section-heading-subtitle {
+    font-size: 10px;
+}
+
+.pk-info-card-label {
+    font-size: 10px;
+}
+
+.pk-info-card-value {
+    font-size: 14px;
+}
+
+.pk-structure-title {
+    font-size: 11px;
+}
+
+.pk-info-label {
+    font-size: 12px;
+}
+
+.pk-info-value {
+    font-size: 12px;
+}
+
+.pk-sasaran-title {
+    font-size: 13px;
+}
+
+.pk-sasaran-subtitle {
+    font-size: 10px;
+}
+
+#sectionSasaranStrategis .pk-sasaran-select:disabled {
+    font-size: 11px;
+}
+
+/* Tabel */
+#pkProsesBisnisTableWrapper table,
+#tabelPemangku,
+#tabelPeraturan {
+    font-size: 12px;
+}
+
+#pkProsesBisnisTableWrapper table th,
+#tabelPemangku th,
+#tabelPeraturan th {
+    font-size: 11px;
 }

@@ -836,3 +836,206 @@ background:#e5e7eb;
 #rtpTimelineContainer .rtp-timeline-content > div {
     margin-bottom: 7px;
 }
+
+/* =========================================
+   TABEL RTP - PENYERAGAMAN TAMPILAN
+========================================= */
+
+.rtp-table-wrapper {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #dbe5f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.rtp-table-wrapper .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.rtp-table {
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 11.5px;
+}
+
+/* HEADER UTAMA */
+.rtp-table thead th {
+    background: #edf4fc;
+    color: #334155;
+    border-bottom: 1px solid #dbe5f0 !important;
+    padding: 11px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    vertical-align: middle;
+    white-space: normal;
+}
+
+/* SUB HEADER */
+.rtp-thead-sub th {
+    background: #f4f8fd !important;
+    text-align: center;
+}
+
+/* ISI TABEL */
+.rtp-table tbody td {
+    padding: 10px 7px;
+    font-size: 11.5px;
+    color: #334155;
+    vertical-align: middle;
+    border-bottom: 1px solid #e2eaf3 !important;
+}
+
+/* ZEBRA */
+.rtp-table tbody tr:nth-child(even) {
+    background-color: #f8fbff;
+}
+
+.rtp-table tbody tr:hover {
+    background-color: #edf5ff !important;
+}
+
+/* KOLOM RISIKO DAN RTP */
+.rtp-truncate {
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+
+/* SELECT JENIS PENANGANAN */
+.rtp-table .js-jenis-penanganan {
+    width: 100%;
+    min-width: 0 !important;
+    font-size: 11px !important;
+    padding: 5px 6px;
+}
+
+/* BADGE */
+.rtp-table .badge {
+    font-size: 10px;
+}
+
+/* TOMBOL AKSI */
+.rtp-table .btn {
+    padding: 4px 6px;
+    font-size: 11px;
+}
+
+/* FOOTER */
+.rtp-table-footer {
+    padding: 10px 14px;
+    border-top: 1px solid #dbe5f0;
+    background: #f8fafc;
+}
+
+/* =========================================
+   TABEL RTP - LAYOUT PROPORSIONAL
+========================================= */
+
+.rtp-table-wrapper {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #dbe5f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.rtp-table-wrapper .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.rtp-table {
+    width: 100%;
+    min-width: 1250px;
+    table-layout: auto;
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
+/* HEADER */
+.rtp-table thead th {
+    background: #edf4fc;
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 12px 9px;
+    vertical-align: middle;
+    white-space: normal;
+    text-align: center;
+}
+
+/* SUB HEADER */
+.rtp-table .rtp-thead-sub th {
+    background: #f4f8fd;
+}
+
+/* BODY */
+.rtp-table tbody td {
+    padding: 11px 9px;
+    font-size: 12px;
+    vertical-align: middle;
+    line-height: 1.5;
+}
+
+/* RISIKO DAN RTP */
+.rtp-td-risiko {
+    min-width: 190px;
+}
+
+.rtp-td-rtp {
+    min-width: 190px;
+}
+
+.rtp-td-output {
+    min-width: 140px;
+}
+
+/* JENIS PENANGANAN */
+.rtp-table .js-jenis-penanganan {
+    min-width: 120px !important;
+    width: 100%;
+    font-size: 11.5px !important;
+}
+
+/* PENANGGUNG JAWAB */
+.rtp-th-pj {
+    min-width: 110px;
+}
+
+/* AKSI */
+.rtp-table td:last-child {
+    white-space: nowrap;
+}
+
+/* FOOTER */
+.rtp-table-footer {
+    padding: 10px 14px;
+    border-top: 1px solid #dbe5f0;
+    background: #f8fafc;
+}
+/* BORDER TABEL RTP */
+.rtp-table > :not(caption) > * > * {
+    border-right: 1px solid #dbe5f0 !important;
+    border-left: 1px solid #dbe5f0 !important;
+    border-bottom: 1px solid #dbe5f0 !important;
+}
+
+/* Hilangkan border kiri dan kanan paling luar */
+.rtp-table tr > *:first-child {
+    border-left: 0 !important;
+}
+
+.rtp-table tr > *:last-child {
+    border-right: 0 !important;
+}
+
+/* Pemisah header bertingkat */
+.rtp-table thead th {
+    border-color: #dbe5f0 !important;
+}
+
+/* Pemisah kelompok rowspan */
+.rtp-table .rtp-td-group {
+    border-left: 1px solid #dbe5f0 !important;
+}

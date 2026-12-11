@@ -44,31 +44,49 @@ $pestle = [
     data-id-tim="<?= $idTim ?>"
     data-tahun="<?= $tahun ?>"
     data-can-manage="<?= $canManage ? '1' : '0' ?>">
-    <div class="pk-section-title">Analisis SWOT dan PESTLE</div>
 
-    <div class="pk-context-panel">
+    <div class="pk-context-panel pk-data-card">
+
+        <!-- HEADER -->
+        <div class="pk-data-header">
+            <div class="pk-data-heading">
+                <div class="pk-data-icon">
+                    <i class="ti ti-chart-arcs-3"></i>
+                </div>
+
+                <div>
+                    <div class="pk-data-title">
+                        Analisis SWOT dan PESTLE
+                    </div>
+                    <div class="pk-data-subtitle">
+                        Identifikasi faktor internal dan eksternal organisasi
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pk-data-divider"></div>
         <!-- Filter tahun analisis -->
-        <div class="row g-2 align-items-end mb-3">
-            <div class="col-4 col-md-3">
-                <label for="swotPestleTahun" class="form-label small mb-1">
-                    Tahun
+        <div class="sp-year-filter">
+            <div class="sp-year-field">
+                <label for="swotPestleTahun" class="form-label">
+                    Periode Analisis
                 </label>
-                <input
-                    type="number"
-                    id="swotPestleTahun"
-                    class="form-control form-control-sm"
-                    value="<?= $tahun ?>"
-                    readonly>
-            </div>
 
-            <div class="col-8 col-md-3">
-                <button
-                    type="button"
-                    class="btn btn-sm btn-outline-primary w-100"
-                    id="btnMuatAnalisis">
-                    Tampilkan
-                </button>
+                <select
+                    id="swotPestleTahun"
+                    class="form-select"
+                    data-selected-year="<?= $tahun ?>">
+                    <option value="">Memuat tahun...</option>
+                </select>
             </div>
+        </div>
+
+        <div id="swotPestleLoading" class="sp-loading" hidden>
+            <span class="spinner-border spinner-border-sm" role="status"></span>
+            <span id="swotPestleLoadingText">
+                Memuat data analisis...
+            </span>
         </div>
 
         <div

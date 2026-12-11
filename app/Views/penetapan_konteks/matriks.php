@@ -1,21 +1,12 @@
+
 <?php
-
-/**
- * $data berisi isi tabel matriks_risiko
- * Kolom:
- * - level_kemungkinan (1–5)
- * - level_dampak (1–5)
- * - nilai_risiko
- * - warna
- */
-
-// susun data jadi grid [kemungkinan][dampak]
+// Susun data menjadi grid [kemungkinan][dampak]
 $matrix = [];
+
 foreach ($data as $row) {
     $matrix[$row['level_kemungkinan']][$row['level_dampak']] = $row;
 }
 
-// label dampak
 $labelDampak = [
     1 => 'Tidak Signifikan',
     2 => 'Minor',
@@ -24,7 +15,6 @@ $labelDampak = [
     5 => 'Sangat Signifikan',
 ];
 
-// label kemungkinan
 $labelKemungkinan = [
     5 => 'Hampir Pasti Terjadi',
     4 => 'Sering Terjadi',
@@ -32,75 +22,87 @@ $labelKemungkinan = [
     2 => 'Jarang Terjadi',
     1 => 'Hampir Tidak Terjadi',
 ];
+
+$legendaWarna = [
+    ['label' => 'Biru', 'deskripsi' => 'Sangat Rendah', 'class' => 'risk-legend-blue'],
+    ['label' => 'Hijau', 'deskripsi' => 'Rendah', 'class' => 'risk-legend-green'],
+    ['label' => 'Kuning', 'deskripsi' => 'Sedang', 'class' => 'risk-legend-yellow'],
+    ['label' => 'Oranye', 'deskripsi' => 'Tinggi', 'class' => 'risk-legend-orange'],
+    ['label' => 'Merah', 'deskripsi' => 'Sangat Tinggi', 'class' => 'risk-legend-red'],
+];
 ?>
 
 <div class="pk-matriks-wrapper">
-    <div class="row">
 
-        <div class="col-12 mb-1">
-            <h5 class="mb-3">Matriks Analisis Risiko</h5>
-            <div class="alert alert-info border-0">
-                Digunakan untuk menentukan <b>nilai dan tingkat risiko</b> berdasarkan
-                kombinasi <b>kemungkinan</b> dan <b>dampak</b>.
-            </div>
-        </div>
-
-        <div class="col-12">
-            <div class="table-responsive">
-                <table class="risk-matrix">
-                    <!-- HEADER DAMPAK -->
-                    <thead class="table-light">
-                        <tr>
-                            <th rowspan="2" style="width:220px">Kemungkinan</th>
-                            <th colspan="5">Dampak</th>
-                        </tr>
-                        <tr>
-                            <?php foreach ($labelDampak as $label): ?>
-                                <th>
-                                    <?= str_replace(' ', '<br>', $label) ?>
-                                </th>
-                            <?php endforeach; ?>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($labelKemungkinan as $levelK => $namaK): ?>
-                            <tr>
-                                <th class="text-start bg-light">
-                                    <?= $namaK ?><br>
-                                    <small class="text-muted">(Level <?= $levelK ?>)</small>
-                                </th>
-
-                                <?php for ($d = 1; $d <= 5; $d++):
-                                    $cell = $matrix[$levelK][$d] ?? null;
-                                ?>
-                                    <td>
-                                        <div class="risk-cell fw-bold <?= warna_risiko_class($cell['warna'] ?? null) ?>">
-                                            <?= $cell['nilai_risiko'] ?? '-' ?>
-                                        </div>
-                                    </td>
-                                <?php endfor; ?>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- LEGEND -->
-        <div class="col-12 mt-3">
-            <div class="card">
-                <div class="card-body">
-                    <h6 class="mb-2">Keterangan Warna Risiko</h6>
-                    <ul class="mb-0">
-                        <li><span class="badge bg-blue-200 text-blue-900">Biru</span> Risiko Sangat Rendah</li>
-                        <li><span class="badge bg-green-200 text-green-900">Hijau</span> Risiko Rendah</li>
-                        <li><span class="badge bg-yellow-200 text-yellow-900">Kuning</span> Risiko Sedang</li>
-                        <li><span class="badge bg-orange-200 text-orange-900">Oranye</span> Risiko Tinggi</li>
-                        <li><span class="badge bg-red-200 text-red-900">Merah</span> Risiko Sangat Tinggi</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
+    <div class="pk-matriks-heading">
+        <h5>Matriks Analisis Risiko</h5>
+        <p>
+            Digunakan untuk menentukan <strong>nilai dan tingkat risiko</strong>
+            berdasarkan kombinasi <strong>kemungkinan</strong> dan <strong>dampak</strong>.
+        </p>
     </div>
+
+    <div class="risk-matrix-card">
+        <div class="table-responsive">
+            <table class="risk-matrix">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="risk-axis-header">
+                            Kemungkinan
+                        </th>
+                        <th colspan="5" class="risk-group-header">
+                            Dampak
+                        </th>
+                    </tr>
+                    <tr>
+                        <?php foreach ($labelDampak as $label): ?>
+                            <th class="risk-column-header">
+                                <?= esc($label) ?>
+                            </th>
+                        <?php endforeach; ?>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <?php foreach ($labelKemungkinan as $levelK => $namaK): ?>
+                        <tr>
+                            <th class="risk-row-header">
+                                <span><?= esc($namaK) ?></span>
+                                <small>Level <?= $levelK ?></small>
+                            </th>
+
+                            <?php for ($d = 1; $d <= 5; $d++):
+                                $cell = $matrix[$levelK][$d] ?? null;
+                            ?>
+                                <td class="risk-matrix-data">
+                                    <div class="risk-cell fw-bold <?= warna_risiko_class($cell['warna'] ?? null) ?>">
+                                        <?= esc($cell['nilai_risiko'] ?? '-') ?>
+                                    </div>
+                                </td>
+                            <?php endfor; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="risk-legend-card">
+        <div class="risk-legend-title">
+            <i class="ti ti-palette"></i>
+            <span>Keterangan Warna Risiko</span>
+        </div>
+
+        <div class="risk-legend-list">
+            <?php foreach ($legendaWarna as $item): ?>
+                <div class="risk-legend-item">
+                    <span class="risk-legend-badge <?= $item['class'] ?>">
+                        <?= esc($item['label']) ?>
+                    </span>
+                    <span><?= esc($item['deskripsi']) ?></span>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+
 </div>

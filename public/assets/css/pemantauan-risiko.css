@@ -6,9 +6,9 @@
 
 #prOffcanvas .offcanvas-header {
   padding: 14px 20px;
-}
+} 
 
-#prOffcanvas .offcanvas-title {
+#prOffcanvas .o ffcanvas-title {
   font-size: 13px;
   font-weight: 600;
 }
@@ -654,76 +654,110 @@
   }
 }
 
+/* =========================================
+   PEMANTAUAN RISIKO - TABLE
+========================================= */
 
-/* =====================================================
-   PEMANTAUAN RISIKO - BALANCED TABLE
-   ===================================================== */
+#prTableCard {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #dbe5f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#prTableCard .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
 
 #prTableCard .rtp-table {
     width: 100%;
-    min-width: 0;
+    min-width: 1250px;
     table-layout: fixed;
-    border-collapse: collapse;
     margin-bottom: 0;
+    font-size: 12px;
 }
-
-/* Pembagian lebar 12 kolom */
-#prTableCard .rtp-table col:nth-child(1)  { width: 3%; }
-#prTableCard .rtp-table col:nth-child(2)  { width: 6%; }
-#prTableCard .rtp-table col:nth-child(3)  { width: 15%; }
-#prTableCard .rtp-table col:nth-child(4)  { width: 11%; }
-#prTableCard .rtp-table col:nth-child(5)  { width: 7%; }
-#prTableCard .rtp-table col:nth-child(6)  { width: 7%; }
-#prTableCard .rtp-table col:nth-child(7)  { width: 11%; }
-#prTableCard .rtp-table col:nth-child(8)  { width: 11%; }
-#prTableCard .rtp-table col:nth-child(9)  { width: 6%; }
-#prTableCard .rtp-table col:nth-child(10) { width: 9%; }
-#prTableCard .rtp-table col:nth-child(11) { width: 5%; }
-#prTableCard .rtp-table col:nth-child(12) { width: 9%; }
 
 /* HEADER */
 #prTableCard .rtp-table thead th {
-    padding: 12px 5px;
-    font-size: 12px;
-    font-weight: 600;
+    background: #edf4fc;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 12px 7px;
     line-height: 1.4;
     text-align: center;
     vertical-align: middle;
     white-space: normal;
-    overflow-wrap: break-word;
-    color: #374151;
+    border: 1px solid #dbe5f0;
+}
+
+/* SUB HEADER */
+#prTableCard .rtp-thead-sub th {
+    background: #f4f8fd;
 }
 
 /* BODY */
 #prTableCard .rtp-table tbody td {
-    padding: 12px 6px;
+    padding: 10px 7px;
     font-size: 12px;
-    line-height: 1.5;
+    line-height: 1.45;
+    color: #334155;
     vertical-align: middle;
-    color: #4b5563;
+    border: 1px solid #e2eaf3;
 }
 
-/* RISIKO */
-#prTableCard .rtp-table .pr-risk-cell {
+/* ZEBRA */
+#prTableCard .rtp-table tbody tr:nth-child(even) {
+    background: #f8fbff;
+}
+
+/* HOVER */
+#prTableCard .rtp-table tbody tr:hover td:not(.pr-edit-cell) {
+    background: #edf5ff;
+}
+
+/* KOLOM RISIKO */
+#prTableCard .pr-risk-cell {
     white-space: normal;
     overflow-wrap: break-word;
-    word-break: normal;
 }
 
-#prTableCard .rtp-table .pr-risk-cell .fw-semibold {
-    font-size: 12px;
-    line-height: 1.5;
+#prTableCard .pr-risk-cell .fw-semibold {
+    line-height: 1.45;
 }
 
-/* INPUT AREA */
-#prTableCard .rtp-table td.pr-edit-cell {
+/* TEKS RTP */
+#prTableCard .pr-table-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+/* AREA INPUT */
+#prTableCard .pr-edit-cell {
     background: #f8fafc;
-    padding: 10px 5px;
     text-align: center;
 }
 
+/* DROPDOWN KETERJADIAN */
+#prTableCard .pr-keterjadian-select {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 5px 24px 5px 7px;
+    font-size: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
 /* INPUT JUMLAH */
-#prTableCard .rtp-table .pr-jumlah-keterjadian {
+#prTableCard .pr-jumlah-keterjadian {
     width: 100%;
     min-width: 0;
     height: 36px;
@@ -734,217 +768,146 @@
     border-radius: 6px;
 }
 
-/* HOVER */
-#prTableCard .rtp-table tbody tr:hover td:not(.pr-edit-cell) {
-    background-color: #f8fafc;
-}
-
-/* TEXT PANJANG */
-#prTableCard .rtp-table .rtp-truncate {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    overflow-wrap: anywhere;
-}
-
-/* SCROLL: HANYA JIKA LAYAR BENAR-BENAR TIDAK CUKUP */
-#prTableCard .table-responsive {
-    width: 100%;
-    overflow-x: auto;
-    overflow-y: visible;
-}
-
-/* LAPTOP KECIL */
-@media (max-width: 1200px) {
-    #prTableCard .rtp-table {
-        min-width: 1050px;
-    }
-}
-
-
-/* TABLE PEMANTAUAN RISIKO */
-#prTableCard .rtp-table {
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed;
-    margin-bottom: 0;
-}
-
-#prTableCard .rtp-table th {
-    padding: 12px 5px;
-    font-size: 12px;
-    line-height: 1.4;
-    text-align: center;
-    vertical-align: middle;
-    white-space: normal;
-}
-
-#prTableCard .rtp-table td {
-    padding: 12px 6px;
-    font-size: 12px;
-    vertical-align: middle;
-}
-
-#prTableCard .pr-risk-cell {
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-
-#prTableCard .pr-table-text {
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* DROPDOWN */
-#prTableCard .pr-keterjadian-select {
-    width: 100%;
-    min-width: 0;
-    height: 36px;
-    font-size: 11px;
-    padding: 5px 20px 5px 7px;
-}
-
-/* INPUT JUMLAH */
-#prTableCard .pr-jumlah-keterjadian {
-    width: 100%;
-    min-width: 0;
-    height: 36px;
-    font-size: 12px;
-}
-
-/* AREA INPUT */
-#prTableCard .pr-edit-cell {
-    background: #f8fafc;
-    padding: 10px 5px !important;
-}
-
-/* RESPONSIVE */
-#prTableCard .table-responsive {
-    width: 100%;
-    overflow-x: auto;
-}
-
-@media (max-width: 1200px) {
-    #prTableCard .rtp-table {
-        min-width: 1050px;
-    }
-}
-
-/* =========================================
-   FINAL FIX - STATUS & HEADER WAKTU
-   ========================================= */
-/* Isi kolom waktu */
-#prTableCard .rtp-table tbody td:nth-child(9),
-#prTableCard .rtp-table tbody td:nth-child(11) {
-    white-space: nowrap;
-    word-break: keep-all;
-    text-align: center;
-}
-
-/* DROPDOWN KETERJADIAN RISIKO */
-#prTableCard .rtp-table .pr-keterjadian-select {
-    display: block;
-    width: 100% !important;
-    min-width: 0 !important;
-    height: 40px;
-    padding: 6px 28px 6px 9px !important;
-    font-size: 12px !important;
-    font-weight: 500;
-    line-height: 1.4;
-    white-space: nowrap;
-    text-overflow: clip;
-    box-sizing: border-box;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    background-color: #fff;
-}
-
-
-/* =====================================
-   PEMANTAUAN RISIKO - COMPACT TABLE
-   ===================================== */
-
-#prTableCard .rtp-table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
-    font-size: 12px;
-}
-
-/* Header */
-#prTableCard .rtp-table th {
-    padding: 10px 5px !important;
-    font-size: 11px !important;
-    line-height: 1.4;
-    text-align: center;
-    vertical-align: middle;
-    white-space: normal !important;
-    word-break: normal !important;
-    overflow-wrap: normal !important;
-    hyphens: none;
-}
-
-/* Isi tabel */
-#prTableCard .rtp-table td {
-    padding: 9px 5px !important;
-    font-size: 12px;
-    vertical-align: middle;
-    word-break: normal;
-}
-
-/* Kolom risiko */
-#prTableCard .rtp-table td:nth-child(3) {
-    line-height: 1.4;
-}
-
-/* Dropdown keterjadian */
-#prTableCard .rtp-table .pr-keterjadian-select {
-    width: 100% !important;
-    min-width: 0 !important;
-    height: 36px !important;
-    padding: 5px 24px 5px 7px !important;
-    font-size: 11px !important;
-    white-space: nowrap;
-    box-sizing: border-box;
-}
-
-/* Input jumlah */
-#prTableCard .rtp-table input {
-    width: 100%;
-    min-width: 0;
-    height: 36px;
-    padding: 5px 7px;
-    font-size: 12px;
-    box-sizing: border-box;
-}
-
-/* Akumulasi */
+/* AKUMULASI */
 #prTableCard .rtp-table td:nth-child(6) {
     text-align: center;
     white-space: nowrap;
 }
 
-/* Waktu */
-#prTableCard .rtp-table th:nth-child(9),
-#prTableCard .rtp-table th:nth-child(11) {
-    white-space: nowrap !important;
+/* WAKTU */
+#prTableCard .rtp-table td:nth-child(9),
+#prTableCard .rtp-table td:nth-child(11) {
+    text-align: center;
+    white-space: nowrap;
 }
 
-/* Badge status */
-#prTableCard .rtp-table tbody td:last-child .badge,
-#prTableCard .rtp-table tbody td:last-child span {
+/* STATUS */
+#prTableCard .rtp-table tbody td:last-child .badge {
     display: inline-block;
     max-width: 100%;
-    padding: 3px 5px !important;
-    font-size: 9px !important;
-    line-height: 1.3 !important;
-    white-space: normal !important;
-    overflow-wrap: normal;
-    word-break: normal;
+    font-size: 10px;
+    line-height: 1.3;
+    white-space: normal;
     text-align: center;
-    box-sizing: border-box;
+}
+
+/* AKSI */
+#prTableCard .rtp-table td:last-child {
+    white-space: nowrap;
+}
+
+/* FOOTER */
+#prTableCard .pr-table-bottom {
+    padding: 10px 14px;
+    border-top: 1px solid #dbe5f0;
+    background: #f8fafc;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    #prTableCard .rtp-table {
+        min-width: 1250px;
+    }
+}
+
+/* =========================================
+   PEMANTAUAN RISIKO - STATUS & AKSI
+========================================= */
+
+/* Kolom status */
+#prTableCard .pr-status-cell {
+    width: 115px;
+    min-width: 115px;
+    text-align: center;
+    vertical-align: middle;
+    padding: 10px 8px !important;
+}
+
+#prTableCard .pr-status-cell .badge {
+    display: inline-block;
+    max-width: 100%;
+    padding: 5px 8px !important;
+    font-size: 10px !important;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-align: center;
+}
+
+/* Kolom aksi */
+#prTableCard .pr-action-cell {
+    width: 105px;
+    min-width: 105px;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+    padding: 10px 6px !important;
+}
+
+/* TOMBOL AKSI - LEBIH COMPACT */
+#prTableCard .pr-action-cell .d-flex {
+    gap: 5px !important;
+}
+
+#prTableCard .pr-action-cell .btn {
+    width: 32px !important;
+    min-width: 32px;
+    height: 32px !important;
+    flex: 0 0 32px;
+    padding: 0 !important;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5px;
+}
+
+#prTableCard .pr-action-cell .btn i {
+    font-size: 14px;
+}
+
+/* =========================================
+   FIX ROWSPAN + BORDER TABEL
+========================================= */
+
+/* Background sel rowspan */
+#prTableCard .rtp-table tbody td[rowspan] {
+    background-color: #fff !important;
+    box-shadow: none !important;
+}
+
+/* Background baris RTP */
+#prTableCard .rtp-table tbody tr:nth-child(even) > td:not([rowspan]) {
+    background-color: #f8fbff !important;
+    box-shadow: none !important;
+}
+
+#prTableCard .rtp-table tbody tr:nth-child(odd) > td:not([rowspan]) {
+    background-color: #fff !important;
+    box-shadow: none !important;
+}
+
+/* Hover */
+#prTableCard .rtp-table tbody tr:hover > td:not([rowspan]) {
+    background-color: #edf5ff !important;
+}
+
+/* KEMBALIKAN BORDER TABEL */
+#prTableCard .rtp-table tbody td {
+    border-left: 1px solid #e2eaf3 !important;
+    border-right: 1px solid #e2eaf3 !important;
+    border-bottom: 1px solid #e2eaf3 !important;
+}
+
+/* Border header */
+#prTableCard .rtp-table thead th {
+    border: 1px solid #dbe5f0 !important;
+}
+
+/* Border luar tabel */
+#prTableCard .rtp-table tr > *:first-child {
+    border-left: 0 !important;
+}
+
+#prTableCard .rtp-table tr > *:last-child {
+    border-right: 0 !important;
 }

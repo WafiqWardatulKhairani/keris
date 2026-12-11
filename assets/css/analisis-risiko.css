@@ -1296,3 +1296,136 @@
         padding: 14px !important;
     }
 }
+
+/* =========================================
+   TABEL ANALISIS RISIKO
+   Menyamakan tampilan dengan Penetapan Konteks
+========================================= */
+
+.ar-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ar-table-scroll .pk-konteks-table {
+    min-width: 1050px;
+    font-size: 12.5px;
+}
+
+.ar-table-scroll .pk-konteks-table th {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.ar-table-scroll .pk-konteks-table td {
+    vertical-align: middle;
+}
+
+.ar-table-scroll .ar-risiko-cell {
+    min-width: 220px;
+}
+
+.ar-table-scroll .ar-risiko-text {
+    max-width: 100%;
+}
+
+.ar-row {
+    cursor: pointer;
+}
+
+.ar-table-scroll .ar-row:hover {
+    background-color: #edf5ff;
+}
+
+/* =========================================
+   TABEL ANALISIS RISIKO - FIT 1 HALAMAN
+========================================= */
+
+.ar-table-scroll {
+    overflow-x: hidden;
+    width: 100%;
+}
+
+.ar-table-scroll .pk-konteks-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 11.5px !important;
+}
+
+/* Header dan isi tabel */
+.ar-table-scroll .pk-konteks-table th,
+.ar-table-scroll .pk-konteks-table td {
+    padding: 10px 7px !important;
+    vertical-align: middle;
+    overflow-wrap: break-word;
+}
+
+/* Lebar setiap kolom */
+.ar-table-scroll .pk-konteks-table th:nth-child(1) {
+    width: 4%;
+}
+
+.ar-table-scroll .pk-konteks-table th:nth-child(2) {
+    width: 8%;
+}
+
+.ar-table-scroll .pk-konteks-table th:nth-child(3) {
+    width: 25%;
+}
+
+.ar-table-scroll .pk-konteks-table th:nth-child(4),
+.ar-table-scroll .pk-konteks-table th:nth-child(5) {
+    width: 7%;
+}
+
+.ar-table-scroll .pk-konteks-table th:nth-child(6) {
+    width: 11%;
+}
+
+.ar-table-scroll .pk-konteks-table th:nth-child(7) {
+    width: 12%;
+}
+
+.ar-table-scroll .pk-konteks-table th:nth-child(8) {
+    width: 16%;
+}
+
+.ar-table-scroll .pk-konteks-table th:nth-child(9) {
+    width: 10%;
+}
+
+/* Kolom risiko */
+.ar-risiko-cell {
+    min-width: 0;
+}
+
+.ar-risiko-text {
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+/* Tombol aksi */
+.ar-table-scroll .ar-btn-edit,
+.ar-table-scroll .ar-btn-delete {
+    padding: 4px 6px;
+    font-size: 11px;
+}
+
+/* Badge */
+.ar-table-scroll .badge {
+    font-size: 10px !important;
+    white-space: normal;
+    line-height: 1.3;
+}
+
+/* Tampilan layar kecil */
+@media (max-width: 768px) {
+    .ar-table-scroll {
+        overflow-x: auto;
+    }
+
+    .ar-table-scroll .pk-konteks-table {
+        min-width: 850px;
+    }
+}

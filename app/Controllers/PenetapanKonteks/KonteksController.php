@@ -1241,4 +1241,83 @@ class KonteksController extends BaseContextController
         $redirect = $this->request->getPost('redirect') ?? site_url('penetapan-konteks/proses-bisnis');
         return redirect()->to($redirect);
     }
+
+    public function updateSasaranStrategis()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(400);
+        }
+
+        $idKonteks = (int) $this->request->getPost('id_konteks');
+
+        if (!$this->validateKonteksAccess($idKonteks)) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'status' => 'error',
+                'message' => 'Anda tidak memiliki akses.'
+            ]);
+        }
+
+        $db = \Config\Database::connect();
+
+        $idIndikator = $this->request->getPost('id_sasaran_strategis');
+
+        $idIndikator = ($idIndikator !== '' && $idIndikator !== null)
+            ? (int) $idIndikator
+            : null;
+
+        if ($idIndikator !== null) {
+            $valid = $db->table('sasaran_strategis')
+                ->where('id_sasaran_strategis', $idIndikator)
+                ->countAllResults();
+
+            if (!$valid) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status' => 'error',
+                    'message' => 'Indikator tidak valid.'
+                ]);
+            }
+        }
+
+        $konteks = $db->table('konteks')
+            ->select('id_tim')
+            ->where('id_konteks', $idKonteks)
+            ->get()
+            ->getRowArray();
+
+        if (!$konteks) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'status' => 'error',
+                'message' => 'Konteks tidak ditemukan.'
+            ]);
+        }
+
+        $idTim = (int) $konteks['id_tim'];
+
+        $db->transStart();
+
+        $db->table('tim_sasaran_strategis')
+            ->where('id_tim', $idTim)
+            ->delete();
+
+        if ($idIndikator !== null) {
+            $db->table('tim_sasaran_strategis')->insert([
+                'id_tim' => $idTim,
+                'id_sasaran_strategis' => $idIndikator
+            ]);
+        }
+
+        $db->transComplete();
+
+        if ($db->transStatus() === false) {
+            return $this->response->setStatusCode(500)->setJSON([
+                'status' => 'error',
+                'message' => 'Gagal menyimpan Sasaran Strategis.'
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'message' => 'Sasaran Strategis berhasil diperbarui.'
+        ]);
+    }
 }

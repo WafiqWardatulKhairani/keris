@@ -4,19 +4,19 @@ $allProses = $allProses ?? [];
 $idKonteks = $idKonteks ?? null;
 ?>
 
-<div class="pk-context-panel">
+<div class="pk-table-wrapper">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table align-middle mb-0 pk-konteks-table">
             <thead class="table-light">
                 <tr>
-                    <th width="5%">#</th>
-                    <th width="10%">Kode</th>
-                    <th width="12%">Jenis</th>
-                    <th width="22%">Proses Bisnis</th>
-                    <th width="20%">Deskripsi Proses</th>
-                    <th>Sasaran Kinerja</th>
+                    <th width="50" class="text-center py-2" style="font-size: 12px;">No.</th>
+                    <th class="py-2" style="font-size: 12px;">Kode</th>
+                    <th class="py-2" style="font-size: 12px;">Jenis</th>
+                    <th class="py-2" style="font-size: 12px;">Proses Bisnis</th>
+                    <th class="py-2" style="font-size: 12px;">Deskripsi Proses</th>
+                    <th class="py-2" style="font-size: 12px;">Sasaran Kinerja</th>
                     <?php if ($canEdit): ?>
-                        <th class="text-center" style="width: 120px;">Aksi</th>
+                        <th width="130" class="text-center py-2" style="font-size: 12px;">Aksi</th>
                     <?php endif; ?>
                 </tr>
             </thead>

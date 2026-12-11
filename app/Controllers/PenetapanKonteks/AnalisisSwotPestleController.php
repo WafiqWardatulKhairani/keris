@@ -81,8 +81,10 @@ class AnalisisSwotPestleController extends BaseContextController
      * Menentukan tim dan tahun dari request/global context.
      * Tim yang diminta harus sama dengan tim aktif.
      */
-    private function getRequestedScope(bool $post = false): ?array
-    {
+    private function getRequestedScope(
+        bool $post = false,
+        bool $allowHistoricalYear = false
+    ): ?array {
         $idTim = (int) (
             $post
             ? $this->request->getPost('id_tim')
@@ -114,6 +116,7 @@ class AnalisisSwotPestleController extends BaseContextController
         }
 
         if (
+            !$allowHistoricalYear &&
             $globalTahun > 0 &&
             $tahun !== $globalTahun
         ) {
@@ -156,25 +159,25 @@ class AnalisisSwotPestleController extends BaseContextController
      * dan triwulan, bukan berdasarkan id_konteks.
      */
     private function getLegacyContextId(
-    int $idTim,
-    int $tahun
-): ?int {
-    $idKegiatan = (int) session('global_id_kegiatan');
+        int $idTim,
+        int $tahun
+    ): ?int {
+        $idKegiatan = (int) session('global_id_kegiatan');
 
-    if ($idKegiatan <= 0) {
-        return null;
+        if ($idKegiatan <= 0) {
+            return null;
+        }
+
+        $konteks = $this->konteksModel
+            ->where('id_tim', $idTim)
+            ->where('tahun', $tahun)
+            ->where('id_kegiatan', $idKegiatan)
+            ->first();
+
+        return $konteks
+            ? (int) $konteks['id_konteks']
+            : null;
     }
-
-    $konteks = $this->konteksModel
-        ->where('id_tim', $idTim)
-        ->where('tahun', $tahun)
-        ->where('id_kegiatan', $idKegiatan)
-        ->first();
-
-    return $konteks
-        ? (int) $konteks['id_konteks']
-        : null;
-}
 
     private function isPeriodEditable(
         int $idTim,
@@ -238,7 +241,10 @@ class AnalisisSwotPestleController extends BaseContextController
 
     public function list()
     {
-        $scope = $this->getRequestedScope();
+        $scope = $this->getRequestedScope(
+            false,
+            true
+        );
 
         if (!$scope) {
             return $this->forbidden(
@@ -282,7 +288,10 @@ class AnalisisSwotPestleController extends BaseContextController
             return $this->forbidden();
         }
 
-        $scope = $this->getRequestedScope(true);
+        $scope = $this->getRequestedScope(
+            true,
+            true
+        );
 
         if (!$scope) {
             return $this->forbidden(
@@ -361,7 +370,10 @@ class AnalisisSwotPestleController extends BaseContextController
             );
         }
 
-        $scope = $this->getRequestedScope(true);
+        $scope = $this->getRequestedScope(
+            true,
+            true
+        );
 
         if (
             !$scope ||
@@ -408,7 +420,10 @@ class AnalisisSwotPestleController extends BaseContextController
             );
         }
 
-        $scope = $this->getRequestedScope(true);
+        $scope = $this->getRequestedScope(
+            true,
+            true
+        );
 
         if (
             !$scope ||
