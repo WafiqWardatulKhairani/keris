@@ -22265,3 +22265,19 @@ select.form-control[data-multiselectsplitter-firstselect-selector], select.form-
   bottom: 0;
   right: 0;
 }
+/* Fix horizontal scrollbar pada halaman utama */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+.pc-container {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.pc-container .pc-content {
+    min-width: 0;
+    max-width: 100%;
+}
