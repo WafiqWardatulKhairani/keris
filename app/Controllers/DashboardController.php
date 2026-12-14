@@ -632,6 +632,159 @@ $timKerjaList = $db->table('tim_kerja')
         }
     }
 
+
+public function keterjadian()
+{
+    $db = \Config\Database::connect();
+
+    $tahun    = $this->request->getGet('tahun');
+    $triwulan = $this->request->getGet('triwulan');
+    $tim      = $this->request->getGet('tim');
+    $kategori = $this->request->getGet('kategori');
+    $status   = $this->request->getGet('status') ?? 'T';
+
+    $allowedStatus = ['T', 'TT', 'BT', 'RB', 'BELUM'];
+    if (!in_array($status, $allowedStatus, true)) {
+        $status = 'T';
+    }
+
+    try {
+        $conditions = [];
+        $params = [];
+
+        if ($tim !== null && $tim !== '') {
+            $conditions[] = 'k.id_tim = ?';
+            $params[] = (int) $tim;
+        }
+
+        if ($kategori !== null && $kategori !== '') {
+            $conditions[] = 'ir.id_kategori_risiko = ?';
+            $params[] = (int) $kategori;
+        }
+
+        $where = $conditions
+            ? 'WHERE ' . implode(' AND ', $conditions)
+            : '';
+
+        $yearCondition = '';
+        $quarterCondition = '';
+        $periodParams = [];
+
+        if ($tahun !== null && $tahun !== '') {
+            $yearCondition = 'AND pkr.tahun = ?';
+            $periodParams[] = (int) $tahun;
+        }
+
+        if ($triwulan !== null && $triwulan !== '') {
+            $q = (int) $triwulan;
+
+            if ($q >= 1 && $q <= 4) {
+                $quarterCondition = 'AND pkr.triwulan = ?';
+                $periodParams[] = $q;
+            }
+        }
+
+        $baseSql = "
+            SELECT
+                ir.id_identifikasi,
+                ir.pernyataan_risiko,
+                tk.nama_tim,
+                kg.nama_kegiatan,
+                pb.uraian_proses,
+                pkr.keterjadian_risiko,
+                COALESCE(pkr.jumlah_keterjadian, 0) AS jumlah_keterjadian
+            FROM identifikasi_risiko ir
+            LEFT JOIN konteks_proses_bisnis kpb
+                ON kpb.id_konteks_proses = ir.id_konteks_proses
+            LEFT JOIN konteks k
+                ON k.id_konteks = kpb.id_konteks
+            LEFT JOIN tim_kerja tk
+                ON tk.id_tim = k.id_tim
+            LEFT JOIN kegiatan kg
+                ON kg.id_kegiatan = k.id_kegiatan
+            LEFT JOIN proses_bisnis pb
+                ON pb.id_proses = kpb.id_proses
+
+            LEFT JOIN LATERAL (
+                SELECT
+                    pkr0.keterjadian_risiko,
+                    pkr0.jumlah_keterjadian
+                FROM pemantauan_keterjadian_risiko pkr0
+                WHERE pkr0.id_identifikasi = ir.id_identifikasi
+                  AND (?::int IS NULL OR pkr0.tahun = ?)
+                  AND (?::int IS NULL OR pkr0.triwulan = ?)
+                ORDER BY pkr0.tahun DESC, pkr0.triwulan DESC
+                LIMIT 1
+            ) pkr ON TRUE
+
+            $where
+        ";
+
+        $yearValue = ($tahun !== null && $tahun !== '')
+            ? (int) $tahun : null;
+
+        $quarterValue = ($triwulan !== null && $triwulan !== '')
+            ? (int) $triwulan : null;
+
+        if ($quarterValue !== null &&
+            ($quarterValue < 1 || $quarterValue > 4)) {
+            $quarterValue = null;
+        }
+
+        $queryParams = [
+            $yearValue, $yearValue,
+            $quarterValue, $quarterValue
+        ];
+
+        $queryParams = array_merge($queryParams, $params);
+
+        $rows = $db->query(
+            $baseSql . ' ORDER BY ir.id_identifikasi',
+            $queryParams
+        )->getResultArray();
+
+        $counts = [
+            'T' => 0,
+            'TT' => 0,
+            'BT' => 0,
+            'RB' => 0,
+            'BELUM' => 0,
+        ];
+
+        foreach ($rows as $row) {
+            $key = $row['keterjadian_risiko'] ?: 'BELUM';
+
+            if (isset($counts[$key])) {
+                $counts[$key]++;
+            }
+        }
+
+        $filteredRows = array_values(array_filter(
+            $rows,
+            function ($row) use ($status) {
+                $rowStatus = $row['keterjadian_risiko'] ?: 'BELUM';
+                return $rowStatus === $status;
+            }
+        ));
+
+        return $this->response->setJSON([
+            'status' => true,
+            'counts' => $counts,
+            'total' => count($rows),
+            'data' => $filteredRows,
+        ]);
+
+    } catch (\Throwable $e) {
+        log_message('error', 'Dashboard keterjadian: ' . $e->getMessage());
+
+        return $this->response->setStatusCode(500)->setJSON([
+            'status' => false,
+            'message' => $e->getMessage(),
+        ]);
+    }
+}
+
+
     public function riskDetail()
     {
         $db = \Config\Database::connect();

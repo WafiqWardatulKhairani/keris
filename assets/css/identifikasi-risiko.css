@@ -485,3 +485,127 @@
         font-size: 12px;
     }
 }
+
+
+/* =========================================
+   IDENTIFIKASI RISIKO - TABLE FIT DESKTOP
+========================================= */
+
+#irTableWrapper,
+.pk-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.pk-table-wrapper .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.pk-konteks-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    border-collapse: collapse;
+}
+
+/* Proporsi kolom */
+.pk-konteks-table th:nth-child(1),
+.pk-konteks-table td:nth-child(1) { width: 4% !important; }
+
+.pk-konteks-table th:nth-child(2),
+.pk-konteks-table td:nth-child(2) { width: 6% !important; }
+
+.pk-konteks-table th:nth-child(3),
+.pk-konteks-table td:nth-child(3) { width: 12% !important; }
+
+.pk-konteks-table th:nth-child(4),
+.pk-konteks-table td:nth-child(4) { width: 25% !important; }
+
+.pk-konteks-table th:nth-child(5),
+.pk-konteks-table td:nth-child(5) { width: 11% !important; }
+
+.pk-konteks-table th:nth-child(6),
+.pk-konteks-table td:nth-child(6) { width: 18% !important; }
+
+.pk-konteks-table th:nth-child(7),
+.pk-konteks-table td:nth-child(7) { width: 14% !important; }
+
+.pk-konteks-table th:nth-child(8),
+.pk-konteks-table td:nth-child(8) { width: 10% !important; }
+
+/* Header dan isi */
+.pk-konteks-table th,
+.pk-konteks-table td {
+    padding: 12px 9px !important;
+    vertical-align: middle;
+    font-size: 12px;
+}
+
+.pk-konteks-table th {
+    white-space: normal;
+    text-align: center;
+}
+
+/* Kode proses jangan terpotong */
+.pk-konteks-table td:nth-child(2) {
+    white-space: nowrap;
+    text-align: center;
+}
+
+/* Proses bisnis */
+.pk-konteks-table td:nth-child(3) > div {
+    max-width: 100% !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Pernyataan risiko */
+.pk-konteks-table td:nth-child(4) > div {
+    max-width: 100% !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Badge kategori dan sumber tidak patah di tengah kata */
+.pk-konteks-table td:nth-child(5) .badge,
+.pk-konteks-table td:nth-child(7) .badge {
+    white-space: nowrap;
+    display: inline-block;
+    max-width: 100%;
+    font-size: 11px;
+}
+
+/* Area dampak boleh menjadi dua baris */
+.pk-konteks-table td:nth-child(6) .badge {
+    white-space: normal;
+    overflow-wrap: break-word;
+    line-height: 1.5;
+    font-size: 11px;
+}
+
+/* Tombol aksi */
+.pk-konteks-table td:nth-child(8) {
+    white-space: nowrap;
+    text-align: center;
+}
+
+.pk-konteks-table td:nth-child(8) .btn {
+    width: 34px;
+    height: 34px;
+    padding: 5px;
+}
+
+/* Tablet dan HP */
+@media (max-width: 991px) {
+    .pk-table-wrapper .table-responsive {
+        overflow-x: auto;
+    }
+
+    .pk-konteks-table {
+        min-width: 950px !important;
+    }
+}

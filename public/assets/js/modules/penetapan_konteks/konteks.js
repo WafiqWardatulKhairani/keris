@@ -1046,6 +1046,20 @@ const KonteksModule = {
       `;
     };
 
+    const toggleLainnya = (row) => {
+      const select = row.querySelector('[data-field="id_peraturan"]');
+      const input = row.querySelector('[data-field="nama_peraturan_custom"]');
+
+      if (!select || !input) return;
+
+      const isOther = select.value === "__other__";
+
+      input.style.display = isOther ? "" : "none";
+      input.disabled = !isOther;
+
+      if (!isOther) input.value = "";
+    };
+
     const setModeBaris = (row, edit) => {
       row.querySelectorAll(".peraturan-display").forEach((el) => {
         el.classList.toggle("d-none", edit);
@@ -1058,6 +1072,8 @@ const KonteksModule = {
       row.querySelectorAll(".peraturan-editor [data-field]").forEach((el) => {
         el.disabled = !edit;
       });
+
+      toggleLainnya(row);
     };
 
     const aturTombol = (row, mode) => {
@@ -1114,15 +1130,25 @@ const KonteksModule = {
       } else {
         row.innerHTML = row.dataset.original;
       }
+
       updateNomor();
     };
 
     const simpanBaris = (row) => {
-      const idPeraturan =
-        row.querySelector('[data-field="id_peraturan"]')?.value || "";
+      const select = row.querySelector('[data-field="id_peraturan"]');
+      const idPeraturan = select?.value || "";
+      const namaCustom =
+        row
+          .querySelector('[data-field="nama_peraturan_custom"]')
+          ?.value.trim() || "";
 
       if (!idPeraturan) {
         PkAlert.warning({ text: "Silakan pilih peraturan terlebih dahulu." });
+        return;
+      }
+
+      if (idPeraturan === "__other__" && !namaCustom) {
+        PkAlert.warning({ text: "Nama peraturan lainnya wajib diisi." });
         return;
       }
 
@@ -1137,7 +1163,8 @@ const KonteksModule = {
         url,
         data: {
           id_konteks: idKonteks,
-          id_peraturan: idPeraturan,
+          id_peraturan: idPeraturan === "__other__" ? "" : idPeraturan,
+          nama_peraturan_custom: idPeraturan === "__other__" ? namaCustom : "",
         },
         onSuccess(res) {
           if (res.status !== "success") {
@@ -1153,6 +1180,10 @@ const KonteksModule = {
         },
       });
     };
+
+    $(tbody).on("change", '[data-field="id_peraturan"]', function () {
+      toggleLainnya(this.closest("tr"));
+    });
 
     if (btnTambah && template) {
       btnTambah.addEventListener("click", () => {
@@ -1173,7 +1204,6 @@ const KonteksModule = {
         row.dataset.isNew = "1";
 
         tbody.appendChild(row);
-
         mulaiEdit(row);
         updateNomor();
       });

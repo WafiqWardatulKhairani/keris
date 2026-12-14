@@ -784,12 +784,21 @@ if (session('global_id_kegiatan')) {
                                     <div class="peraturan-editor">
                                         <select class="form-select" data-field="id_peraturan">
                                             <option value="">Pilih Peraturan</option>
+
                                             <?php foreach ($listPeraturan as $item): ?>
-                                                <option value="<?= esc($item['id_peraturan']) ?>">
+                                                <option value="<?= ($item['nama_peraturan'] === 'Lainnya, tuliskan ...') ? '__other__' : esc($item['id_peraturan']) ?>">
                                                     <?= esc($item['nama_peraturan']) ?>
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>
+
+                                        <input type="text"
+                                            class="form-control mt-2 peraturan-lainnya"
+                                            data-field="nama_peraturan_custom"
+                                            placeholder="Ketik nama peraturan di sini..."
+                                            maxlength="255"
+                                            style="display:none;"
+                                            disabled>
                                     </div>
                                 </td>
                                 <td class="text-center">

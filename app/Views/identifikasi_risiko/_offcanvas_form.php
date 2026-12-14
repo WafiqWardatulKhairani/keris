@@ -132,44 +132,141 @@
 
                     <!-- KATEGORI RISIKO -->
                     <div class="mb-3">
-                        <label class="form-label ir-form-label">Kategori Risiko</label>
-                        <select class="form-select form-select-sm" name="id_kategori_risiko" id="irKategori">
+                        <label class="form-label ir-form-label">
+                            Kategori Risiko <span class="text-danger">*</span>
+                        </label>
+
+                        <select class="form-select form-select-sm"
+                            name="id_kategori_risiko"
+                            id="irKategori"
+                            required>
+
                             <option value="">-- Pilih Kategori --</option>
+
                             <?php foreach ($kategoriList as $k): ?>
-                                <option value="<?= $k['id_kategori_risiko'] ?>">
-                                    <?= esc($k['nama_kategori']) ?>
+                                <option
+                                    value="<?= esc($k['id_kategori_risiko']) ?>"
+                                    data-kode="<?= esc($k['kode_kategori'] ?? '', 'attr') ?>"
+                                    data-sumber="<?= esc($k['sumber_risiko'] ?? '', 'attr') ?>"
+                                    data-penjelasan="<?= esc($k['penjelasan'] ?? '', 'attr') ?>">
+
+                                    <?= esc($k['kode_kategori'] ?? '') ?>
+                                    — <?= esc($k['nama_kategori']) ?>
+
                                 </option>
                             <?php endforeach; ?>
+
                         </select>
+
+                        <div id="irPenjelasanKategori"
+                            class="mt-2 small text-muted"
+                            style="display:none;">
+
+                            <div class="fw-semibold mb-1">
+                                <i class="ti ti-info-circle me-1"></i>
+                                Penjelasan dalam Konteks BPS
+                            </div>
+
+                            <ul id="irPenjelasanList" class="mb-0 ps-3"></ul>
+                        </div>
+
+                        <div class="invalid-feedback">
+                            Kategori risiko wajib dipilih.
+                        </div>
                     </div>
 
                     <!-- AREA DAMPAK -->
                     <div class="mb-3">
-                        <label class="form-label ir-form-label">Area Dampak</label>
-                        <select class="form-select form-select-sm" name="area_dampak" id="irAreaDampak" required>
+                        <label class="form-label ir-form-label">
+                            Area Dampak <span class="text-danger">*</span>
+                        </label>
+
+                        <select class="form-select form-select-sm"
+                            name="area_dampak"
+                            id="irAreaDampak"
+                            required>
+
                             <option value="">-- Pilih Area Dampak --</option>
+
                             <?php foreach ($areaDampakList as $ad): ?>
-                                <option value="<?= $ad['id_area_dampak'] ?>">
+                                <option
+                                    value="<?= esc($ad['id_area_dampak']) ?>"
+                                    data-cakupan="<?= esc($ad['cakupan_area_dampak'] ?? '', 'attr') ?>">
                                     <?= esc($ad['nama_area_dampak']) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
+
+                        <!-- KETERANGAN CAKUPAN AREA DAMPAK -->
+                        <div id="irCakupanAreaBox"
+                            class="mt-2 small text-muted"
+                            style="display:none;">
+
+                            <div class="fw-semibold mb-1">
+                                <i class="ti ti-info-circle me-1"></i>
+                                Cakupan Area Dampak
+                            </div>
+
+                            <ul id="irCakupanAreaText" class="mb-0 ps-3"></ul>
+                        </div>
+
+                        <div class="invalid-feedback">
+                            Area dampak wajib dipilih.
+                        </div>
                     </div>
 
                     <!-- SUMBER RISIKO -->
                     <div class="mb-4">
-                        <label class="form-label ir-form-label">Sumber Risiko</label>
-                        <div class="d-flex gap-3">
+                        <label class="form-label ir-form-label">
+                            Sumber Risiko <span class="text-danger">*</span>
+                        </label>
+
+                        <!-- Nilai yang dikirim ke controller -->
+                        <input type="hidden"
+                            name="sumber_risiko"
+                            id="irSumberRisikoValue">
+
+                        <div class="d-flex gap-4 flex-wrap">
+
                             <div class="form-check">
-                                <input class="form-check-input" type="radio"
-                                    name="sumber_risiko" id="irSumberInternal" value="Internal" required>
-                                <label class="form-check-label ir-check-label" for="irSumberInternal">Internal</label>
+                                <input class="form-check-input ir-sumber-radio"
+                                    type="radio"
+                                    id="irSumberInternal"
+                                    value="Internal"
+                                    disabled>
+
+                                <label class="form-check-label ir-check-label"
+                                    for="irSumberInternal">
+                                    Internal
+                                </label>
                             </div>
+
                             <div class="form-check">
-                                <input class="form-check-input" type="radio"
-                                    name="sumber_risiko" id="irSumberEksternal" value="Eksternal" required>
-                                <label class="form-check-label ir-check-label" for="irSumberEksternal">Eksternal</label>
+                                <input class="form-check-input ir-sumber-radio"
+                                    type="radio"
+                                    id="irSumberEksternal"
+                                    value="Eksternal"
+                                    disabled>
+
+                                <label class="form-check-label ir-check-label"
+                                    for="irSumberEksternal">
+                                    Eksternal
+                                </label>
                             </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input ir-sumber-radio"
+                                    type="radio"
+                                    id="irSumberKeduanya"
+                                    value="Internal dan Eksternal"
+                                    disabled>
+
+                                <label class="form-check-label ir-check-label"
+                                    for="irSumberKeduanya">
+                                    Internal dan Eksternal
+                                </label>
+                            </div>
+
                         </div>
                     </div>
 
@@ -178,13 +275,13 @@
 
                         <!-- CREATE -->
                         <div id="irBtnCreate" class="d-flex justify-content-end gap-2">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" class="btn btn-primary">Simpan</button>
                         </div>
 
                         <!-- EDIT -->
                         <div id="irBtnEdit" class="d-flex justify-content-end gap-2 d-none">
-                          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" class="btn btn-primary">Simpan</button>
                         </div>
 
@@ -194,7 +291,6 @@
         </div>
     </div>
 </div>
-
 
 <!-- MODAL DETAIL RISIKO -->
 <div class="modal fade" id="irModalDetail" tabindex="-1" aria-hidden="true">

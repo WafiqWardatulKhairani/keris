@@ -1,357 +1,692 @@
-document.getElementById("dashDate").textContent = new Date().toLocaleDateString(
-  "id-ID",
-  {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  },
-);
+/* KERIS - Dashboard Manajemen Risiko
+ * Mengikuti struktur response DashboardController::data().
+ */
+(() => {
+  "use strict";
 
-let chartPie, chartKategori;
-
-function initCharts() {
-  chartPie = new Chart(document.getElementById("chartPie"), {
-    type: "pie",
-    data: {
-      labels: [],
-      datasets: [
-        {
-          data: [],
-          backgroundColor: [],
-          borderWidth: 2,
-          borderColor: "#fff",
-          hoverOffset: 8,
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          display: false,
-        },
-        tooltip: {
-          callbacks: {
-            label: function (ctx) {
-              const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
-              const pct =
-                total > 0 ? Math.round((ctx.parsed / total) * 100) : 0;
-              return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
-            },
-          },
-        },
-      },
-    },
-  });
-
-  chartKategori = new Chart(document.getElementById("chartKategori"), {
-    type: "bar",
-    data: {
-      labels: [],
-      datasets: [
-        {
-          label: "Jumlah Risiko",
-          data: [],
-          backgroundColor: "#3b82f6",
-          borderRadius: 5,
-          borderSkipped: false,
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          display: false,
-        },
-        tooltip: {
-          callbacks: {
-            label: (ctx) => ` ${ctx.parsed.y} risiko`,
-          },
-        },
-      },
-      scales: {
-        x: {
-          grid: {
-            display: false,
-          },
-          ticks: {
-            font: {
-              size: 10,
-            },
-            maxRotation: 35,
-            minRotation: 35,
-            callback: function (val, idx) {
-              const label = this.getLabelForValue(val);
-              return label.length > 14 ? label.substring(0, 12) + "…" : label;
-            },
-          },
-        },
-        y: {
-          beginAtZero: true,
-          grid: {
-            color: "rgba(0,0,0,0.04)",
-          },
-          ticks: {
-            precision: 0,
-          },
-        },
-      },
-    },
-  });
-}
-
-function setBar(id, pct) {
-  const el = document.getElementById(id);
-  if (el) el.style.setProperty("--p", Math.min(pct, 100) + "%");
-}
-
-// Warna heatmap dari kolom `warna` di matriks_risiko
-const WARNA_CSS = {
-  biru: "#bfdbfe",
-  hijau: "#bbf7d0",
-  kuning: "#fde68a",
-  oranye: "#fed7aa",
-  merah: "#fca5a5",
-};
-const WARNA_TEXT = {
-  biru: "#1e40af",
-  hijau: "#166534",
-  kuning: "#92400e",
-  oranye: "#9a3412",
-  merah: "#991b1b",
-};
-
-function renderHeatmap(grid) {
-  const t = document.getElementById("heatmapTable");
-  let html = "";
-  // Baris: kemungkinan 5→1 (atas = tinggi)
-  for (let k = 5; k >= 1; k--) {
-    html += "<tr>";
-    // Kolom: dampak 1→5
-    for (let d = 1; d <= 5; d++) {
-      const cell = grid[k] && grid[k][d] ? grid[k][d] : {};
-      const count = parseInt(cell.total ?? 0);
-
-      const warna = (cell.warna || "").toLowerCase();
-      const bg = WARNA_CSS[warna] || "#f1f5f9";
-      const color = WARNA_TEXT[warna] || "#334155";
-      const nilai = cell.nilai_risiko || "";
-      html += `<td style="background:${bg};color:${color}" title="Nilai: ${nilai}">`;
-      html += `<span class="hm-dot">${count}</span>`;
-      html += `</td>`;
-    }
-    html += "</tr>";
-  }
-  t.innerHTML = html;
-}
-
-function renderPieLegend(labels, values, colors) {
-  const total = values.reduce((a, b) => a + b, 0);
-  const el = document.getElementById("pieLegend");
-  if (!labels.length) {
-    el.innerHTML = '<span class="empty-state">Tidak ada data</span>';
-    return;
-  }
-  el.innerHTML = labels
-    .map((lbl, i) => {
-      const pct = total > 0 ? Math.round((values[i] / total) * 100) : 0;
-      return `<div class="pie-legend-item">
-            <i style="background:${colors[i]}"></i>
-            <span>${lbl}</span>
-            <b>${values[i]}</b>
-            <em>${pct}%</em>
-        </div>`;
-    })
-    .join("");
-}
-
-function renderProgress(rows) {
-  const tbody = document.getElementById("progressBody");
-  if (!rows.length) {
-    tbody.innerHTML =
-      '<tr><td colspan="6" class="empty-state">Tidak ada data</td></tr>';
-    return;
-  }
-  tbody.innerHTML = rows
-    .map((p) => {
-      const f1 = +p.f1 || 0;
-      // Form 2 = konteks yang sudah punya setidaknya salah satu dari IR/PR/EV
-      const f2 = +p.f2 || 0; // pakai IR sebagai indikator utama Form 2
-      const f3 = +p.f3 || 0;
-      const f4 = +p.f4 || 0;
-
-      // Kelengkapan: proporsi konteks yang sudah mencapai Form 4 dari total konteks
-      const pct = f1 > 0 ? Math.round((f4 / f1) * 100) : 0;
-      const color =
-        pct >= 100
-          ? "#22c55e"
-          : pct >= 75
-            ? "#3b82f6"
-            : pct >= 40
-              ? "#f59e0b"
-              : "#ef4444";
-
-      return `<tr>
-            <td class="sk-name">${p.nama_tim}</td>
-            <td><span class="count-badge blue">${f1}</span></td>
-            <td><span class="count-badge purple">${f2}</span></td>
-            <td><span class="count-badge teal">${f3}</span></td>
-            <td><span class="count-badge orange">${f4}</span></td>
-            <td>
-                <div class="prog-bar-wrap">
-                    <div class="prog-bar">
-                        <div class="prog-fill" style="width:${pct}%;background:${color}"></div>
-                    </div>
-                    <span>${pct}%</span>
-                </div>
-            </td>
-        </tr>`;
-    })
-    .join("");
-}
-
-function updateFilterBadge() {
-  const t = document.getElementById("fTahun").value;
-  const tw = document.getElementById("fTriwulan");
-  const tm = document.getElementById("fTim").selectedOptions[0];
-  const k = document.getElementById("fKategori").selectedOptions[0];
-
-  const parts = [];
-
-  if (t) parts.push(t);
-  if (tw.value) parts.push(tw.selectedOptions[0].text);
-  if (tm && tm.value) parts.push(tm.text);
-  if (k && k.value) parts.push(k.text);
-
-  const ind = document.getElementById("filterIndicator");
-  const badge = document.getElementById("filterBadge");
-
-  if (parts.length) {
-    badge.textContent = parts.join(" · ");
-    ind.style.display = "flex";
-  } else {
-    ind.style.display = "none";
-  }
-}
-
-function updateRiskMatrix(grid) {
-  for (let k = 1; k <= 5; k++) {
-    for (let d = 1; d <= 5; d++) {
-      const el = document.getElementById(`risk-count-${k}-${d}`);
-
-      if (!el) continue;
-
-      const total = grid?.[d]?.[k]?.total ?? 0;
-
-      el.textContent = total > 0 ? `(${total})` : "";
-    }
-  }
-}
-
-let fetchTimer;
-
-function fetchData() {
-  clearTimeout(fetchTimer);
-
-  fetchTimer = setTimeout(async () => {
-    const tahun = document.getElementById("fTahun").value;
-    const triwulan = document.getElementById("fTriwulan").value;
-    const tim = document.getElementById("fTim").value;
-    const kategori = document.getElementById("fKategori").value;
-
-    console.log(
-      "tahun=",
-      tahun,
-      "triwulan=",
-      triwulan,
-      "tim=",
-      tim,
-      "kategori=",
-      kategori,
+  const $ = (id) => document.getElementById(id);
+  const number = (value) => Number(value || 0);
+  const safeText = (value) =>
+    String(value ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        })[c],
     );
-    const overlay = document.getElementById("loadingOverlay");
 
-    updateFilterBadge();
-    overlay.classList.add("active");
+  const FILTER_IDS = ["fTahun", "fTriwulan", "fTim", "fKategori"];
 
+  const KETERJADIAN_ENDPOINT =
+    typeof KETERJADIAN_URL !== "undefined"
+      ? KETERJADIAN_URL
+      : "/dashboard/keterjadian";
+
+  const DATA_ENDPOINT =
+    typeof DATA_URL !== "undefined" ? DATA_URL : "/dashboard/data";
+
+  let chartPie = null;
+  let chartKategori = null;
+  let fetchTimer = null;
+  let activeKeterjadianStatus = "T";
+  let lastRequestId = 0;
+
+  const keterjadianLabels = {
+    T: "Risiko Terjadi",
+    TT: "Risiko Tidak Terjadi",
+    BT: "Risiko Belum Terjadi",
+    RB: "Risiko Baru",
+    BELUM: "Risiko Belum Diisi",
+  };
+
+  const heatmapColors = {
+    biru: ["#bfdbfe", "#1e40af"],
+    hijau: ["#bbf7d0", "#166534"],
+    kuning: ["#fde68a", "#92400e"],
+    oranye: ["#fed7aa", "#9a3412"],
+    merah: ["#fca5a5", "#991b1b"],
+  };
+
+  function currentFilters() {
     const params = new URLSearchParams();
 
-    if (tahun) params.set("tahun", tahun);
-    if (triwulan) params.set("triwulan", triwulan);
-    if (tim) params.set("tim", tim);
-    if (kategori) params.set("kategori", kategori);
+    FILTER_IDS.forEach((id, index) => {
+      const el = $(id);
+
+      if (el && el.value) {
+        params.set(["tahun", "triwulan", "tim", "kategori"][index], el.value);
+      }
+    });
+
+    return params;
+  }
+
+  function setText(id, value) {
+    const el = $(id);
+    if (el) el.textContent = value;
+  }
+
+  function setBar(id, percent) {
+    const el = $(id);
+
+    if (el) {
+      el.style.setProperty(
+        "--p",
+        `${Math.max(0, Math.min(100, number(percent)))}%`,
+      );
+    }
+  }
+
+  function showLoading(show) {
+    const overlay = $("loadingOverlay");
+
+    if (overlay) {
+      overlay.classList.toggle("active", Boolean(show));
+    }
+  }
+
+  function updateDate() {
+    const el = $("dashDate");
+
+    if (el) {
+      el.textContent = new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+    }
+  }
+
+  function updateFilterBadge() {
+    const labels = FILTER_IDS.map((id) => {
+      const el = $(id);
+
+      if (!el || !el.value) return "";
+
+      if (el.selectedOptions && el.selectedOptions[0]) {
+        return el.selectedOptions[0].text.trim();
+      }
+
+      return el.value;
+    }).filter(Boolean);
+
+    const indicator = $("filterIndicator");
+    const badge = $("filterBadge");
+
+    if (!indicator || !badge) return;
+
+    badge.textContent = labels.join(" · ");
+    indicator.style.display = labels.length ? "flex" : "none";
+  }
+
+  function initCharts() {
+    if (typeof Chart === "undefined") {
+      console.error("Chart.js belum dimuat.");
+      return;
+    }
+
+    const pieCanvas = $("chartPie");
+
+    if (pieCanvas) {
+      chartPie = new Chart(pieCanvas, {
+        type: "pie",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              data: [],
+              backgroundColor: [],
+              borderWidth: 2,
+              borderColor: "#fff",
+              hoverOffset: 8,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false,
+            },
+            tooltip: {
+              callbacks: {
+                label(ctx) {
+                  const total = ctx.dataset.data.reduce(
+                    (a, b) => a + number(b),
+                    0,
+                  );
+
+                  const pct = total
+                    ? Math.round((number(ctx.parsed) / total) * 100)
+                    : 0;
+
+                  return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    const kategoriCanvas = $("chartKategori");
+
+    if (kategoriCanvas) {
+      chartKategori = new Chart(kategoriCanvas, {
+        type: "bar",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "Jumlah Risiko",
+              data: [],
+              backgroundColor: "#3b82f6",
+              borderRadius: 5,
+              borderSkipped: false,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: {
+              display: false,
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.parsed.x} risiko`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: {
+                precision: 0,
+              },
+              grid: {
+                color: "rgba(0,0,0,.04)",
+              },
+            },
+            y: {
+              grid: {
+                display: false,
+              },
+              ticks: {
+                font: {
+                  size: 10,
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+  }
+
+  // ========================================
+  // HEATMAP / PETA RISIKO
+  // ========================================
+
+  function updateRiskMatrix(grid) {
+    for (let kemungkinan = 1; kemungkinan <= 5; kemungkinan++) {
+      for (let dampak = 1; dampak <= 5; dampak++) {
+        const el = $(`risk-count-${kemungkinan}-${dampak}`);
+
+        if (!el) continue;
+
+        const total = grid?.[dampak]?.[kemungkinan]?.total ?? 0;
+
+        el.textContent = number(total) > 0 ? `(${total})` : "";
+      }
+    }
+  }
+
+  function renderHeatmap(grid) {
+    const table = $("heatmapTable");
+    if (!table) return;
+
+    let html = "";
+
+    for (let kemungkinan = 5; kemungkinan >= 1; kemungkinan--) {
+      html += "<tr>";
+
+      for (let dampak = 1; dampak <= 5; dampak++) {
+        const cell = grid?.[kemungkinan]?.[dampak] || {};
+        const warna = String(cell.warna || "").toLowerCase();
+        const color = heatmapColors[warna] || ["#f1f5f9", "#334155"];
+
+        html += `
+          <td style="background:${color[0]};color:${color[1]}"
+              title="Nilai risiko: ${safeText(cell.nilai_risiko || "-")}">
+            <span class="hm-dot">${number(cell.total)}</span>
+          </td>
+        `;
+      }
+
+      html += "</tr>";
+    }
+
+    table.innerHTML = html;
+  }
+
+  // ========================================
+  // PIE CHART LEGEND
+  // ========================================
+
+  function renderPieLegend(labels = [], values = [], colors = []) {
+    const el = $("pieLegend");
+    if (!el) return;
+
+    if (!labels.length) {
+      el.innerHTML = '<span class="empty-state">Tidak ada data</span>';
+      return;
+    }
+
+    const total = values.reduce((sum, value) => sum + number(value), 0);
+
+    el.innerHTML = labels
+      .map((label, index) => {
+        const value = number(values[index]);
+        const percent = total ? Math.round((value / total) * 100) : 0;
+
+        return `
+        <div class="pie-legend-item">
+          <i style="background:${safeText(colors[index] || "#cbd5e1")}"></i>
+          <span>${safeText(label)}</span>
+          <b>${value}</b>
+          <em>${percent}%</em>
+        </div>
+      `;
+      })
+      .join("");
+  }
+
+  // ========================================
+  // PROGRESS PENGISIAN PER TIM
+  // ========================================
+
+  function renderProgress(rows = []) {
+    const tbody = $("progressBody");
+    if (!tbody) return;
+
+    if (!rows.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="empty-state">
+            Tidak ada data progress.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = rows
+      .map((row) => {
+        const f1 = number(row.f1);
+        const f2 = number(row.f2);
+        const f3 = number(row.f3);
+        const f4 = number(row.f4);
+
+        // Rata-rata capaian Form 2–4 dibanding Form 1.
+        const kelengkapan =
+          f1 > 0 ? Math.round(((f2 + f3 + f4) / (f1 * 3)) * 100) : 0;
+
+        return `
+        <tr>
+          <td>
+            <span class="sk-name">${safeText(row.nama_tim || "-")}</span>
+          </td>
+
+          <td>
+            <span class="count-badge">${f1}</span>
+          </td>
+
+          <td>
+            <span class="count-badge">${f2}</span>
+          </td>
+
+          <td>
+            <span class="count-badge">${f3}</span>
+          </td>
+
+          <td>
+            <span class="count-badge">${f4}</span>
+          </td>
+
+          <td>
+            <div class="prog-bar-wrap">
+              <div class="prog-bar">
+                <div class="prog-fill" style="width:${kelengkapan}%"></div>
+              </div>
+              <span>${kelengkapan}%</span>
+            </div>
+          </td>
+        </tr>
+      `;
+      })
+      .join("");
+  }
+
+  // ========================================
+  // KETERJADIAN RISIKO
+  // ========================================
+
+  async function fetchKeterjadian(params, openModal = false) {
+    const tbody = $("keterjadianBody");
+
+    if (!tbody) return null;
+
+    const requestParams = new URLSearchParams(params);
+    requestParams.set("status", activeKeterjadianStatus);
 
     try {
-      const res = await fetch(DATA_URL + "?" + params.toString());
-      const data = await res.json();
+      const response = await fetch(
+        `${KETERJADIAN_ENDPOINT}?${requestParams.toString()}`,
+      );
 
-      updateRiskMatrix(data.heatmap);
-      const kpi = data.kpi;
+      const result = await response.json();
 
-      // KPI cards
-      document.getElementById("kTotalRisiko").textContent = kpi.totalRisiko;
-      document.getElementById("kTotalRtp").textContent = kpi.totalRtp;
-      document.getElementById("kRealisasi").textContent =
-  `${kpi.rtpSelesai} (${kpi.realisasi}%)`;
+      if (!response.ok || !result.status) {
+        throw new Error(result.message || "Gagal mengambil data keterjadian.");
+      }
+
+      const counts = result.counts || {};
+
+      setText("kTerjadi", number(counts.T));
+      setText("kTidakTerjadi", number(counts.TT));
+      setText("kBelumTerjadi", number(counts.BT));
+      setText("kRisikoBaru", number(counts.RB));
+      setText("kBelumDiisi", number(counts.BELUM));
+
+      const title = $("keterjadianTitle");
+
+      if (title) {
+        title.textContent =
+          keterjadianLabels[activeKeterjadianStatus] || "Detail Risiko";
+      }
+
+      const rows = result.data || [];
+
+      if (!rows.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center text-muted py-3">
+              Tidak ada data risiko.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = rows
+          .map(
+            (row, index) => `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${safeText(row.pernyataan_risiko || "-")}</td>
+            <td>${safeText(row.nama_tim || "-")}</td>
+            <td>${safeText(row.nama_kegiatan || "-")}</td>
+            <td>
+              ${
+                activeKeterjadianStatus === "T"
+                  ? number(row.jumlah_keterjadian)
+                  : "-"
+              }
+            </td>
+          </tr>
+        `,
+          )
+          .join("");
+      }
+
+      if (openModal) {
+        const modalElement = $("modalKeterjadian");
+
+        if (modalElement && typeof bootstrap !== "undefined") {
+          bootstrap.Modal.getOrCreateInstance(modalElement).show();
+        }
+      }
+
+      return counts;
+    } catch (error) {
+      console.error("Keterjadian error:", error);
+
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" class="text-center text-danger py-3">
+            Gagal memuat data keterjadian.
+          </td>
+        </tr>
+      `;
+
+      return null;
+    }
+  }
+
+  // ========================================
+  // KLIK KARTU KETERJADIAN
+  // ========================================
+
+  function initKeterjadianCards() {
+    document.querySelectorAll(".keterjadian-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".keterjadian-card").forEach((item) => {
+          item.classList.remove("active");
+        });
+
+        card.classList.add("active");
+
+        activeKeterjadianStatus = card.dataset.status || "T";
+
+        fetchKeterjadian(currentFilters(), true);
+      });
+    });
+
+    const defaultCard = document.querySelector(
+      `.keterjadian-card[data-status="${activeKeterjadianStatus}"]`,
+    );
+
+    if (defaultCard) {
+      defaultCard.classList.add("active");
+    }
+  }
+
+  // ========================================
+  // FETCH DATA DASHBOARD
+  // ========================================
+
+  async function fetchData() {
+    const requestId = ++lastRequestId;
+    const params = currentFilters();
+
+    updateFilterBadge();
+    showLoading(true);
+
+    try {
+      const response = await fetch(`${DATA_ENDPOINT}?${params.toString()}`);
+
+      if (!response.ok) {
+        throw new Error("Gagal mengambil data dashboard.");
+      }
+
+      const data = await response.json();
+
+      // Abaikan respons lama jika filter sudah berubah.
+      if (requestId !== lastRequestId) return;
+
+      if (data.error) {
+        throw new Error(data.message || "Terjadi kesalahan pada server.");
+      }
+
+      // Ambil data keterjadian sesuai filter yang sama.
+      const counts = await fetchKeterjadian(params);
+
+      if (requestId !== lastRequestId) return;
+
+      // ====================================
+      // KPI
+      // ====================================
+
+      const kpi = data.kpi || {};
+
+      setText("kTotalRisiko", number(kpi.totalRisiko));
+      setText("kRisikoTerjadi", number(counts?.T));
+      setText("kTotalRtp", number(kpi.totalRtp));
+
+      setText(
+        "kRealisasi",
+        `${number(kpi.rtpSelesai)} (${number(kpi.realisasi)}%)`,
+      );
+
       setBar("kBarRisiko", 100);
+
       setBar(
-        "kBarRtp",
-        kpi.totalRisiko > 0
-          ? Math.round((kpi.totalRtp / kpi.totalRisiko) * 100)
+        "kBarRisikoTerjadi",
+        number(kpi.totalRisiko) > 0
+          ? (number(counts?.T) / number(kpi.totalRisiko)) * 100
           : 0,
       );
-      setBar("kBarRealisasi", kpi.realisasi);
 
-      // Heatmap
-      //renderHeatmap(data.heatmap);
+      setBar(
+        "kBarRtp",
+        number(kpi.totalRisiko) > 0
+          ? (number(kpi.totalRtp) / number(kpi.totalRisiko)) * 100
+          : 0,
+      );
 
-      // Pie chart level risiko
-      chartPie.data.labels = data.pieLabels;
-      chartPie.data.datasets[0].data = data.pieValues;
-      chartPie.data.datasets[0].backgroundColor = data.pieColors;
-      chartPie.update();
-      renderPieLegend(data.pieLabels, data.pieValues, data.pieColors);
+      setBar("kBarRealisasi", number(kpi.realisasi));
 
-      // Bar chart kategori
-      chartKategori.data.labels = data.kategoriLabels;
-      chartKategori.data.datasets[0].data = data.kategoriValues;
-      chartKategori.update();
+      // ====================================
+      // HEATMAP
+      // ====================================
 
-      // Status RTP
-      const s = data.statusRtp || {};
-      document.getElementById("sBelum").textContent = parseInt(s.belum) || 0;
-      document.getElementById("sProses").textContent = parseInt(s.proses) || 0;
-      document.getElementById("sSelesai").textContent =
-        parseInt(s.selesai) || 0;
-      document.getElementById("sTerlambat").textContent =
-        parseInt(s.terlambat) || 0;
+      updateRiskMatrix(data.heatmap || {});
 
-      // Progress
-      renderProgress(data.progress);
-    } catch (e) {
-      console.error("Fetch error:", e);
+      // Jika heatmap dirender melalui JavaScript,
+      // aktifkan pemanggilan berikut.
+      // renderHeatmap(data.heatmap || {});
+
+      // ====================================
+      // PIE CHART LEVEL RISIKO
+      // ====================================
+
+      if (chartPie) {
+        chartPie.data.labels = data.pieLabels || [];
+        chartPie.data.datasets[0].data = data.pieValues || [];
+        chartPie.data.datasets[0].backgroundColor = data.pieColors || [];
+
+        chartPie.update();
+      }
+
+      renderPieLegend(
+        data.pieLabels || [],
+        data.pieValues || [],
+        data.pieColors || [],
+      );
+
+      // ====================================
+      // GRAFIK KATEGORI
+      // ====================================
+
+      if (chartKategori) {
+        chartKategori.data.labels = data.kategoriLabels || [];
+        chartKategori.data.datasets[0].data = data.kategoriValues || [];
+
+        chartKategori.update();
+      }
+
+      // ====================================
+      // STATUS RTP
+      // ====================================
+
+      const status = data.statusRtp || {};
+
+      setText("sBelum", number(status.belum));
+      setText("sProses", number(status.proses));
+      setText("sSelesai", number(status.selesai));
+      setText("sTerlambat", number(status.terlambat));
+
+      // ====================================
+      // PROGRESS PER TIM
+      // ====================================
+
+      renderProgress(data.progress || []);
+    } catch (error) {
+      console.error("Dashboard error:", error);
+
+      const tbody = $("progressBody");
+
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="text-center text-danger">
+              Gagal memuat data dashboard.
+            </td>
+          </tr>
+        `;
+      }
     } finally {
-      overlay.classList.remove("active");
+      if (requestId === lastRequestId) {
+        showLoading(false);
+      }
     }
-  }, 300);
-}
+  }
 
-document.getElementById("fTahun").addEventListener("change", fetchData);
-document.getElementById("fTriwulan").addEventListener("change", fetchData);
-document.getElementById("fTim").addEventListener("change", fetchData);
-document.getElementById("fKategori").addEventListener("change", fetchData);
+  // ========================================
+  // FILTER DASHBOARD
+  // ========================================
 
-document.getElementById("btnReset").addEventListener("click", () => {
-  document.getElementById("fTahun").value = "";
-  document.getElementById("fTriwulan").value = "";
-  document.getElementById("fTim").value = "";
-  document.getElementById("fKategori").value = "";
+  function initFilters() {
+    FILTER_IDS.forEach((id) => {
+      const el = $(id);
 
-  fetchData();
-});
+      if (el) {
+        el.addEventListener("change", () => {
+          fetchData();
+        });
+      }
+    });
 
-initCharts();
-fetchData();
+    const resetButton = $("btnReset");
+
+    if (resetButton) {
+      resetButton.addEventListener("click", () => {
+        FILTER_IDS.forEach((id) => {
+          const el = $(id);
+
+          if (el) {
+            el.value = "";
+          }
+        });
+
+        fetchData();
+      });
+    }
+  }
+
+  // ========================================
+  // INISIALISASI DASHBOARD
+  // ========================================
+
+  function initDashboard() {
+    updateDate();
+    initCharts();
+    initKeterjadianCards();
+    initFilters();
+
+    fetchData();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initDashboard);
+  } else {
+    initDashboard();
+  }
+})();

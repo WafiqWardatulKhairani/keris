@@ -24,6 +24,76 @@ function irGetUserTeamIds(user) {
   ];
 }
 
+/* OTOMATISASI KATEGORI RISIKO */
+function irUpdateKategoriInfo() {
+  const select = document.getElementById("irKategori");
+  const hiddenSumber = document.getElementById("irSumberRisikoValue");
+  const penjelasanBox = document.getElementById("irPenjelasanKategori");
+  const penjelasanList = document.getElementById("irPenjelasanList");
+
+  if (!select || !hiddenSumber) return;
+
+  const option = select.options[select.selectedIndex];
+
+  const sumber = option?.dataset.sumber || "";
+  const penjelasan = option?.dataset.penjelasan || "";
+
+  // Isi sumber risiko otomatis
+  hiddenSumber.value = sumber;
+
+  // Tampilkan radio sesuai sumber risiko
+  document.querySelectorAll(".ir-sumber-radio").forEach((radio) => {
+    radio.checked = radio.value === sumber;
+  });
+
+  // Tampilkan penjelasan sebagai poin
+  if (penjelasanList) {
+    penjelasanList.innerHTML = "";
+
+    const poin = penjelasan
+      .split(/\r?\n/)
+      .map((item) => item.trim())
+      .filter((item) => item !== "")
+      .map((item) => item.replace(/^-\s*/, ""));
+
+    poin.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      li.className = "mb-1";
+      penjelasanList.appendChild(li);
+    });
+  }
+
+  if (penjelasanBox) {
+    penjelasanBox.style.display = penjelasan ? "block" : "none";
+  }
+}
+
+/* OTOMATISASI KETERANGAN AREA DAMPAK */
+function irUpdateAreaDampakInfo() {
+  const select = document.getElementById("irAreaDampak");
+  const box = document.getElementById("irCakupanAreaBox");
+  const text = document.getElementById("irCakupanAreaText");
+
+  if (!select || !box || !text) return;
+
+  const option = select.options[select.selectedIndex];
+  const cakupan = option?.dataset.cakupan || "";
+
+  text.innerHTML = "";
+
+  if (cakupan.trim() !== "") {
+    const li = document.createElement("li");
+    li.textContent = cakupan;
+    li.className = "mb-1";
+
+    text.appendChild(li);
+    box.style.display = "block";
+  } else {
+    box.style.display = "none";
+  }
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   IR_URL = {
     store: baseUrl + "identifikasi-risiko/store",
@@ -38,6 +108,20 @@ document.addEventListener("DOMContentLoaded", function () {
   irLoadBankRisiko();
   irBindRowClick();
   irInitAutocomplete();
+
+  // Otomatisasi kategori dan sumber risiko
+  document
+    .getElementById("irKategori")
+    ?.addEventListener("change", irUpdateKategoriInfo);
+
+  irUpdateKategoriInfo();
+
+  // Otomatisasi keterangan area dampak
+  document
+    .getElementById("irAreaDampak")
+    ?.addEventListener("change", irUpdateAreaDampakInfo);
+
+  irUpdateAreaDampakInfo();
 
   document.addEventListener("click", function (e) {
     if (!e.target.closest("#irBtnAdd")) return;
@@ -225,8 +309,8 @@ function irSetMode(mode) {
   });
 
   document
-    .querySelectorAll('input[name="sumber_risiko"]')
-    .forEach((r) => (r.disabled = false));
+    .querySelectorAll(".ir-sumber-radio")
+    .forEach((r) => (r.disabled = true));
 }
 
 /* RESET FORM */
@@ -234,6 +318,7 @@ function irResetForm() {
   const form = document.getElementById("irForm");
   if (!form) return;
   form.reset();
+  irUpdateKategoriInfo();
   form.classList.remove("was-validated");
   document.getElementById("irMode").value = "create";
   document.getElementById("irId").value = "";
@@ -242,6 +327,8 @@ function irResetForm() {
   document.getElementById("irDampak").value = "";
   const area = document.getElementById("irAreaDampak");
   if (area) area.value = "";
+
+  irUpdateAreaDampakInfo();
   irHideSuggest();
   irSetMode("create");
 }
@@ -363,13 +450,12 @@ function irLoadDetail(id, row, openAsEdit = false) {
       document.getElementById("irKategori").value =
         data.id_kategori_risiko ?? "";
 
-      document.querySelectorAll('input[name="sumber_risiko"]').forEach((r) => {
-        r.checked = r.value === data.sumber_risiko;
-      });
+      irUpdateKategoriInfo();
 
       const areaSelect = document.getElementById("irAreaDampak");
       if (areaSelect) {
         areaSelect.value = areas[0] || "";
+        irUpdateAreaDampakInfo();
       }
 
       document.getElementById("irOffcanvasTitle").textContent = "Ubah Risiko";

@@ -20,7 +20,7 @@ class IdentifikasiRisikoModel extends Model
         'id_kategori_risiko',
         'sumber_risiko',
         'keterjadian_risiko',
-        'jumlah_keterjadian',
+        'jumlah_keterjadian', 
     ];
 
     protected $useTimestamps = true;

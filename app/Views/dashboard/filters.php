@@ -8,7 +8,7 @@
             <?php endforeach; ?>
         </select>
     </div>
-    <!-- Filter Triwulan -->
+
     <div class="filter-group">
         <label>Triwulan</label>
         <select id="fTriwulan">
@@ -19,6 +19,7 @@
             <option value="4">Triwulan IV (Okt–Des)</option>
         </select>
     </div>
+
     <div class="filter-group">
         <label>Tim Kerja</label>
         <select id="fTim">
@@ -28,6 +29,7 @@
             <?php endforeach; ?>
         </select>
     </div>
+
     <div class="filter-group">
         <label>Kategori Risiko</label>
         <select id="fKategori">
@@ -37,7 +39,11 @@
             <?php endforeach; ?>
         </select>
     </div>
-    <button class="btn-reset" id="btnReset">Reset</button>
+
+    <button class="btn-reset" id="btnReset">
+        <i class="ti ti-refresh"></i> Reset
+    </button>
+
     <div class="filter-indicator" id="filterIndicator" style="display:none">
         <span id="filterBadge"></span>
     </div>

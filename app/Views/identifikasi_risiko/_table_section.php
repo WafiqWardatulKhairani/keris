@@ -53,34 +53,22 @@
                                     </div>
                                 <?php endif; ?>
                             </td>
-                            <td class="py-1.5">
-                                <?php if (!empty($row['nama_kategori'])): ?>
-                                    <span class="badge bg-primary-subtle text-primary border border-primary">
-                                        <?= esc($row['nama_kategori']) ?>
-                                    </span>
-                                <?php else: ?>
-                                    <span class="text-muted small">—</span>
-                                <?php endif; ?>
+                            <!-- KATEGORI -->
+                            <td class="text-center py-1.5">
+                                <?= !empty($row['nama_kategori'])
+                                    ? esc($row['nama_kategori'])
+                                    : '—' ?>
                             </td>
-                            <td class="py-1.5">
-                                <?php if (!empty($row['area_dampak_list'])): ?>
-                                    <?php foreach (explode(', ', $row['area_dampak_list']) as $area): ?>
-                                        <span class="badge bg-success-subtle text-success border border-success me-1 mb-1">
-                                            <?= esc(trim($area)) ?>
-                                        </span>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <span class="text-muted small">—</span>
-                                <?php endif; ?>
+                            <!-- AREA DAMPAK -->
+                            <td class="text-center  py-1.5">
+                                <?= !empty($row['area_dampak_list'])
+                                    ? esc(str_replace(', ', ', ', $row['area_dampak_list']))
+                                    : '—' ?>
                             </td>
-                            <td class="py-1.5">
-                                <?php if ($row['sumber_risiko'] === 'Internal'): ?>
-                                    <span class="badge bg-info-subtle text-info border border-info">Internal</span>
-                                <?php elseif ($row['sumber_risiko'] === 'Eksternal'): ?>
-                                    <span class="badge bg-warning-subtle text-warning border border-warning">Eksternal</span>
-                                <?php else: ?>
-                                    <span class="text-muted small">—</span>
-                                <?php endif; ?>
+                            <td class="text-center  py-1.5">
+                                <?= !empty($row['sumber_risiko'])
+                                    ? esc($row['sumber_risiko'])
+                                    : '—' ?>
                             </td>
                             <td class="text-center">
                                 <div class="d-flex justify-content-center gap-1">

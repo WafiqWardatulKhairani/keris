@@ -36,6 +36,13 @@ $routes->group('', ['filter' => ['auth']], function ($routes) {
         ['filter' => 'role:admin,operator,ketua,pimpinan']
     );
 
+    // Data Keterjadian Risiko Dashboard
+    $routes->get(
+        'dashboard/keterjadian',
+        'DashboardController::keterjadian',
+        ['filter' => 'role:admin,operator,ketua,pimpinan']
+    );
+
     // Detail risiko berdasarkan cell Peta Risiko
     $routes->get(
         'dashboard/risk-detail',
@@ -49,7 +56,6 @@ $routes->group('', ['filter' => ['auth']], function ($routes) {
         ['filter' => 'role:admin,operator,ketua']
     );
 });
-
 // Global Context
 $routes->group('global-context', ['filter' => ['auth']], function ($routes) {
     $routes->post('set', 'GlobalContextController::set', ['filter' => 'role:admin,operator,ketua']);
@@ -231,8 +237,11 @@ $routes->group('penetapan-konteks', [
 
     // Analisis SWOT dan PESTLE Tahunan
     $routes->get('analisis-swot-pestle/list', 'AnalisisSwotPestleController::list', ['filter' => 'role:admin,operator,ketua,pimpinan']);
-    $routes->get('analisis-swot-pestle/riwayat','AnalisisSwotPestleController::riwayat',    ['filter' => 'role:admin,operator,ketua,pimpinan']
-);
+    $routes->get(
+        'analisis-swot-pestle/riwayat',
+        'AnalisisSwotPestleController::riwayat',
+        ['filter' => 'role:admin,operator,ketua,pimpinan']
+    );
     $routes->post('analisis-swot-pestle/store', 'AnalisisSwotPestleController::store', ['filter' => 'role:admin,operator']);
     $routes->post('analisis-swot-pestle/update/(:num)', 'AnalisisSwotPestleController::update/$1', ['filter' => 'role:admin,operator']);
     $routes->post('analisis-swot-pestle/delete/(:num)', 'AnalisisSwotPestleController::delete/$1', ['filter' => 'role:admin,operator']);

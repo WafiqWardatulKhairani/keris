@@ -852,7 +852,8 @@ class KonteksController extends BaseContextController
         }
 
         $idKonteks = (int) $this->request->getPost('id_konteks');
-        $idPeraturan = (int) $this->request->getPost('id_peraturan');
+        $idPeraturan = $this->request->getPost('id_peraturan');
+        $namaCustom = trim($this->request->getPost('nama_peraturan_custom') ?? '');
 
         if (!$this->validateKonteksAccess($idKonteks)) {
             return $this->response->setStatusCode(403)->setJSON([
@@ -861,13 +862,46 @@ class KonteksController extends BaseContextController
             ]);
         }
 
-        $peraturanModel = new PeraturanTerkaitModel();
+        $db = \Config\Database::connect();
+        $db->transStart();
 
-        if (!$peraturanModel->find($idPeraturan)) {
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => 'Peraturan tidak ditemukan.'
-            ]);
+        if ($namaCustom !== '') {
+            if (mb_strlen($namaCustom) > 255) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status' => 'error',
+                    'message' => 'Nama peraturan maksimal 255 karakter.'
+                ]);
+            }
+
+            // Cari nama yang sama agar tidak membuat duplikat master.
+            $master = $db->table('peraturan_terkait')
+                ->where('nama_peraturan', $namaCustom)
+                ->get()
+                ->getRowArray();
+
+            if ($master) {
+                $idPeraturan = (int) $master['id_peraturan'];
+            } else {
+                $db->table('peraturan_terkait')->insert([
+                    'nama_peraturan' => $namaCustom,
+                    'is_default' => false,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+
+                $idPeraturan = (int) $db->insertID();
+            }
+        } else {
+            $idPeraturan = (int) $idPeraturan;
+
+            if (!(new PeraturanTerkaitModel())->find($idPeraturan)) {
+                $db->transRollback();
+
+                return $this->response->setJSON([
+                    'status' => 'error',
+                    'message' => 'Peraturan tidak ditemukan.'
+                ]);
+            }
         }
 
         $model = new KonteksPeraturanModel();
@@ -878,6 +912,8 @@ class KonteksController extends BaseContextController
             ->first();
 
         if ($duplikat) {
+            $db->transRollback();
+
             return $this->response->setJSON([
                 'status' => 'error',
                 'message' => 'Peraturan tersebut sudah ditambahkan.'
@@ -888,6 +924,15 @@ class KonteksController extends BaseContextController
             'id_konteks' => $idKonteks,
             'id_peraturan' => $idPeraturan,
         ]);
+
+        $db->transComplete();
+
+        if ($db->transStatus() === false) {
+            return $this->response->setStatusCode(500)->setJSON([
+                'status' => 'error',
+                'message' => 'Gagal menyimpan peraturan.'
+            ]);
+        }
 
         return $this->response->setJSON([
             'status' => 'success',
@@ -911,13 +956,50 @@ class KonteksController extends BaseContextController
             ]);
         }
 
-        $idPeraturan = (int) $this->request->getPost('id_peraturan');
+        $idPeraturan = $this->request->getPost('id_peraturan');
+        $namaCustom = trim($this->request->getPost('nama_peraturan_custom') ?? '');
 
-        if (!(new PeraturanTerkaitModel())->find($idPeraturan)) {
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => 'Peraturan tidak ditemukan.'
-            ]);
+        $db = \Config\Database::connect();
+        $db->transStart();
+
+        if ($namaCustom !== '') {
+            if (mb_strlen($namaCustom) > 255) {
+                $db->transRollback();
+
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status' => 'error',
+                    'message' => 'Nama peraturan maksimal 255 karakter.'
+                ]);
+            }
+
+            $master = $db->table('peraturan_terkait')
+                ->where('nama_peraturan', $namaCustom)
+                ->get()
+                ->getRowArray();
+
+            if ($master) {
+                $idPeraturan = (int) $master['id_peraturan'];
+            } else {
+                $db->table('peraturan_terkait')->insert([
+                    'nama_peraturan' => $namaCustom,
+                    'is_default' => false,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+
+                $idPeraturan = (int) $db->insertID();
+            }
+        } else {
+            $idPeraturan = (int) $idPeraturan;
+
+            if (!(new PeraturanTerkaitModel())->find($idPeraturan)) {
+                $db->transRollback();
+
+                return $this->response->setJSON([
+                    'status' => 'error',
+                    'message' => 'Peraturan tidak ditemukan.'
+                ]);
+            }
         }
 
         $duplikat = $model
@@ -927,6 +1009,8 @@ class KonteksController extends BaseContextController
             ->first();
 
         if ($duplikat) {
+            $db->transRollback();
+
             return $this->response->setJSON([
                 'status' => 'error',
                 'message' => 'Peraturan tersebut sudah ditambahkan.'
@@ -936,6 +1020,15 @@ class KonteksController extends BaseContextController
         $model->update($id, [
             'id_peraturan' => $idPeraturan
         ]);
+
+        $db->transComplete();
+
+        if ($db->transStatus() === false) {
+            return $this->response->setStatusCode(500)->setJSON([
+                'status' => 'error',
+                'message' => 'Gagal memperbarui peraturan.'
+            ]);
+        }
 
         return $this->response->setJSON([
             'status' => 'success',

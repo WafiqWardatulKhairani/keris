@@ -358,18 +358,36 @@ class IdentifikasiRisikoController extends BaseController
                 'message' => 'Tidak punya akses ke data ini'
             ]);
         }
+        $idKategori = $this->request->getPost('id_kategori_risiko');
+
+        $kategori = $db->table('kategori_risiko')
+            ->select('sumber_risiko')
+            ->where('id_kategori_risiko', $idKategori)
+            ->get()
+            ->getRowArray();
+
+        if (!$kategori) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'message' => 'Kategori risiko tidak valid.'
+            ]);
+        }
+
+        $sumberRisiko = $kategori['sumber_risiko'];
+
         $result = $db->query("
-        INSERT INTO identifikasi_risiko 
-            (id_konteks_proses, pernyataan_risiko, penyebab_risiko, dampak_risiko, id_kategori_risiko, sumber_risiko)
-        VALUES (?, ?, ?, ?, ?, ?)
-        RETURNING id_identifikasi
-    ", [
+    INSERT INTO identifikasi_risiko
+        (id_konteks_proses, pernyataan_risiko, penyebab_risiko,
+         dampak_risiko, id_kategori_risiko, sumber_risiko)
+    VALUES (?, ?, ?, ?, ?, ?)
+    RETURNING id_identifikasi
+", [
             $this->request->getPost('id_konteks_proses'),
             $this->request->getPost('pernyataan_risiko'),
             $this->request->getPost('penyebab_risiko'),
             $this->request->getPost('dampak_risiko'),
-            $this->request->getPost('id_kategori_risiko') ?: null,
-            $this->request->getPost('sumber_risiko'),
+            $idKategori,
+            $sumberRisiko
         ]);
 
         $idIdentifikasi = $result->getRow()->id_identifikasi ?? null;
@@ -416,6 +434,21 @@ class IdentifikasiRisikoController extends BaseController
             ]);
         }
 
+        $idKategori = $this->request->getPost('id_kategori_risiko');
+
+        $kategori = $db->table('kategori_risiko')
+            ->select('sumber_risiko')
+            ->where('id_kategori_risiko', $idKategori)
+            ->get()
+            ->getRowArray();
+
+        if (!$kategori) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'message' => 'Kategori risiko tidak valid.'
+            ]);
+        }
+
         try {
             $db->table('identifikasi_risiko')
                 ->where('id_identifikasi', $id)
@@ -425,7 +458,7 @@ class IdentifikasiRisikoController extends BaseController
                     'penyebab_risiko'    => $this->request->getPost('penyebab_risiko'),
                     'dampak_risiko'      => $this->request->getPost('dampak_risiko'),
                     'id_kategori_risiko' => $this->request->getPost('id_kategori_risiko') ?: null,
-                    'sumber_risiko'      => $this->request->getPost('sumber_risiko'),
+                    'sumber_risiko' => $kategori['sumber_risiko'],
                 ]);
 
             $db->table('identifikasi_area_dampak')

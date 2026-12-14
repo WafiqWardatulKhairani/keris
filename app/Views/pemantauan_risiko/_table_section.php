@@ -219,7 +219,7 @@
                                 </td>
 
                                 <!-- AKSI -->
-                              <td class="text-center pr-action-cell">
+                                <td class="text-center pr-action-cell">
                                     <?php if (!empty($rtp['id_rtp'])): ?>
                                         <div class="d-flex justify-content-center gap-1">
                                             <button type="button"
