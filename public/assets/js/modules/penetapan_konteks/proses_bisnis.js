@@ -210,11 +210,17 @@ document.addEventListener("DOMContentLoaded", () => {
         bsOffcanvas.show();
     });
 
-    // Perubahan pilihan Proses Bisnis
-    pbProses.addEventListener("change", () => {
-        const selected = pbProses.selectedOptions[0];
-        pbJenis.value = selected?.dataset.jenis || "";
-    });
+// Perubahan pilihan Proses Bisnis
+pbProses.addEventListener("change", () => {
+    const selected = pbProses.selectedOptions[0];
+
+    if (!selected || !selected.value) {
+        pbJenis.value = "";
+        return;
+    }
+
+    pbJenis.value = selected.getAttribute("data-jenis") || "";
+});
 
     // Batal: kembalikan data awal
     getEl("pbBtnBatal")?.addEventListener("click", () => {

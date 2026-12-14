@@ -42,69 +42,71 @@ $idKonteks = $activeKonteks['id_konteks'] ?? null;
                     id="pbMode"
                     value="create">
 
-                <div id="pbInputZone">
-                    <!-- JENIS -->
-                    <div class="mb-3">
-                        <label class="ar-form-label">Jenis</label>
-                        <input type="text"
-                            id="pbJenis"
-                            class="form-control"
-                            readonly>
-                    </div>
+               <div id="pbInputZone">
 
-                    <!-- PROSES BISNIS -->
-                    <div class="mb-3">
-                        <label class="ar-form-label">
-                            Proses Bisnis
-                            <span class="text-danger">*</span>
-                        </label>
+    <!-- PROSES BISNIS -->
+    <div class="mb-3">
+        <label class="ar-form-label">
+            Proses Bisnis
+            <span class="text-danger">*</span>
+        </label>
 
-                        <select class="form-select"
-                            name="id_proses"
-                            id="pbProses"
-                            required>
+        <select class="form-select"
+            name="id_proses"
+            id="pbProses"
+            required>
 
-                            <option value="">Pilih Proses Bisnis</option>
+            <option value="">Pilih Proses Bisnis</option>
 
-                            <?php foreach (($allProses ?? []) as $p): ?>
-                                <option
-                                    value="<?= esc($p['id_proses']) ?>"
-                                    data-jenis="<?= esc($p['jenis_proses']) ?>">
-                                    [<?= esc($p['kode_proses']) ?>]
-                                    <?= esc($p['uraian_proses']) ?>
-                                </option>
-                            <?php endforeach; ?>
+            <?php foreach (($allProses ?? []) as $p): ?>
+                <option
+                    value="<?= esc($p['id_proses']) ?>"
+                    data-jenis="<?= esc($p['jenis_proses']) ?>">
+                    [<?= esc($p['kode_proses']) ?>]
+                    <?= esc($p['uraian_proses']) ?>
+                </option>
+            <?php endforeach; ?>
 
-                        </select>
-                    </div>
+        </select>
+    </div>
 
-                    <!-- DESKRIPSI PROSES -->
-                    <div class="mb-3">
-                        <label class="ar-form-label">
-                            Deskripsi Proses
-                        </label>
+    <!-- JENIS -->
+    <div class="mb-3">
+        <label class="ar-form-label">Jenis</label>
+        <input type="text"
+            id="pbJenis"
+            class="form-control"
+            placeholder="Otomatis berdasarkan Proses Bisnis"
+            readonly>
+    </div>
 
-                        <textarea class="form-control"
-                            rows="4"
-                            name="deskripsi_proses"
-                            id="pbDeskripsi"
-                            placeholder="Jelaskan proses bisnis pada konteks ini..."></textarea>
-                    </div>
+    <!-- DESKRIPSI PROSES -->
+    <div class="mb-3">
+        <label class="ar-form-label">
+            Deskripsi Proses
+        </label>
 
-                    <!-- SASARAN KINERJA -->
-                    <div class="mb-3">
-                        <label class="ar-form-label">
-                            Sasaran Kinerja
-                        </label>
+        <textarea class="form-control"
+            rows="4"
+            name="deskripsi_proses"
+            id="pbDeskripsi"
+            placeholder="Jelaskan proses bisnis pada konteks ini..."></textarea>
+    </div>
 
-                        <textarea class="form-control"
-                            rows="6"
-                            name="uraian_sasaran"
-                            id="pbSasaran"
-                            placeholder="Belum ada Sasaran Kinerja"></textarea>
-                    </div>
+    <!-- SASARAN KINERJA -->
+    <div class="mb-3">
+        <label class="ar-form-label">
+            Sasaran Kinerja
+        </label>
 
-                </div>
+        <textarea class="form-control"
+            rows="6"
+            name="uraian_sasaran"
+            id="pbSasaran"
+            placeholder="Belum ada Sasaran Kinerja"></textarea>
+    </div>
+
+</div>
 
                 <hr class="ar-divider">
 

@@ -250,21 +250,22 @@ if (session('global_id_kegiatan')) {
                     <?php if ($canEdit ?? false): ?>
                         <div class="d-flex gap-2">
                             <button type="button"
-                              class="btn pk-btn-data"
+                                class="btn pk-btn-data"
                                 id="btnEditSasaranStrategis">
                                 <i class="ti ti-pencil me-1"></i> Edit
                             </button>
 
                             <button type="button"
-                                class="btn btn-light btn-sm d-none"
+                                class="btn pk-btn-cancel d-none"
                                 id="btnBatalSasaranStrategis">
                                 Batal
                             </button>
 
                             <button type="button"
-                                class="btn btn-primary btn-sm d-none"
+                                class="btn pk-btn-save d-none"
                                 id="btnSimpanSasaranStrategis">
-                                <i class="ti ti-device-floppy me-1"></i> Simpan
+                                <i class="ti ti-device-floppy"></i>
+                                Simpan
                             </button>
                         </div>
                     <?php endif; ?>

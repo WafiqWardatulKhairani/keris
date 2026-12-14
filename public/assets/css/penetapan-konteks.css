@@ -2926,3 +2926,51 @@
         font-size: 13px;
     }
 }
+
+/* Tombol aksi Sasaran Strategis */
+#sectionSasaranStrategis .pk-btn-cancel,
+#sectionSasaranStrategis .pk-btn-save {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    box-shadow: none;
+    transition: all 0.2s ease;
+}
+
+/* Batal */
+#sectionSasaranStrategis .pk-btn-cancel {
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+#sectionSasaranStrategis .pk-btn-cancel:hover {
+    color: #1e293b;
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+/* Simpan */
+#sectionSasaranStrategis .pk-btn-save {
+    color: #fff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+#sectionSasaranStrategis .pk-btn-save:hover {
+    color: #fff;
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+#sectionSasaranStrategis .pk-btn-save:focus,
+#sectionSasaranStrategis .pk-btn-cancel:focus {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
