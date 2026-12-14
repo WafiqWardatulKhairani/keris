@@ -311,20 +311,4 @@
                 }
             });
     }
-
-    // Event delegation untuk klik baris (buka form evaluasi)
-    document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.er-row').forEach(row => {
-            row.addEventListener('click', function(e) {
-                const id = this.dataset.identifikasi;
-                if (id) {
-                    if (typeof openEvaluasiRisiko === 'function') {
-                        openEvaluasiRisiko(id);
-                    } else {
-                        console.warn('openEvaluasiRisiko not defined');
-                    }
-                }
-            });
-        });
-    });
 </script>

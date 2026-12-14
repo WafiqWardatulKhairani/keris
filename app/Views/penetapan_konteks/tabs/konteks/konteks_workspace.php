@@ -250,7 +250,7 @@ if (session('global_id_kegiatan')) {
                     <?php if ($canEdit ?? false): ?>
                         <div class="d-flex gap-2">
                             <button type="button"
-                                class="btn btn-light btn-sm pk-btn-edit"
+                              class="btn pk-btn-data"
                                 id="btnEditSasaranStrategis">
                                 <i class="ti ti-pencil me-1"></i> Edit
                             </button>

@@ -1208,7 +1208,7 @@ body.risk-popup-open {
 @media (max-width: 768px) {
     .dash-wrap .grid-heatmap {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto;
+        grid-template-rows: auto; 
     }
 
     .dash-wrap .grid-heatmap > .card:nth-child(1),

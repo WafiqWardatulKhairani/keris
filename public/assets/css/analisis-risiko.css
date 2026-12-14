@@ -1429,3 +1429,99 @@
         min-width: 850px;
     }
 }
+
+/* =========================================
+   MODAL ANALISIS RISIKO - SERAGAM DENGAN IDENTIFIKASI
+========================================= */
+
+/* Ukuran modal */
+#arModalForm .modal-dialog {
+    width: calc(100% - 32px);
+    max-width: 900px !important;
+    margin: 1rem auto;
+}
+
+/* Kontainer */
+#arModalForm .modal-content {
+    max-height: 86vh;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Header */
+#arModalForm .modal-header {
+    padding: 13px 20px;
+    background: #f8f9fa;
+}
+
+#arModalForm .modal-title {
+    font-size: 16px;
+}
+
+#arModalForm .modal-header small {
+    font-size: 11px;
+}
+
+/* Body */
+#arModalForm .modal-body {
+    padding: 16px 20px;
+    overflow-y: auto;
+    font-size: 12px;
+}
+
+/* Judul bagian */
+#arModalForm .ar-table-heading {
+    font-size: 13px;
+    margin-bottom: 7px;
+    padding-bottom: 6px;
+}
+
+/* Tabel informasi konteks dan risiko */
+#arModalForm .ar-detail-table th,
+#arModalForm .ar-detail-table td {
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+/* Area input */
+#arModalForm .ar-input-zone {
+    padding: 13px 14px 8px;
+    margin-bottom: 12px;
+}
+
+#arModalForm .ar-form-label {
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+#arModalForm .form-control,
+#arModalForm .form-select {
+    font-size: 12px;
+}
+
+/* Footer / tombol */
+#arModalForm .modal-body > form > .d-flex {
+    padding-top: 10px !important;
+}
+
+#arModalForm .btn {
+    font-size: 12px;
+    padding: 6px 16px;
+}
+
+/* Tampilan HP */
+@media (max-width: 576px) {
+    #arModalForm .modal-dialog {
+        width: calc(100% - 20px);
+        margin: 10px auto;
+    }
+
+    #arModalForm .modal-body {
+        padding: 12px;
+    }
+
+    #arModalForm .ar-input-zone {
+        padding: 10px;
+    }
+}

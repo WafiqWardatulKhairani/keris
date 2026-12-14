@@ -610,4 +610,88 @@
     }
 }
 
+/* =========================================
+   DETAIL RISIKO - COMPACT VERSION
+========================================= */
 
+#irModalDetail .modal-dialog {
+    width: calc(100% - 32px);
+    max-width: 900px !important;
+    margin: 1rem auto;
+}
+
+#irModalDetail .modal-content {
+    max-height: 86vh;
+    border-radius: 12px;
+}
+
+/* Header */
+#irModalDetail .modal-header {
+    padding: 13px 20px;
+}
+
+#irModalDetail .modal-title {
+    font-size: 16px;
+}
+
+#irModalDetail .modal-header small {
+    font-size: 11px;
+}
+
+/* Body */
+#irModalDetail .modal-body {
+    padding: 16px 20px;
+    font-size: 12px;
+}
+
+/* Judul bagian */
+#irModalDetail .ir-table-heading {
+    font-size: 13px;
+    margin-bottom: 7px;
+    padding-bottom: 6px;
+}
+
+/* Tabel informasi */
+#irModalDetail .ir-detail-table th,
+#irModalDetail .ir-detail-table td {
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+#irModalDetail .ir-detail-table th {
+    width: 29%;
+}
+
+/* Jarak antar tabel */
+#irModalDetail .ir-detail-table {
+    margin-bottom: 18px !important;
+}
+
+/* Footer */
+#irModalDetail .modal-footer {
+    padding: 9px 20px;
+}
+
+#irModalDetail .modal-footer .btn {
+    font-size: 12px;
+    padding: 6px 16px;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #irModalDetail .modal-dialog {
+        width: calc(100% - 20px);
+        margin: 10px auto;
+    }
+
+    #irModalDetail .modal-body {
+        padding: 12px;
+    }
+
+    #irModalDetail .ir-detail-table th,
+    #irModalDetail .ir-detail-table td {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+}

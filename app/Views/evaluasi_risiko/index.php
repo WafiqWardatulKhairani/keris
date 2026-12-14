@@ -65,8 +65,6 @@
         'filter'  => $filter ?? '',
         'pager'   => $pager ?? null,
     ]) ?>
-    <!-- OFFCANVAS FORM -->
-    <?= view('evaluasi_risiko/_offcanvas_form') ?>
 
     <!-- NAVIGASI ALUR -->
     <?= view('partials/mr_workflow_navigation', [
@@ -76,6 +74,8 @@
     ]) ?>
 </div>
 
+<!-- OFFCANVAS FORM -->
+<?= view('evaluasi_risiko/_offcanvas_form') ?>
 <!-- CSS -->
 <link rel="stylesheet" href="<?= base_url('assets/css/evaluasi-risiko.css') ?>">
 

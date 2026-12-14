@@ -258,7 +258,7 @@ function erBatal() {
   if (id) {
     erLoadDetail(id).then(() => erSetMode("view"));
   } else {
-    bootstrap.Offcanvas.getInstance(
+    bootstrap.Modal.getOrCreateInstance(
       document.getElementById("erOffcanvas"),
     ).hide();
   }
@@ -280,8 +280,7 @@ document.addEventListener("click", function (e) {
     if (!idEvaluasi) return;
 
     erResetForm();
-
-    bootstrap.Offcanvas.getOrCreateInstance(
+    bootstrap.Modal.getOrCreateInstance(
       document.getElementById("erOffcanvas"),
     ).show();
 
@@ -318,8 +317,7 @@ document.addEventListener("click", function (e) {
   const idEvaluasi = row.dataset.evaluasi;
 
   erResetForm();
-
-  bootstrap.Offcanvas.getOrCreateInstance(
+  bootstrap.Modal.getOrCreateInstance(
     document.getElementById("erOffcanvas"),
   ).show();
 
@@ -383,7 +381,7 @@ document.getElementById("erForm")?.addEventListener("submit", function (e) {
 
       success(res) {
         if (res.csrf_token) erCsrfToken = res.csrf_token;
-        bootstrap.Offcanvas.getInstance(
+        bootstrap.Modal.getOrCreateInstance(
           document.getElementById("erOffcanvas"),
         ).hide();
         Swal.fire({
@@ -427,9 +425,9 @@ function erHapus() {
       headers: { "X-Requested-With": "XMLHttpRequest" },
       success(res) {
         if (res.csrf_token) erCsrfToken = res.csrf_token;
-        bootstrap.Offcanvas.getInstance(
-          document.getElementById("erOffcanvas"),
-        ).hide();
+        bootstrap.Modal.getOrCreateInstance(
+    document.getElementById("erOffcanvas")
+).hide();
         Swal.fire({
           icon: "success",
           title: "Berhasil dihapus",

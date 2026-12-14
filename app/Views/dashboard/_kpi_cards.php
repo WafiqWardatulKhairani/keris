@@ -13,10 +13,6 @@
             <b id="kTotalRisiko">0</b>
             <div class="kpi-desc">Risiko teridentifikasi</div>
         </div>
-
-        <div class="kpi-bar" id="kBarRisiko">
-            <div style="width:100%;"></div>
-        </div>
     </div>
 
     <!-- Risiko Terjadi -->
@@ -33,9 +29,6 @@
             <div class="kpi-desc">Risiko dengan status Terjadi (T)</div>
         </div>
 
-        <div class="kpi-bar" id="kBarRisikoTerjadi">
-            <div style="width:0%;"></div>
-        </div>
     </div>
 
     <!-- Total RTP -->
@@ -52,9 +45,6 @@
             <div class="kpi-desc">Rencana penanganan risiko</div>
         </div>
 
-        <div class="kpi-bar" id="kBarRtp">
-            <div style="width:0%;"></div>
-        </div>
     </div>
 
     <!-- Realisasi RTP -->
@@ -71,9 +61,6 @@
             <div class="kpi-desc">Progress pelaksanaan</div>
         </div>
 
-        <div class="kpi-bar" id="kBarRealisasi">
-            <div style="width:0%;"></div>
-        </div>
     </div>
 
 </div>
