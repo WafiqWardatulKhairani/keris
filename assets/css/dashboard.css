@@ -174,88 +174,133 @@
   font-weight: 500;
   overflow-wrap: anywhere;
 }
-
 /* =========================================================
-   KPI CARDS
+   KPI CARDS - EXECUTIVE STYLE
 ========================================================= */
 
 .dash-wrap .kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    min-width: 0;
 }
 
 .dash-wrap .kpi-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 9px;
-  min-width: 0;
-  min-height: 118px;
-  padding: 14px 15px 12px;
-  overflow: hidden;
-  border: 1px solid var(--dash-border);
-  border-radius: 11px;
-  background: #fff;
-  transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    transform 0.18s ease;
+    --kpi-color: #3b82f6;
+    --kpi-soft: #eff6ff;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 17px;
+    min-width: 0;
+    min-height: 158px;
+    padding: 17px 18px 14px;
+    overflow: hidden;
+
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    background: #fff;
+
+    transition: transform .2s ease, box-shadow .2s ease;
 }
 
 .dash-wrap .kpi-card:hover {
-  transform: translateY(-2px);
-  border-color: #d9e3f0;
-  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.055);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .07);
+}
+
+/* Warna tiap indikator */
+
+.dash-wrap .kpi-blue {
+    --kpi-color: #3b82f6;
+    --kpi-soft: #eff6ff;
+}
+
+.dash-wrap .kpi-red {
+    --kpi-color: #dc4545;
+    --kpi-soft: #fff1f1;
+}
+
+.dash-wrap .kpi-purple {
+    --kpi-color: #8b5cf6;
+    --kpi-soft: #f5f3ff;
+}
+
+.dash-wrap .kpi-green {
+    --kpi-color: #10a875;
+    --kpi-soft: #ecfdf5;
+}
+
+/* Bagian ikon dan judul */
+
+.dash-wrap .kpi-top {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
 }
 
 .dash-wrap .kpi-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  font-size: 16px;
+    display: flex;
+    flex: 0 0 38px;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--kpi-soft);
+    color: var(--kpi-color);
+    font-size: 19px;
 }
 
-.dash-wrap .icon-blue {
-  background: #eff6ff;
-  color: #3b82f6;
-}
-.dash-wrap .icon-purple {
-  background: #f5f3ff;
-  color: #8b5cf6;
-}
-.dash-wrap .icon-green {
-  background: #f0fdf4;
-  color: #22a06b;
+.dash-wrap .kpi-label {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .01em;
 }
 
-.dash-wrap .kpi-body span {
-  display: block;
-  margin-bottom: 3px;
-  color: var(--dash-muted);
-  font-size: 10px;
+/* Angka dan deskripsi */
+
+.dash-wrap .kpi-body {
+    min-width: 0;
 }
 
 .dash-wrap .kpi-body b {
-  display: block;
-  color: #14243b;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
+    display: block;
+    margin-bottom: 4px;
+    color: var(--kpi-color);
+    font-size: 30px;
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -.8px;
+    font-variant-numeric: tabular-nums;
 }
 
+.dash-wrap .kpi-desc {
+    color: #8490a2;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* Progress indicator */
+
 .dash-wrap .kpi-bar {
-  height: 3px;
-  margin-top: 2px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: #edf1f6;
+    width: 100%;
+    height: 4px;
+    margin-top: auto;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #edf1f6;
+}
+
+.dash-wrap .kpi-bar > div {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--kpi-color);
+    transition: width .4s ease;
 }
 
 .dash-wrap .kpi-bar::after {
@@ -1181,5 +1226,17 @@ body.risk-popup-open {
 
     .dash-wrap .pie-legend {
         flex-basis: 100%;
+    }
+}
+
+@media (max-width: 992px) {
+    .dash-wrap .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .dash-wrap .kpi-grid {
+        grid-template-columns: 1fr;
     }
 }

@@ -24,7 +24,7 @@ $totalLevel = array_sum($levelRisiko ?? []);
     <div class="ar-summary-header">
         <div>
             <div class="ar-summary-title">
-                Ringkasan Analisis Risiko
+                Informasi Ringkasan Analisis Risiko
             </div>
 
             <div class="ar-summary-subtitle">
@@ -125,7 +125,7 @@ $totalLevel = array_sum($levelRisiko ?? []);
         <div class="ar-filter-section">
 
             <div class="ar-filter-label">
-                Status Analisis
+                Filter Status Analisis
             </div>
 
 
