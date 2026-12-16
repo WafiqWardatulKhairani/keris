@@ -24,8 +24,8 @@
     </div>
 
     <!-- 4. Baris Ketiga: 3 Kolom (Heatmap, Pie, Kategori) -->
-   <div class="grid-heatmap">
-        
+    <div class="grid-heatmap">
+
         <!-- KIRI: Peta Risiko -->
         <div class="card">
             <div class="card-head">
@@ -83,6 +83,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     const DATA_URL = '<?= base_url('dashboard/data') ?>';
+    const KETERJADIAN_URL = '<?= base_url('dashboard/keterjadian') ?>';
 </script>
+
 <script src="<?= base_url('assets/js/modules/dashboard/dashboard.js') ?>"></script>
 <?= $this->endSection() ?>

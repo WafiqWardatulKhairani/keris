@@ -1,4 +1,3 @@
-
 -- 1. Tambahkan kolom tahun.
 -- Data lama otomatis ditetapkan sebagai tahun 2026.
 ALTER TABLE public.tim_sasaran_strategis

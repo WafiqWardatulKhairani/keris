@@ -83,13 +83,13 @@ foreach ($mrKegiatanMenus as $menu) {
 
                                 <ul class="pc-submenu">
 
-                                    <li class="pc-item <?= (
-                                                            $currentPath === 'penetapan-konteks' ||
-                                                            str_starts_with($currentPath, 'penetapan-konteks/')
-                                                        ) ? 'active' : '' ?>">
+                                    <li class="pc-item menu-penetapan-konteks <?= (
+                                                                                    $currentPath === 'penetapan-konteks' ||
+                                                                                    str_starts_with($currentPath, 'penetapan-konteks/')
+                                                                                ) ? 'active' : '' ?>">
                                         <a href="<?= base_url('penetapan-konteks') ?>" class="pc-link">
                                             <span class="pc-micon"><i class="ti ti-settings"></i></span>
-                                            <span class="pc-mtext">Penetapan Konteks</span>
+                                            <span class="pc-mtext">Lingkup, Konteks, Selera Risiko</span>
                                         </a>
                                     </li>
 

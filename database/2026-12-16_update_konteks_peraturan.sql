@@ -1,0 +1,7 @@
+-- 1. TAMBAHKAN KOLOM UNTUK NAMA PERATURAN CUSTOM
+ALTER TABLE konteks_peraturan
+ADD COLUMN nama_peraturan_lainnya VARCHAR(255);
+
+-- 2. ID_PERATURAN BOLEH KOSONG
+ALTER TABLE konteks_peraturan
+ALTER COLUMN id_peraturan DROP NOT NULL;

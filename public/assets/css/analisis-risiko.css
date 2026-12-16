@@ -1525,3 +1525,27 @@
         padding: 10px;
     }
 }
+.sp-group-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #f1f6fc;
+    color: #3478d4;
+    font-size: 19px;
+    transition: all .2s ease;
+}
+
+.sp-group-toggle:hover .sp-group-action {
+    background: #e5efff;
+}
+
+.sp-group-toggle[aria-expanded="true"] .sp-group-action i {
+    transform: rotate(90deg);
+}
+
+.sp-group-action i {
+    transition: transform .2s ease;
+}

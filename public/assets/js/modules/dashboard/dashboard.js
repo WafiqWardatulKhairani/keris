@@ -21,13 +21,8 @@
 
   const FILTER_IDS = ["fTahun", "fTriwulan", "fTim", "fKategori"];
 
-  const KETERJADIAN_ENDPOINT =
-    typeof KETERJADIAN_URL !== "undefined"
-      ? KETERJADIAN_URL
-      : "/dashboard/keterjadian";
-
-  const DATA_ENDPOINT =
-    typeof DATA_URL !== "undefined" ? DATA_URL : "/dashboard/data";
+  const KETERJADIAN_ENDPOINT = KETERJADIAN_URL;
+  const DATA_ENDPOINT = DATA_URL;
 
   let chartPie = null;
   let chartKategori = null;

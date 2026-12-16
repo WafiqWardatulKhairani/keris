@@ -3012,3 +3012,24 @@
     z-index: 1060;
     font-size: 13px;
 }
+
+/* Panah menuju tab Konteks */
+.pk-row-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 19px;
+    text-decoration: none;
+    transition: all .2s ease;
+}
+
+.pk-row-arrow:hover {
+    background: #2563eb;
+    color: #fff;
+    transform: translateX(3px);
+}

@@ -12,6 +12,7 @@ class KonteksPeraturanModel extends Model
     protected $allowedFields = [
         'id_konteks',
         'id_peraturan',
+        'nama_peraturan_lainnya',
     ];
 
     protected $returnType = 'array';

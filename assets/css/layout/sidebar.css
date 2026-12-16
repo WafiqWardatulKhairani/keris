@@ -392,3 +392,23 @@
 > .pc-submenu > .pc-item.pc-hasmenu.pc-trigger > .pc-link .pc-arrow {
     transform: rotate(90deg) !important;
 }
+
+/* FIX: Teks menu Penetapan Konteks tidak terpotong */
+@media (min-width: 769px) {
+    .pc-sidebar:not(.pc-sidebar-mini)
+    .pc-submenu .menu-penetapan-konteks > .pc-link {
+        white-space: normal !important;
+        min-height: 48px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+
+    .pc-sidebar:not(.pc-sidebar-mini)
+    .pc-submenu .menu-penetapan-konteks > .pc-link .pc-mtext {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        line-height: 1.35 !important;
+        font-size: 12.5px !important;
+    }
+}

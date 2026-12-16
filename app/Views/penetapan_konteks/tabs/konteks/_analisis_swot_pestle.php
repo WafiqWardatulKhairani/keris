@@ -1,25 +1,14 @@
 <?php
-
-$idKonteks = (int) ($activeKonteks['id_konteks'] ?? 0);
-
 $idTim = (int) (
     session('global_id_tim')
     ?: ($activeKonteks['id_tim'] ?? 0)
-);
-
-$tahun = (int) (
-    session('global_tahun')
-    ?: ($activeKonteks['tahun'] ?? date('Y'))
 );
 
 $userRole = session('user_role');
 
 $canManage = !empty($canEdit)
     && in_array($userRole, ['admin', 'operator'], true);
-$userRole  = session('user_role');
 
-$canManage = !empty($canEdit)
-    && in_array($userRole, ['admin', 'operator'], true);
 $swot = [
     'S' => ['nama' => 'Strengths', 'arti' => 'Kekuatan'],
     'W' => ['nama' => 'Weaknesses', 'arti' => 'Kelemahan'],
@@ -40,9 +29,7 @@ $pestle = [
 <section
     class="pk-section sp-analysis"
     id="swotPestleSection"
-    data-id-konteks="<?= $idKonteks ?>"
     data-id-tim="<?= $idTim ?>"
-    data-tahun="<?= $tahun ?>"
     data-can-manage="<?= $canManage ? '1' : '0' ?>">
 
     <div class="pk-context-panel pk-data-card">
@@ -66,33 +53,12 @@ $pestle = [
         </div>
 
         <div class="pk-data-divider"></div>
-        <!-- Filter tahun analisis -->
-        <div class="sp-year-filter">
-            <div class="sp-year-field">
-                <label for="swotPestleTahun" class="form-label">
-                    Periode Analisis
-                </label>
-
-                <select
-                    id="swotPestleTahun"
-                    class="form-select"
-                    data-selected-year="<?= $tahun ?>">
-                    <option value="">Memuat tahun...</option>
-                </select>
-            </div>
-        </div>
 
         <div id="swotPestleLoading" class="sp-loading" hidden>
             <span class="spinner-border spinner-border-sm" role="status"></span>
             <span id="swotPestleLoadingText">
                 Memuat data analisis...
             </span>
-        </div>
-
-        <div
-            id="swotPestlePeriodInfo"
-            class="alert alert-info sp-period-info">
-            Analisis SWOT dan PESTLE ditampilkan untuk satu tahun berjalan.
         </div>
 
         <!-- ANALISIS SWOT -->
@@ -109,8 +75,8 @@ $pestle = [
                     <span>Analisis SWOT</span>
                 </span>
 
-                <span class="sp-group-count" id="spSwotTotal">
-                    0 poin
+                <span class="sp-group-action">
+                    <i class="ti ti-chevron-right"></i>
                 </span>
             </button>
 
@@ -133,21 +99,9 @@ $pestle = [
                                     <?= esc($item['nama']) ?>
                                     (<?= esc($item['arti']) ?>)
                                 </span>
-
-                                <span
-                                    class="sp-category-count"
-                                    id="count-SWOT-<?= esc($kode) ?>">
-                                    Memuat data...
-                                </span>
                             </span>
 
                             <span class="sp-category-meta">
-                                <span
-                                    class="sp-category-count-visible"
-                                    data-count-for="count-SWOT-<?= esc($kode) ?>">
-                                    — poin
-                                </span>
-
                                 <i class="fas fa-chevron-right sp-category-action"></i>
                             </span>
                         </button>
@@ -170,8 +124,8 @@ $pestle = [
                     <span>Analisis PESTLE</span>
                 </span>
 
-                <span class="sp-group-count" id="spPestleTotal">
-                    0 poin
+                <span class="sp-group-action">
+                    <i class="ti ti-chevron-right"></i>
                 </span>
             </button>
 
@@ -194,21 +148,9 @@ $pestle = [
                                     <?= esc($item['nama']) ?>
                                     (<?= esc($item['arti']) ?>)
                                 </span>
-
-                                <span
-                                    class="sp-category-count"
-                                    id="count-PESTLE-<?= esc($kode) ?>">
-                                    Memuat data...
-                                </span>
                             </span>
 
                             <span class="sp-category-meta">
-                                <span
-                                    class="sp-category-count-visible"
-                                    data-count-for="count-PESTLE-<?= esc($kode) ?>">
-                                    — poin
-                                </span>
-
                                 <i class="fas fa-chevron-right sp-category-action"></i>
                             </span>
                         </button>
@@ -218,32 +160,6 @@ $pestle = [
         </div>
     </div>
 </section>
-
-<script>
-    // Sinkronkan jumlah poin di sisi kanan dengan count yang diperbarui JS.
-    document.querySelectorAll(
-        '#swotPestleSection .sp-category-count-visible'
-    ).forEach(function(visibleCount) {
-        const sourceId = visibleCount.dataset.countFor;
-        const source = document.getElementById(sourceId);
-
-        if (!source) return;
-
-        const observer = new MutationObserver(function() {
-            const value = source.textContent.trim();
-            visibleCount.textContent = value || '0 poin';
-        });
-
-        observer.observe(source, {
-            childList: true,
-            characterData: true,
-            subtree: true
-        });
-
-        visibleCount.textContent =
-            source.textContent.trim() || 'Memuat data...';
-    });
-</script>
 
 <script>
     document.querySelectorAll(
@@ -275,52 +191,4 @@ $pestle = [
         });
     });
 
-    function updateGroupTotal(type, targetId) {
-        const counts = document.querySelectorAll(
-            '#swotPestleSection [data-count-for^="count-' + type + '-"]'
-        );
-
-        let total = 0;
-
-        counts.forEach(function(element) {
-            const value = parseInt(element.textContent, 10);
-
-            if (Number.isFinite(value)) {
-                total += value;
-            }
-        });
-
-        const target = document.getElementById(targetId);
-
-        if (target) {
-            target.textContent = total + ' poin';
-        }
-    }
-
-    function observeGroupTotal(type, targetId) {
-        const counts = document.querySelectorAll(
-            '#swotPestleSection [data-count-for^="count-' + type + '-"]'
-        );
-
-        counts.forEach(function(element) {
-            const source = document.getElementById(
-                element.dataset.countFor
-            );
-
-            if (!source) return;
-
-            new MutationObserver(function() {
-                updateGroupTotal(type, targetId);
-            }).observe(source, {
-                childList: true,
-                characterData: true,
-                subtree: true
-            });
-        });
-
-        updateGroupTotal(type, targetId);
-    }
-
-    observeGroupTotal('SWOT', 'spSwotTotal');
-    observeGroupTotal('PESTLE', 'spPestleTotal');
 </script>

@@ -4,7 +4,7 @@
  * Fitur:
  * - Memuat jumlah poin per kategori.
  * - Menampilkan detail kategori dalam modal.
- * - CRUD poin analisis tahunan.
+ * - CRUD analisis tahunan.
  *
  * Endpoint mengikuti grup penetapan-konteks.
  */
@@ -16,7 +16,6 @@
   if (!root) return;
 
   const idTim = Number(root.dataset.idTim);
-  let tahun = Number(root.dataset.tahun);
   const canManage = root.dataset.canManage === "1";
 
   const BASE = `${window.BASE_URL ?? window.location.origin}/penetapan-konteks/analisis-swot-pestle`;
@@ -122,64 +121,6 @@
     return result;
   }
 
-  async function loadAvailableYears() {
-    const select = document.getElementById("swotPestleTahun");
-
-    if (!select) return;
-
-    const query = new URLSearchParams({
-      id_tim: idTim,
-    });
-
-    const result = await request(`${BASE}/riwayat?${query}`);
-
-    const years = (result.tahun || [])
-      .map(Number)
-      .filter((year) => Number.isInteger(year) && year > 0)
-      .sort((a, b) => b - a);
-
-    select.innerHTML = "";
-
-    if (!years.length) {
-      select.innerHTML = '<option value="">Belum ada data tahun</option>';
-      select.disabled = true;
-
-      return;
-    }
-
-    years.forEach((year) => {
-      const option = document.createElement("option");
-
-      option.value = year;
-      option.textContent = year;
-
-      select.appendChild(option);
-    });
-
-    const selectedYear = Number(select.dataset.selectedYear);
-
-    tahun = years.includes(selectedYear) ? selectedYear : years[0];
-
-    select.value = String(tahun);
-    select.disabled = false;
-
-    // Aktifkan Select2 jika tersedia.
-    if (window.jQuery?.fn?.select2) {
-      const $select = $(select);
-
-      if ($select.hasClass("select2-hidden-accessible")) {
-        $select.select2("destroy");
-      }
-
-      $select.select2({
-        width: "100%",
-        placeholder: "Pilih tahun",
-        minimumResultsForSearch: 0,
-        dropdownParent: $(document.body),
-      });
-    }
-  }
-
   function post(url, values) {
     const body = new URLSearchParams();
 
@@ -245,7 +186,6 @@
                             <h5 class="modal-title" id="swotPestleModalTitle">
                                 Analisis
                             </h5>
-                            <small class="text-muted" id="swotPestleModalPeriod"></small>
                         </div>
                         <button type="button"
                             class="btn-close"
@@ -274,7 +214,7 @@
                                 class="form-control"
                                 rows="3"
                                 maxlength="10000"
-                                placeholder="Tuliskan poin analisis..."></textarea>
+                                placeholder="Tuliskan analisis..."></textarea>
 
                             <div class="d-flex justify-content-end gap-2 mt-3">
                                 <button type="button"
@@ -318,7 +258,6 @@
       element,
       instance: bootstrap.Modal.getOrCreateInstance(element),
       title: element.querySelector("#swotPestleModalTitle"),
-      period: element.querySelector("#swotPestleModalPeriod"),
       message: element.querySelector("#swotPestleModalMessage"),
       items: element.querySelector("#swotPestleItems"),
       editor: element.querySelector("#swotPestleEditor"),
@@ -360,57 +299,12 @@
     modal.message.hidden = !message;
   }
 
-  async function loadCategoryCounts() {
-    setLoading(true, `Menghitung poin analisis tahun ${tahun}...`);
-    const tasks = [];
-
-    Object.entries(categories).forEach(([jenis, items]) => {
-      Object.keys(items).forEach((kategori) => {
-        const countElement = document.getElementById(
-          `count-${jenis}-${kategori}`,
-        );
-
-        if (!countElement) return;
-
-        countElement.textContent = "Memuat...";
-
-        const query = new URLSearchParams({
-          id_tim: idTim,
-          jenis,
-          kategori,
-          tahun,
-        });
-
-        tasks.push(
-          request(`${BASE}/list?${query}`)
-            .then((result) => {
-              countElement.textContent = `${(result.data || []).length} poin analisis`;
-            })
-            .catch((error) => {
-              console.error(
-                `[SWOT/PESTLE] Gagal memuat ${jenis}-${kategori}:`,
-                error,
-              );
-
-              countElement.textContent = "Gagal memuat";
-            }),
-        );
-      });
-    });
-    try {
-      await Promise.all(tasks);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   async function openCategory(jenis, kategori) {
     activeCategory = { jenis, kategori };
 
     const ui = ensureModal();
 
     ui.title.textContent = `${kategori} — ${categories[jenis][kategori]}`;
-    ui.period.textContent = `Tahun ${tahun}`;
 
     ui.items.innerHTML = "";
     ui.editor.hidden = true;
@@ -426,7 +320,6 @@
         id_tim: idTim,
         jenis,
         kategori,
-        tahun,
       });
 
       const result = await request(`${BASE}/list?${query}`);
@@ -443,7 +336,7 @@
           "warning",
         );
       } else if (!result.data?.length) {
-        setMessage("Belum ada poin analisis pada kategori ini.");
+        setMessage("Belum ada analisis pada kategori ini.");
       } else {
         setMessage("");
       }
@@ -521,7 +414,6 @@
       id_tim: idTim,
       jenis_analisis: activeCategory.jenis,
       kategori: activeCategory.kategori,
-      tahun,
       uraian,
     };
 
@@ -537,8 +429,6 @@
       closeEditor();
 
       await openCategory(activeCategory.jenis, activeCategory.kategori);
-
-      await loadCategoryCounts();
     } catch (error) {
       showError(error);
     } finally {
@@ -553,7 +443,7 @@
 
     if (window.Swal) {
       const result = await Swal.fire({
-        title: "Hapus poin analisis?",
+        title: "Hapus analisis?",
         text: "Data yang dihapus tidak dapat dikembalikan.",
         icon: "warning",
         showCancelButton: true,
@@ -563,7 +453,7 @@
 
       confirmed = result.isConfirmed;
     } else {
-      confirmed = confirm("Yakin ingin menghapus poin analisis ini?");
+      confirmed = confirm("Yakin ingin menghapus analisis ini?");
     }
 
     if (!confirmed) return;
@@ -571,12 +461,9 @@
     try {
       await post(`${BASE}/delete/${encodeURIComponent(item.id_analisis)}`, {
         id_tim: idTim,
-        tahun,
       });
 
       await openCategory(activeCategory.jenis, activeCategory.kategori);
-
-      await loadCategoryCounts();
     } catch (error) {
       showError(error);
     }
@@ -589,34 +476,7 @@
       );
     });
   });
-
-  const selectTahun = document.getElementById("swotPestleTahun");
-
-  async function handleYearChange() {
-    const tahunDipilih = Number(selectTahun.value);
-
-    if (!tahunDipilih || tahunDipilih === tahun) return;
-
-    tahun = tahunDipilih;
-    root.dataset.tahun = String(tahun);
-
-    selectTahun.disabled = true;
-
-    try {
-      await loadCategoryCounts();
-    } finally {
-      selectTahun.disabled = false;
-    }
-  }
-
-  selectTahun?.addEventListener("change", handleYearChange);
-
-  if (window.jQuery && selectTahun) {
-    $(selectTahun).on("select2:select", handleYearChange);
-  }
-
-  // Muat daftar tahun dan jumlah poin saat halaman pertama kali dibuka.
-  loadAvailableYears()
-    .then(() => loadCategoryCounts())
-    .catch(showError);
+  // Tidak menggunakan filter tahun.
+  // Data SWOT dan PESTLE dimuat ketika kategori dibuka.
+  setLoading(false);
 })();

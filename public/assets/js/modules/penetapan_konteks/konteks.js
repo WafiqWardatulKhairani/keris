@@ -748,6 +748,7 @@ const KonteksModule = {
     const tbody = section.querySelector("#bodyPemangku");
     const template = document.getElementById("templateBarisPemangku");
     const btnTambah = document.getElementById("btnTambahPemangku");
+    const btnSimpanSemua = document.getElementById("btnSimpanSemuaPemangku");
 
     if (!tbody || !template || !btnTambah) return;
 
@@ -760,16 +761,26 @@ const KonteksModule = {
       });
     };
 
+    const updateTombolSimpanSemua = () => {
+      if (!btnSimpanSemua) return;
+
+      const jumlahBaru = tbody.querySelectorAll('tr[data-is-new="1"]').length;
+
+      btnSimpanSemua.classList.toggle("d-none", jumlahBaru === 0);
+    };
+
+    const barisBaru = () => [...tbody.querySelectorAll("tr[data-is-new='1']")];
+
     const tampilkanKosong = () => {
       if (tbody.querySelector("tr:not(.baris-kosong)")) return;
 
       tbody.innerHTML = `
-      <tr class="baris-kosong">
-        <td colspan="4" class="text-center text-muted">
-          Belum ada pemangku kepentingan.
-        </td>
-      </tr>
-    `;
+            <tr class="baris-kosong">
+             <td colspan="4" class="text-center text-muted">
+                    Belum ada pemangku kepentingan.
+                </td>
+            </tr>
+        `;
     };
 
     const setModeBaris = (row, edit) => {
@@ -801,38 +812,86 @@ const KonteksModule = {
       if (!isOther) input.value = "";
     };
 
+    const setHubunganOtomatis = (row) => {
+      const namaSelect = row.querySelector(".pk-nama-select");
+      const hubunganSelect = row.querySelector('[data-field="hubungan"]');
+
+      if (!namaSelect || !hubunganSelect) return;
+
+      const nama = namaSelect.options[namaSelect.selectedIndex]?.text.trim();
+
+      const mappingHubungan = {
+        "Kepala dan Wakil Kepala BPS": "Pimpinan Tinggi",
+        "Sekretaris Utama BPS": "Pemilik Risiko Entitas BPS",
+        "BPS Provinsi/Kabupaten/Kota": "Stakeholder Internal",
+        "Pegawai BPS": "Stakeholder Internal",
+        "Mitra Statistik": "Stakeholder Eksternal",
+        "Masyarakat (Responden)": "Stakeholder Eksternal",
+        "Masyarakat (Pengguna Data)": "Stakeholder Eksternal",
+      };
+
+      const hubungan = mappingHubungan[nama];
+
+      if (hubungan) {
+        $(hubunganSelect).val(hubungan);
+        $(hubunganSelect).prop("disabled", true);
+      } else {
+        $(hubunganSelect).val("");
+        $(hubunganSelect).prop("disabled", false);
+      }
+
+      $(hubunganSelect).trigger("change");
+    };
+
     const aturTombol = (row, mode) => {
       const aksi = row.querySelector("td:last-child");
       if (!aksi) return;
 
+      const isNew = row.dataset.isNew === "1";
+
+      if (mode === "edit" && isNew) {
+        aksi.innerHTML = `
+      <div class="d-flex justify-content-center gap-1">
+        <button type="button"
+          class="btn btn-sm btn-outline-secondary btn-batal-pemangku"
+          title="Batal">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+    `;
+        return;
+      }
+
       if (mode === "edit") {
         aksi.innerHTML = `
-        <div class="d-flex justify-content-center gap-1">
-          <button type="button"
-            class="btn btn-sm btn-primary btn-simpan-pemangku">
-            <i class="ti ti-check"></i>
-          </button>
-          <button type="button"
-            class="btn btn-sm btn-outline-secondary btn-batal-pemangku">
-            <i class="ti ti-x"></i>
-          </button>
-        </div>
-      `;
+      <div class="d-flex justify-content-center gap-1">
+        <button type="button"
+          class="btn btn-sm btn-primary btn-simpan-pemangku"
+          title="Simpan">
+          <i class="ti ti-check"></i>
+        </button>
+        <button type="button"
+          class="btn btn-sm btn-outline-secondary btn-batal-pemangku"
+          title="Batal">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+    `;
       } else {
         aksi.innerHTML = `
-        <div class="d-flex justify-content-center gap-1">
-          <button type="button"
-            class="btn btn-sm btn-outline-secondary btn-edit-pemangku"
-            title="Edit">
-            <i class="ti ti-pencil"></i>
-          </button>
-          <button type="button"
-            class="btn btn-sm btn-outline-danger btn-delete-pemangku"
-            title="Hapus">
-            <i class="ti ti-trash"></i>
-          </button>
-        </div>
-      `;
+      <div class="d-flex justify-content-center gap-1">
+        <button type="button"
+          class="btn btn-sm btn-outline-secondary btn-edit-pemangku"
+          title="Edit">
+          <i class="ti ti-pencil"></i>
+        </button>
+        <button type="button"
+          class="btn btn-sm btn-outline-danger btn-delete-pemangku"
+          title="Hapus">
+          <i class="ti ti-trash"></i>
+        </button>
+      </div>
+    `;
       }
     };
 
@@ -857,21 +916,31 @@ const KonteksModule = {
             dropdownParent: $(document.body),
           });
         });
+
+        // Jalankan pemetaan setelah Select2 selesai dibuat
+        setHubunganOtomatis(row);
       }, 100);
     };
 
     const batalEdit = (row) => {
       if (row.dataset.isNew === "1") {
+        row.querySelectorAll("select").forEach((select) => {
+          if ($(select).hasClass("select2-hidden-accessible")) {
+            $(select).select2("destroy");
+          }
+        });
+
         row.remove();
-        tampilkanKosong();
       } else {
         row.innerHTML = row.dataset.original;
       }
 
+      tampilkanKosong();
       updateNomor();
+      updateTombolSimpanSemua();
     };
 
-    const simpanBaris = (row) => {
+    const ambilDataBaris = (row) => {
       const idPemangku =
         row.querySelector('[data-field="id_pemangku"]')?.value || "";
 
@@ -888,50 +957,49 @@ const KonteksModule = {
         PkAlert.warning({
           text: "Nama/Instansi dan Hubungan wajib diisi.",
         });
-        return;
+        return null;
       }
 
       if (namaTerpilih === "Lainnya, sebutkan ..." && !namaLainnya) {
         PkAlert.warning({
           text: "Nama instansi lainnya wajib diisi.",
         });
-        return;
+        return null;
       }
 
-      const data = {
+      return {
         id_konteks: idKonteks,
         id_pemangku: idPemangku,
-        hubungan: hubungan,
+        hubungan,
         nama_lainnya: namaLainnya,
       };
+    };
+
+    const simpanBaris = (row) => {
+      const data = ambilDataBaris(row);
+      if (!data) return;
 
       const id = row.dataset.id;
-      const isNew = !id;
-
-      const url = isNew
-        ? KONTEKS_URL.storePemangku
-        : KONTEKS_URL.updatePemangkuRow(id);
 
       PkAjax.post({
-        url,
+        url: KONTEKS_URL.updatePemangkuRow(id),
         data,
         onSuccess(res) {
           if (res.status !== "success") {
             PkAlert.warning({
-              text: res.message || "Gagal menyimpan data.",
+              text: res.message || "Gagal menyimpan perubahan.",
             });
             return;
           }
 
           PkAlert.success({
-            text: res.message || "Data berhasil disimpan.",
-          }).then(() => {
-            window.location.reload();
-          });
+            text: res.message || "Data berhasil diperbarui.",
+          }).then(() => window.location.reload());
         },
       });
     };
 
+    // Tambah baris baru
     btnTambah.addEventListener("click", () => {
       tbody.querySelector(".baris-kosong")?.remove();
 
@@ -944,14 +1012,18 @@ const KonteksModule = {
 
       mulaiEdit(row);
       updateNomor();
+      updateTombolSimpanSemua();
     });
 
-    tbody.addEventListener("change", (event) => {
-      if (event.target.classList.contains("pk-nama-select")) {
-        toggleNamaLainnya(event.target.closest("tr"));
-      }
+    // Perubahan Nama/Instansi melalui Select2
+    $(tbody).on("change", ".pk-nama-select", function () {
+      const row = this.closest("tr");
+
+      toggleNamaLainnya(row);
+      setHubunganOtomatis(row);
     });
 
+    // Tombol aksi per baris
     tbody.addEventListener("click", (event) => {
       const row = event.target.closest("tr");
       if (!row) return;
@@ -971,19 +1043,14 @@ const KonteksModule = {
         return;
       }
 
+      // Hapus pemangku per baris
       if (event.target.closest(".btn-delete-pemangku")) {
         const id = row.dataset.id;
-
-        if (!id) {
-          row.remove();
-          tampilkanKosong();
-          updateNomor();
-          return;
-        }
+        if (!id) return;
 
         PkAlert.warning({
-          title: "Hapus pemangku kepentingan?",
-          text: "Data yang dihapus tidak bisa dikembalikan.",
+          title: "Hapus pemangku dari konteks?",
+          text: "Data master pemangku tidak akan dihapus.",
           confirmText: "Hapus",
         }).then((result) => {
           if (!result.isConfirmed) return;
@@ -994,7 +1061,7 @@ const KonteksModule = {
             onSuccess(res) {
               if (res.status !== "success") {
                 PkAlert.warning({
-                  text: res.message || "Gagal menghapus data.",
+                  text: res.message || "Gagal menghapus pemangku.",
                 });
                 return;
               }
@@ -1002,9 +1069,10 @@ const KonteksModule = {
               row.remove();
               tampilkanKosong();
               updateNomor();
+              updateTombolSimpanSemua();
 
               PkAlert.success({
-                text: res.message || "Data berhasil dihapus.",
+                text: res.message || "Pemangku berhasil dihapus.",
               });
             },
           });
@@ -1012,7 +1080,56 @@ const KonteksModule = {
       }
     });
 
+    // Simpan semua baris baru sekaligus
+    btnSimpanSemua?.addEventListener("click", () => {
+      const rows = barisBaru();
+
+      if (rows.length === 0) return;
+
+      const dataRows = [];
+
+      for (const row of rows) {
+        const data = ambilDataBaris(row);
+        if (!data) return;
+
+        dataRows.push({
+          id_pemangku: data.id_pemangku,
+          hubungan: data.hubungan,
+          nama_lainnya: data.nama_lainnya,
+        });
+      }
+
+      PkAlert.confirm({
+        title: "Simpan semua pemangku?",
+        text: `${dataRows.length} baris baru akan disimpan.`,
+        confirmText: "Simpan Semua",
+      }).then((result) => {
+        if (!result.isConfirmed) return;
+
+        PkAjax.post({
+          url: KONTEKS_URL.storePemangkuBatch,
+          data: {
+            id_konteks: idKonteks,
+            rows: JSON.stringify(dataRows),
+          },
+          onSuccess(res) {
+            if (res.status !== "success") {
+              PkAlert.warning({
+                text: res.message || "Gagal menyimpan data.",
+              });
+              return;
+            }
+
+            PkAlert.success({
+              text: res.message || "Semua pemangku berhasil disimpan.",
+            }).then(() => window.location.reload());
+          },
+        });
+      });
+    });
+
     updateNomor();
+    updateTombolSimpanSemua();
   },
 
   initPeraturanSection() {
@@ -1021,11 +1138,14 @@ const KonteksModule = {
 
     const tbody = section.querySelector("#bodyPeraturan");
     const btnTambah = document.getElementById("btnTambahPeraturan");
+    const btnSimpanSemua = document.getElementById("btnSimpanSemuaPeraturan");
     const template = document.getElementById("templateBarisPeraturan");
 
-    if (!tbody) return;
+    if (!tbody || !template) return;
 
     const idKonteks = document.getElementById("pkId")?.value || "";
+
+    const barisBaru = () => [...tbody.querySelectorAll('tr[data-is-new="1"]')];
 
     const updateNomor = () => {
       tbody.querySelectorAll("tr:not(.baris-kosong)").forEach((row, index) => {
@@ -1034,16 +1154,21 @@ const KonteksModule = {
       });
     };
 
+    const updateTombolSimpanSemua = () => {
+      if (!btnSimpanSemua) return;
+      btnSimpanSemua.classList.toggle("d-none", barisBaru().length === 0);
+    };
+
     const tampilkanKosong = () => {
       if (tbody.querySelector("tr:not(.baris-kosong)")) return;
 
       tbody.innerHTML = `
-        <tr class="baris-kosong">
-          <td colspan="${btnTambah ? 3 : 2}" class="text-center text-muted">
-            Belum ada peraturan terkait.
-          </td>
-        </tr>
-      `;
+      <tr class="baris-kosong">
+        <td colspan="${btnTambah ? 3 : 2}" class="text-center text-muted">
+          Belum ada peraturan terkait.
+        </td>
+      </tr>
+    `;
     };
 
     const toggleLainnya = (row) => {
@@ -1076,32 +1201,63 @@ const KonteksModule = {
       toggleLainnya(row);
     };
 
+    const hancurkanSelect2 = (row) => {
+      row.querySelectorAll("select").forEach((select) => {
+        if ($(select).hasClass("select2-hidden-accessible")) {
+          $(select).select2("destroy");
+        }
+      });
+    };
+
     const aturTombol = (row, mode) => {
       const aksi = row.querySelector("td:last-child");
-      if (!aksi || !btnTambah) return;
+      if (!aksi) return;
+
+      const isNew = row.dataset.isNew === "1";
+
+      if (mode === "edit" && isNew) {
+        aksi.innerHTML = `
+        <div class="d-flex justify-content-center gap-1">
+          <button type="button"
+            class="btn btn-sm btn-outline-secondary btn-batal-peraturan"
+            title="Batal">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+      `;
+        return;
+      }
 
       aksi.innerHTML =
         mode === "edit"
           ? `
-          <div class="d-flex justify-content-center gap-1">
-            <button type="button" class="btn btn-sm btn-primary btn-simpan-peraturan">
-              <i class="ti ti-check"></i>
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-secondary btn-batal-peraturan">
-              <i class="ti ti-x"></i>
-            </button>
-          </div>
-        `
+        <div class="d-flex justify-content-center gap-1">
+          <button type="button"
+            class="btn btn-sm btn-primary btn-simpan-peraturan"
+            title="Simpan">
+            <i class="ti ti-check"></i>
+          </button>
+          <button type="button"
+            class="btn btn-sm btn-outline-secondary btn-batal-peraturan"
+            title="Batal">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+      `
           : `
-          <div class="d-flex justify-content-center gap-1">
-            <button type="button" class="btn btn-sm btn-outline-secondary btn-edit-peraturan">
-              <i class="ti ti-pencil"></i>
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-danger btn-delete-peraturan">
-              <i class="ti ti-trash"></i>
-            </button>
-          </div>
-        `;
+        <div class="d-flex justify-content-center gap-1">
+          <button type="button"
+            class="btn btn-sm btn-outline-primary btn-edit-peraturan"
+            title="Edit">
+            <i class="ti ti-pencil"></i>
+          </button>
+          <button type="button"
+            class="btn btn-sm btn-outline-danger btn-delete-peraturan"
+            title="Hapus">
+            <i class="ti ti-trash"></i>
+          </button>
+        </div>
+      `;
     };
 
     const mulaiEdit = (row) => {
@@ -1124,91 +1280,100 @@ const KonteksModule = {
     };
 
     const batalEdit = (row) => {
+      hancurkanSelect2(row);
+
       if (row.dataset.isNew === "1") {
         row.remove();
-        tampilkanKosong();
       } else {
         row.innerHTML = row.dataset.original;
       }
 
+      tampilkanKosong();
       updateNomor();
+      updateTombolSimpanSemua();
     };
 
-    const simpanBaris = (row) => {
-      const select = row.querySelector('[data-field="id_peraturan"]');
-      const idPeraturan = select?.value || "";
+    // Ambil data satu baris baru
+    const ambilDataBaris = (row) => {
+      const idPeraturan =
+        row.querySelector('[data-field="id_peraturan"]')?.value || "";
+
       const namaCustom =
         row
           .querySelector('[data-field="nama_peraturan_custom"]')
           ?.value.trim() || "";
 
       if (!idPeraturan) {
-        PkAlert.warning({ text: "Silakan pilih peraturan terlebih dahulu." });
-        return;
+        PkAlert.warning({
+          text: "Silakan pilih peraturan terlebih dahulu.",
+        });
+        return null;
       }
 
       if (idPeraturan === "__other__" && !namaCustom) {
-        PkAlert.warning({ text: "Nama peraturan lainnya wajib diisi." });
-        return;
+        PkAlert.warning({
+          text: "Nama peraturan lainnya wajib diisi.",
+        });
+        return null;
       }
 
-      const id = row.dataset.id;
-      const isNew = !id;
+      return {
+        id_peraturan: idPeraturan === "__other__" ? null : idPeraturan,
+        nama_peraturan_lainnya: idPeraturan === "__other__" ? namaCustom : null,
+      };
+    };
 
-      const url = isNew
-        ? KONTEKS_URL.storePeraturan
-        : KONTEKS_URL.updatePeraturan(id);
+    // Simpan perubahan untuk baris lama saja
+    const simpanBaris = (row) => {
+      const data = ambilDataBaris(row);
+      if (!data) return;
+
+      const id = row.dataset.id;
+      if (!id) return;
 
       PkAjax.post({
-        url,
+        url: KONTEKS_URL.updatePeraturan(id),
         data: {
           id_konteks: idKonteks,
-          id_peraturan: idPeraturan === "__other__" ? "" : idPeraturan,
-          nama_peraturan_custom: idPeraturan === "__other__" ? namaCustom : "",
+          ...data,
         },
         onSuccess(res) {
           if (res.status !== "success") {
             PkAlert.warning({
-              text: res.message || "Gagal menyimpan peraturan.",
+              text: res.message || "Gagal menyimpan perubahan peraturan.",
             });
             return;
           }
 
           PkAlert.success({
-            text: res.message || "Peraturan berhasil disimpan.",
+            text: res.message || "Peraturan berhasil diperbarui.",
           }).then(() => window.location.reload());
         },
       });
     };
 
+    // Tambah banyak baris baru
+    btnTambah?.addEventListener("click", () => {
+      tbody.querySelector(".baris-kosong")?.remove();
+
+      const row = template.content.firstElementChild.cloneNode(true);
+
+      row.dataset.id = "";
+      row.dataset.isNew = "1";
+
+      tbody.appendChild(row);
+
+      mulaiEdit(row);
+      updateNomor();
+      updateTombolSimpanSemua();
+    });
+
+    // Perubahan dropdown
     $(tbody).on("change", '[data-field="id_peraturan"]', function () {
       toggleLainnya(this.closest("tr"));
     });
 
-    if (btnTambah && template) {
-      btnTambah.addEventListener("click", () => {
-        if (tbody.querySelector(".baris-kosong")) {
-          tbody.innerHTML = "";
-        }
-
-        if (tbody.querySelector(".btn-simpan-peraturan")) {
-          PkAlert.warning({
-            text: "Selesaikan penambahan atau pengeditan peraturan sebelumnya.",
-          });
-          return;
-        }
-
-        const row = template.content.firstElementChild.cloneNode(true);
-
-        row.dataset.id = "";
-        row.dataset.isNew = "1";
-
-        tbody.appendChild(row);
-        mulaiEdit(row);
-        updateNomor();
-      });
-    }
-
+    // Aksi per baris
     tbody.addEventListener("click", (event) => {
       const row = event.target.closest("tr");
       if (!row) return;
@@ -1230,13 +1395,7 @@ const KonteksModule = {
 
       if (event.target.closest(".btn-delete-peraturan")) {
         const id = row.dataset.id;
-
-        if (!id) {
-          row.remove();
-          tampilkanKosong();
-          updateNomor();
-          return;
-        }
+        if (!id) return;
 
         PkAlert.warning({
           title: "Hapus peraturan dari konteks?",
@@ -1269,7 +1428,52 @@ const KonteksModule = {
       }
     });
 
+    // Simpan seluruh baris baru sekaligus
+    btnSimpanSemua?.addEventListener("click", () => {
+      const rows = barisBaru();
+
+      if (rows.length === 0) return;
+
+      const dataRows = [];
+
+      for (const row of rows) {
+        const data = ambilDataBaris(row);
+        if (!data) return;
+
+        dataRows.push(data);
+      }
+
+      PkAlert.confirm({
+        title: "Simpan semua peraturan?",
+        text: `${dataRows.length} peraturan baru akan disimpan.`,
+        confirmText: "Simpan Semua",
+      }).then((result) => {
+        if (!result.isConfirmed) return;
+
+        PkAjax.post({
+          url: KONTEKS_URL.storePeraturanBatch,
+          data: {
+            id_konteks: idKonteks,
+            rows: JSON.stringify(dataRows),
+          },
+          onSuccess(res) {
+            if (res.status !== "success") {
+              PkAlert.warning({
+                text: res.message || "Gagal menyimpan peraturan.",
+              });
+              return;
+            }
+
+            PkAlert.success({
+              text: res.message || "Semua peraturan berhasil disimpan.",
+            }).then(() => window.location.reload());
+          },
+        });
+      });
+    });
+
     updateNomor();
+    updateTombolSimpanSemua();
   },
 
   // FORM SUBMIT (CREATE / UPDATE)

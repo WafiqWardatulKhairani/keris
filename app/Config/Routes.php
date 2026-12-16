@@ -202,10 +202,18 @@ $routes->group('penetapan-konteks', [
     $routes->post('konteks/pemangku/store', 'KonteksController::storePemangku');
     $routes->post('konteks/pemangku/update/(:num)', 'KonteksController::updatePemangkuRow/$1');
     $routes->post('konteks/pemangku/delete/(:num)', 'KonteksController::deletePemangkuRow/$1');
+
+    // CRUD Pemangku Kepentingan batch
+    $routes->post('konteks/pemangku/store-batch', 'KonteksController::storePemangkuBatch');
+    $routes->post('konteks/pemangku/delete-batch', 'KonteksController::deletePemangkuBatch');
+
     // CRUD Peraturan Terkait per baris
     $routes->post('konteks/peraturan/store', 'KonteksController::storePeraturan');
     $routes->post('konteks/peraturan/update/(:num)', 'KonteksController::updatePeraturan/$1');
     $routes->post('konteks/peraturan/delete/(:num)', 'KonteksController::deletePeraturan/$1');
+
+    // CRUD Peraturan Terkait batch
+    $routes->post('konteks/peraturan/store-batch', 'KonteksController::storePeraturanBatch');
 
     // Sasaran Kinerja
     $routes->get('sasaran-kinerja', 'SasaranKinerjaController::index', ['filter' => 'role:admin,operator,ketua']);
@@ -239,11 +247,6 @@ $routes->group('penetapan-konteks', [
 
     // Analisis SWOT dan PESTLE Tahunan
     $routes->get('analisis-swot-pestle/list', 'AnalisisSwotPestleController::list', ['filter' => 'role:admin,operator,ketua,pimpinan']);
-    $routes->get(
-        'analisis-swot-pestle/riwayat',
-        'AnalisisSwotPestleController::riwayat',
-        ['filter' => 'role:admin,operator,ketua,pimpinan']
-    );
     $routes->post('analisis-swot-pestle/store', 'AnalisisSwotPestleController::store', ['filter' => 'role:admin,operator']);
     $routes->post('analisis-swot-pestle/update/(:num)', 'AnalisisSwotPestleController::update/$1', ['filter' => 'role:admin,operator']);
     $routes->post('analisis-swot-pestle/delete/(:num)', 'AnalisisSwotPestleController::delete/$1', ['filter' => 'role:admin,operator']);

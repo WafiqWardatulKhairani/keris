@@ -61,24 +61,13 @@
                         <th width="90" class="py-2" style="font-size: 12px;">Tahun</th>
                         <th width="240" class="py-2" style="font-size: 12px;">Tim Kerja</th>
                         <th class="py-2" style="font-size: 12px;">Kegiatan</th>
-                        <th width="160" class="py-2" style="font-size: 12px;">Status</th>
+                        <th width="80" class="text-center py-2" style="font-size: 12px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (!empty($data)): ?>
                         <?php $no = $from ?? 1; ?>
                         <?php foreach ($data as $row): ?>
-                            <?php
-                            $status = $row['status'] ?? 'draft_ruang_lingkup';
-                            $statusLabel = match ($status) {
-                                'lengkap' => 'Ada Konteks',
-                                default   => 'Draft',
-                            };
-                            $statusClass = match ($status) {
-                                'lengkap' => 'pk-badge-lengkap',
-                                default   => 'pk-badge-draft',
-                            };
-                            ?>
                             <tr>
                                 <td class="text-center text-muted py-1.5" style="font-size: 12.5px;"><?= $no++ ?></td>
                                 <td class="py-1.5" style="font-size: 12.5px;">
@@ -96,11 +85,12 @@
                                         <?= esc($row['nama_kegiatan'] ?? '-') ?>
                                     </div>
                                 </td>
-                                <td class="text-center py-1.5">
-                                    <span class="pk-status-badge <?= $statusClass ?>">
-                                        <span class="pk-badge-dot"></span>
-                                        <?= esc($statusLabel) ?>
-                                    </span>
+                                <td class="text-center py-1">
+                                    <a href="<?= site_url('penetapan-konteks/konteks/' . $row['id_konteks']) ?>"
+                                        class="pk-row-arrow"
+                                        title="Buka Konteks">
+                                        <i class="ti ti-arrow-right"></i>
+                                    </a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

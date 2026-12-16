@@ -386,26 +386,34 @@
 }
 
 /* Lebar kolom Pemangku Kepentingan */
+/* Urutan: Checkbox | No. | Nama | Hubungan | Aksi */
+
 #sectionPemangku #tabelPemangku th:nth-child(1),
 #sectionPemangku #tabelPemangku td:nth-child(1) {
-  width: 8% !important;
-  text-align: center;
+    width: 45px !important;
+    text-align: center;
 }
 
 #sectionPemangku #tabelPemangku th:nth-child(2),
 #sectionPemangku #tabelPemangku td:nth-child(2) {
-  width: 40% !important;
+    width: 7% !important;
+    text-align: center;
 }
 
 #sectionPemangku #tabelPemangku th:nth-child(3),
 #sectionPemangku #tabelPemangku td:nth-child(3) {
-  width: 32% !important;
+    width: 38% !important;
 }
 
 #sectionPemangku #tabelPemangku th:nth-child(4),
 #sectionPemangku #tabelPemangku td:nth-child(4) {
-  width: 20% !important;
-  text-align: center;
+    width: 25% !important;
+}
+
+#sectionPemangku #tabelPemangku th:nth-child(5),
+#sectionPemangku #tabelPemangku td:nth-child(5) {
+    width: 120px !important;
+    text-align: center;
 }
 
 /* Semua sel */

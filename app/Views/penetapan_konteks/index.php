@@ -70,12 +70,19 @@
                 deletePemangkuRow: (id) =>
                     `<?= site_url('penetapan-konteks/konteks/pemangku/delete') ?>/${id}`,
 
+                // CRUD Pemangku batch
+                storePemangkuBatch: '<?= site_url('penetapan-konteks/konteks/pemangku/store-batch') ?>',
+                deletePemangkuBatch: '<?= site_url('penetapan-konteks/konteks/pemangku/delete-batch') ?>',
+
                 // CRUD Peraturan per baris
                 storePeraturan: '<?= site_url('penetapan-konteks/konteks/peraturan/store') ?>',
                 updatePeraturan: (id) =>
                     `<?= site_url('penetapan-konteks/konteks/peraturan/update') ?>/${id}`,
                 deletePeraturan: (id) =>
                     `<?= site_url('penetapan-konteks/konteks/peraturan/delete') ?>/${id}`,
+
+                // CRUD Peraturan batch
+                storePeraturanBatch: '<?= site_url('penetapan-konteks/konteks/peraturan/store-batch') ?>',
 
                 table: '<?= site_url('penetapan-konteks/konteks/table') ?>',
                 getPemilik: '<?= site_url('penetapan-konteks/konteks/get-pemilik-provinsi') ?>',

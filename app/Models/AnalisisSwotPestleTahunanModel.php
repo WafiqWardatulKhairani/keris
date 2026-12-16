@@ -16,7 +16,6 @@ class AnalisisSwotPestleTahunanModel extends Model
         'jenis_analisis',
         'kategori',
         'uraian',
-        'tahun',
     ];
 
     protected $useTimestamps = true;
@@ -24,14 +23,11 @@ class AnalisisSwotPestleTahunanModel extends Model
     protected $updatedField  = 'updated_at';
 
     /**
-     * Mengambil seluruh analisis berdasarkan tim dan tahun.
+     * Mengambil seluruh analisis berdasarkan tim kerja.
      */
-    public function getByTimTahun(
-        int $idTim,
-        int $tahun
-    ): array {
+    public function getByTim(int $idTim): array
+    {
         return $this->where('id_tim', $idTim)
-            ->where('tahun', $tahun)
             ->orderBy('jenis_analisis', 'ASC')
             ->orderBy('kategori', 'ASC')
             ->orderBy('id_analisis', 'ASC')
@@ -39,16 +35,14 @@ class AnalisisSwotPestleTahunanModel extends Model
     }
 
     /**
-     * Mengambil analisis berdasarkan kategori.
+     * Mengambil analisis berdasarkan tim dan kategori.
      */
     public function getByKategori(
         int $idTim,
-        int $tahun,
         string $jenis,
         string $kategori
     ): array {
         return $this->where('id_tim', $idTim)
-            ->where('tahun', $tahun)
             ->where('jenis_analisis', $jenis)
             ->where('kategori', $kategori)
             ->orderBy('id_analisis', 'ASC')
