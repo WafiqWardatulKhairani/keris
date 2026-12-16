@@ -1,99 +1,52 @@
-.global-context-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: nowrap;
-    flex: 1;
-    padding: 0 12px;
-}
-.context-group {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-.context-group select {
-    height: 32px;
-    padding: 0 8px;
-    border: 1px solid #dbe2ea;
-    border-radius: 6px;
-    background: #f8fafc;
-    min-width: 140px;
-    max-width: 200px;
-    font-size: 12px;
-    color: #1e293b;
-    cursor: pointer;
-} 
-    /* ← Tahun lebih kecil */
-    .context-group select.select-tahun {
-        min-width: 75px;
-        max-width: 85px;
-    }
 
-    .context-group select:focus {
-        outline: none;
-        border-color: #3b82f6;
-        background: #fff;
-    }
+/* =========================================
+   GLOBAL CONTEXT BAR
+========================================= */
 
-    .btn-context-reset {
-        height: 32px;
-        width: 32px;
-        padding: 0;
-        border: 1px solid #dbe2ea;
-        border-radius: 6px;
-        background: #fff;
-        color: #64748b;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        font-size: 16px;
-        transition: all .15s;
-    }
-
-    .btn-context-reset:hover {
-        background: #fee2e2;
-        border-color: #fca5a5;
-        color: #ef4444;
-    }
-
-    .btn-context-reset i {
-    transition: transform .15s;
-}
-
-.btn-context-reset:hover i {
-    transform: rotate(180deg);
-}
-
-    #ctx_kegiatan {
-    width: 270px;
-    min-width: 270px;
-    max-width: 270px;
-}
-
-/* GLOBAL CONTEXT - COMPACT NAVBAR */
 .global-context-bar {
     display: flex;
     align-items: center;
     gap: 8px;
     flex: 0 1 auto;
+    flex-wrap: nowrap;
     min-width: 0;
     padding: 0 8px;
 }
 
-/* Tahun */
-.global-context-bar .context-group:first-child select {
-    width: 85px;
-    min-width: 85px;
+.context-group {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
 }
 
-/* Tim Kerja */
+/* =========================================
+   TAHUN
+========================================= */
+
+.global-context-bar #ctx_tahun {
+    width: 85px;
+    min-width: 85px;
+    max-width: 85px;
+    height: 38px;
+    padding: 0 8px;
+    border: 1px solid #dbe2ea;
+    border-radius: 7px;
+    background: #f8fafc;
+    font-size: 12px;
+    color: #1e293b;
+}
+
+/* =========================================
+   TIM KERJA - SELECT2
+========================================= */
+
 .global-context-bar .select2-container {
     width: 210px !important;
     min-width: 210px !important;
     max-width: 210px !important;
-    flex-shrink: 1;
+    flex-shrink: 0;
 }
 
 .global-context-bar .select2-selection--single {
@@ -107,26 +60,77 @@
 
 .global-context-bar .select2-selection__rendered {
     font-size: 12px !important;
+    line-height: normal !important;
     padding-left: 10px !important;
     padding-right: 25px !important;
-    line-height: normal !important;
+    color: #1e293b !important;
 }
 
 .global-context-bar .select2-selection__arrow {
     height: 36px !important;
 }
 
-/* Kegiatan */
+/* =========================================
+   KEGIATAN
+========================================= */
+
 .global-context-bar #ctx_kegiatan {
     width: 230px;
-    min-width: 180px;
+    min-width: 230px;
     max-width: 230px;
+    height: 38px;
+    padding: 0 8px;
+    border: 1px solid #dbe2ea;
+    border-radius: 7px;
+    background: #f8fafc;
+    font-size: 12px;
+    color: #1e293b;
 }
 
-/* Dropdown pilihan Tim Kerja */
+/* =========================================
+   RESET BUTTON
+========================================= */
+
+.btn-context-reset {
+    height: 38px;
+    width: 38px;
+    min-width: 38px;
+    padding: 0;
+    border: 1px solid #dbe2ea;
+    border-radius: 7px;
+    background: #fff;
+    color: #64748b;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 16px;
+    transition: all .15s;
+}
+
+.btn-context-reset:hover {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #ef4444;
+}
+
+.btn-context-reset i {
+    transition: transform .15s;
+}
+
+.btn-context-reset:hover i {
+    transform: rotate(180deg);
+}
+
+/* =========================================
+   DROPDOWN SELECT2
+========================================= */
+
 .select2-container--open .select2-dropdown {
     min-width: 210px;
     z-index: 99999;
+    border-color: #dbe2ea;
 }
 
 .select2-container--open .select2-results__options {
@@ -137,6 +141,29 @@
 
 .select2-container--open .select2-results__option {
     display: block !important;
+    width: 100%;
     padding: 7px 10px !important;
     font-size: 12px !important;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1200px) {
+    .global-context-bar {
+        gap: 6px;
+    }
+
+    .global-context-bar .select2-container {
+        width: 180px !important;
+        min-width: 180px !important;
+        max-width: 180px !important;
+    }
+
+    .global-context-bar #ctx_kegiatan {
+        width: 190px;
+        min-width: 190px;
+        max-width: 190px;
+    }
 }

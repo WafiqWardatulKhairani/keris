@@ -1225,7 +1225,7 @@ body.risk-popup-open {
     }
 
     .dash-wrap .pie-legend {
-        flex-basis: 100%;
+        flex-basis: 100%; 
     }
 }
 
