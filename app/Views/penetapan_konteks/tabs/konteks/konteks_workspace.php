@@ -476,11 +476,11 @@ if (session('global_id_kegiatan')) {
                         <table class="table align-middle mb-0 pk-konteks-table" id="tabelPemangku">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="text-center" style="width:65px">No.</th>
-                                    <th>Nama/Instansi</th>
-                                    <th>Hubungan</th>
+                                    <th class="text-center col-no">No.</th>
+                                    <th class="col-nama">Nama/Instansi</th>
+                                    <th class="col-hubungan">Hubungan</th>
                                     <?php if ($canEdit): ?>
-                                        <th class="text-center" style="width:130px">Aksi</th>
+                                        <th class="text-center col-aksi">Aksi</th>
                                     <?php endif; ?>
                                 </tr>
                             </thead>

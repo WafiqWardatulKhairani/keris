@@ -57,32 +57,34 @@ class BaseContextController extends BaseController
             $builder->where('konteks.id_kegiatan', $idKegiatan);
         }
 
-       $result = $builder
-    ->orderBy(
-        "CASE WHEN konteks.status = 'lengkap' THEN 0 ELSE 1 END",
-        'ASC',
-        false
-    )
-    ->orderBy('konteks.created_at', 'DESC')
-    ->first();
+        $result = $builder
+            ->orderBy(
+                "CASE WHEN konteks.status = 'lengkap' THEN 0 ELSE 1 END",
+                'ASC',
+                false
+            )
+            ->orderBy('konteks.created_at', 'DESC')
+            ->first();
 
-log_message('error', 'HASIL ACTIVE KONTEKS: ' . json_encode([
-    'user_id'       => session('user_id'),
-    'role'          => session('user_role'),
-    'tahun'         => session('global_tahun'),
-    'id_tim'        => session('global_id_tim'),
-    'id_kegiatan'   => session('global_id_kegiatan'),
-    'hasil'         => $result,
-]));
+        log_message('error', 'HASIL ACTIVE KONTEKS: ' . json_encode([
+            'user_id'       => session('user_id'),
+            'role'          => session('user_role'),
+            'tahun'         => session('global_tahun'),
+            'id_tim'        => session('global_id_tim'),
+            'id_kegiatan'   => session('global_id_kegiatan'),
+            'hasil'         => $result,
+        ]));
 
-return $result;
+        return $result;
     }
-
-
 
     protected function getListKonteks()
     {
-        return (new KonteksModel())
+        $tahun = session('global_tahun');
+        $idTim = session('global_id_tim');
+        $idKegiatan = session('global_id_kegiatan');
+
+        $builder = (new KonteksModel())
             ->select('
             konteks.id_konteks,
             konteks.tahun,
@@ -109,11 +111,24 @@ return $result;
             )
             ->join('kegiatan', 'kegiatan.id_kegiatan = konteks.id_kegiatan')
             ->join('pengelola_risiko p', 'p.id = konteks.pemilik_risiko_id', 'left')
-            ->join('pengelola_risiko g', 'g.id = konteks.pengelola_risiko_id', 'left')
+            ->join('pengelola_risiko g', 'g.id = konteks.pengelola_risiko_id', 'left');
+
+        if (!empty($tahun)) {
+            $builder->where('konteks.tahun', $tahun);
+        }
+
+        if (!empty($idTim)) {
+            $builder->where('konteks.id_tim', $idTim);
+        }
+
+        if (!empty($idKegiatan) && $idKegiatan !== 'all') {
+            $builder->where('konteks.id_kegiatan', $idKegiatan);
+        }
+
+        return $builder
             ->orderBy('konteks.created_at', 'DESC')
             ->findAll();
     }
-
 
     /**
      * Mengambil daftar ID tim yang dimiliki user.

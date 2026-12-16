@@ -8,7 +8,7 @@ $userRole = session('user_role');
 $userTim  = session('user_tim') ?? [];
 
 // Tim yang tidak ditampilkan pada dropdown dashboard.
-$timDikecualikan = ['Bagian Umum'];
+$timDikecualikan = ['Bagian Umum']; 
 
 // Admin tetap dapat melihat semua tim, kecuali tim yang dikecualikan.
 if ($userRole === 'admin') {

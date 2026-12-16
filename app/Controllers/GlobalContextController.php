@@ -11,7 +11,7 @@ class GlobalContextController extends BaseController
     private function isExcludedTeam($idTim): bool
     {
         $tim = (new TimKerjaModel())
-            ->where('nama_tim', 'Bagian Umum')
+            ->where('nama_tim', 'Bagian Um um')
             ->first();
 
         return $tim !== null

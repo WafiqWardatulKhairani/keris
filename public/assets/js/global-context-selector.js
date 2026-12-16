@@ -399,11 +399,11 @@ function bindEvents() {
     await saveGlobalContext(true);
   });
 
-  tim.addEventListener("change", async function () {
+  $("#ctx_tim").on("change", async function () {
     const selectedTim = this.value;
 
     if (!(await confirmContextChange())) {
-      this.value = gcPrevious.idTim;
+      $("#ctx_tim").val(gcPrevious.idTim).trigger("change.select2");
       return;
     }
 
