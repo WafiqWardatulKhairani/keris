@@ -6,17 +6,29 @@ $idKonteks = $idKonteks ?? null;
 
 <div class="pk-table-wrapper">
     <div class="table-responsive">
-        <table class="table align-middle mb-0 pk-konteks-table">
+        <table class="table align-middle mb-0 pk-konteks-table" id="tabelProsesBisnis">
+            <colgroup>
+                <col class="col-no">
+                <col class="col-kode">
+                <col class="col-jenis">
+                <col class="col-proses">
+                <col class="col-deskripsi">
+                <col class="col-sasaran">
+                <?php if ($canEdit): ?>
+                    <col class="col-aksi">
+                <?php endif; ?>
+            </colgroup>
+
             <thead class="table-light">
                 <tr>
-                    <th width="50" class="text-center py-2" style="font-size: 12px;">No.</th>
-                    <th class="py-2" style="font-size: 12px;">Kode</th>
-                    <th class="py-2" style="font-size: 12px;">Jenis</th>
-                    <th class="py-2" style="font-size: 12px;">Proses Bisnis</th>
-                    <th class="py-2" style="font-size: 12px;">Deskripsi Proses</th>
-                    <th class="py-2" style="font-size: 12px;">Sasaran Kinerja</th>
+                    <th class="text-center">No.</th>
+                    <th>Kode</th>
+                    <th>Jenis</th>
+                    <th>Proses Bisnis</th>
+                    <th>Deskripsi Proses</th>
+                    <th>Sasaran Kinerja</th>
                     <?php if ($canEdit): ?>
-                        <th width="130" class="text-center py-2" style="font-size: 12px;">Aksi</th>
+                        <th class="text-center">Aksi</th>
                     <?php endif; ?>
                 </tr>
             </thead>

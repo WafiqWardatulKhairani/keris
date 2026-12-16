@@ -250,6 +250,9 @@ $routes->group('penetapan-konteks', [
 
     // Update Sasaran Strategis
     $routes->post('konteks/update-sasaran-strategis', 'KonteksController::updateSasaranStrategis', ['filter' => 'role:admin,operator']);
+
+    // Piagam Manajemen Risiko
+    $routes->get('piagam-mr', 'PiagamController::index', ['filter' => 'role:admin,operator,ketua,pimpinan']);
 });
 
 // Identifikasi

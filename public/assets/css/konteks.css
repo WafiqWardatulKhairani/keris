@@ -923,3 +923,196 @@
   white-space: normal !important;
   overflow-wrap: anywhere;
 }
+
+/* =====================================
+   TABEL PERATURAN TERKAIT
+===================================== */
+
+#sectionPeraturan .pk-table-wrapper {
+    width: 100%;
+    border: 1px solid #dce3eb;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#sectionPeraturan .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#sectionPeraturan #tabelPeraturan {
+    width: 100% !important;
+    min-width: 650px;
+    margin: 0;
+    table-layout: fixed;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+/* Lebar kolom */
+#sectionPeraturan #tabelPeraturan .col-no {
+    width: 8%;
+}
+
+#sectionPeraturan #tabelPeraturan .col-nama {
+    width: 72%;
+}
+
+#sectionPeraturan #tabelPeraturan .col-aksi {
+    width: 20%;
+}
+
+/* Semua sel */
+#sectionPeraturan #tabelPeraturan th,
+#sectionPeraturan #tabelPeraturan td {
+    padding: 15px 16px;
+    vertical-align: middle;
+    border: 0 !important;
+    border-right: 1px solid #dce3eb !important;
+    border-bottom: 1px solid #dce3eb !important;
+    overflow-wrap: break-word;
+}
+
+/* Kolom nomor dan aksi */
+#sectionPeraturan #tabelPeraturan th:first-child,
+#sectionPeraturan #tabelPeraturan td:first-child,
+#sectionPeraturan #tabelPeraturan th:last-child,
+#sectionPeraturan #tabelPeraturan td:last-child {
+    text-align: center;
+}
+
+/* Nama peraturan rata kiri */
+#sectionPeraturan #tabelPeraturan td:nth-child(2) {
+    text-align: left !important;
+    white-space: normal !important;
+    overflow-wrap: break-word;
+    line-height: 1.5;
+}
+
+/* Header */
+#sectionPeraturan #tabelPeraturan thead th {
+    background: #edf5fd;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Baris selang-seling */
+#sectionPeraturan #tabelPeraturan tbody tr:nth-child(even) {
+    background: #f7fafc;
+}
+
+/* Tombol aksi */
+#sectionPeraturan #tabelPeraturan td .d-flex {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+/* =====================================
+   TABEL PROSES BISNIS
+===================================== */
+
+.pk-proses-bisnis-section .pk-table-wrapper {
+    width: 100%;
+    border: 1px solid #dce3eb;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.pk-proses-bisnis-section .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.pk-proses-bisnis-section #tabelProsesBisnis {
+    width: 100% !important;
+    min-width: 1100px;
+    margin: 0;
+    table-layout: fixed;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+/* Lebar kolom */
+#tabelProsesBisnis .col-no {
+    width: 6%;
+}
+
+#tabelProsesBisnis .col-kode {
+    width: 10%;
+}
+
+#tabelProsesBisnis .col-jenis {
+    width: 12%;
+}
+
+#tabelProsesBisnis .col-proses {
+    width: 22%;
+}
+
+#tabelProsesBisnis .col-deskripsi {
+    width: 20%;
+}
+
+#tabelProsesBisnis .col-sasaran {
+    width: 15%;
+}
+
+#tabelProsesBisnis .col-aksi {
+    width: 15%;
+}
+
+/* Semua sel */
+#tabelProsesBisnis th,
+#tabelProsesBisnis td {
+    padding: 15px 16px;
+    vertical-align: middle;
+    border: 0 !important;
+    border-right: 1px solid #dce3eb !important;
+    border-bottom: 1px solid #dce3eb !important;
+    overflow-wrap: break-word;
+    white-space: normal;
+    line-height: 1.5;
+}
+
+/* Kolom nomor */
+#tabelProsesBisnis th:first-child,
+#tabelProsesBisnis td:first-child {
+    text-align: center;
+}
+
+/* Header */
+#tabelProsesBisnis thead th {
+    background: #edf5fd;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Baris selang-seling */
+#tabelProsesBisnis tbody tr:nth-child(even) {
+    background: #f7fafc;
+}
+
+/* Kolom aksi */
+#tabelProsesBisnis td:last-child .d-flex {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+/* Hilangkan garis kanan kolom terakhir */
+#tabelProsesBisnis th:last-child,
+#tabelProsesBisnis td:last-child {
+    border-right: 0 !important;
+}
+
+/* Hilangkan garis bawah baris terakhir */
+#tabelProsesBisnis tbody tr:last-child td {
+    border-bottom: 0 !important;
+}

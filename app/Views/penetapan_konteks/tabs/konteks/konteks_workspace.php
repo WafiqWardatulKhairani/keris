@@ -702,76 +702,85 @@ if (session('global_id_kegiatan')) {
                     <div class="pk-table-wrapper">
                         <div class="table-responsive">
                             <table class="table align-middle mb-0 pk-konteks-table" id="tabelPeraturan">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="text-center" style="width:65px">No.</th>
-                                        <th>Nama Peraturan</th>
+                                <table class="table align-middle mb-0 pk-konteks-table" id="tabelPeraturan">
+                                    <colgroup>
+                                        <col class="col-no">
+                                        <col class="col-nama">
                                         <?php if ($canEdit): ?>
-                                            <th class="text-center" style="width:130px">Aksi</th>
+                                            <col class="col-aksi">
                                         <?php endif; ?>
-                                    </tr>
-                                </thead>
+                                    </colgroup>
 
-                                <tbody id="bodyPeraturan">
-                                    <!-- Isi tbody dan foreach yang sekarang tetap dipertahankan -->
-                                    <?php if (empty($barisPeraturan)): ?>
-                                        <tr class="baris-kosong">
-                                            <td colspan="<?= $canEdit ? 3 : 2 ?>"
-                                                class="text-center text-muted">
-                                                Belum ada peraturan terkait.
-                                            </td>
-                                        </tr>
-                                    <?php endif; ?>
-
-                                    <?php foreach ($barisPeraturan as $i => $p): ?>
-                                        <tr data-id="<?= esc($p['id_konteks_peraturan']) ?>">
-                                            <td class="text-center nomor-peraturan">
-                                                <?= $i + 1 ?>
-                                            </td>
-
-                                            <td>
-                                                <span class="peraturan-display">
-                                                    <?= esc($p['nama_peraturan']) ?>
-                                                </span>
-
-                                                <div class="peraturan-editor d-none">
-                                                    <select class="form-select"
-                                                        data-field="id_peraturan"
-                                                        disabled>
-                                                        <option value="">Pilih Peraturan</option>
-
-                                                        <?php foreach ($listPeraturan as $item): ?>
-                                                            <option
-                                                                value="<?= esc($item['id_peraturan']) ?>"
-                                                                <?= (int) $p['id_peraturan'] === (int) $item['id_peraturan'] ? 'selected' : '' ?>>
-                                                                <?= esc($item['nama_peraturan']) ?>
-                                                            </option>
-                                                        <?php endforeach; ?>
-                                                    </select>
-                                                </div>
-                                            </td>
-
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="text-center">No.</th>
+                                            <th>Nama Peraturan</th>
                                             <?php if ($canEdit): ?>
-                                                <td class="text-center">
-                                                    <div class="d-flex justify-content-center gap-1">
-                                                        <button type="button"
-                                                            class="btn btn-sm btn-outline-primary btn-edit-peraturan"
-                                                            title="Edit">
-                                                            <i class="ti ti-pencil"></i>
-                                                        </button>
-
-                                                        <button type="button"
-                                                            class="btn btn-sm btn-outline-danger btn-delete-peraturan"
-                                                            title="Hapus">
-                                                            <i class="ti ti-trash"></i>
-                                                        </button>
-                                                    </div>
-                                                </td>
+                                                <th class="text-center">Aksi</th>
                                             <?php endif; ?>
                                         </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
+                                    </thead>
+
+                                    <tbody id="bodyPeraturan">
+                                        <!-- Isi tbody dan foreach yang sekarang tetap dipertahankan -->
+                                        <?php if (empty($barisPeraturan)): ?>
+                                            <tr class="baris-kosong">
+                                                <td colspan="<?= $canEdit ? 3 : 2 ?>"
+                                                    class="text-center text-muted">
+                                                    Belum ada peraturan terkait.
+                                                </td>
+                                            </tr>
+                                        <?php endif; ?>
+
+                                        <?php foreach ($barisPeraturan as $i => $p): ?>
+                                            <tr data-id="<?= esc($p['id_konteks_peraturan']) ?>">
+                                                <td class="text-center nomor-peraturan">
+                                                    <?= $i + 1 ?>
+                                                </td>
+
+                                                <td>
+                                                    <span class="peraturan-display">
+                                                        <?= esc($p['nama_peraturan']) ?>
+                                                    </span>
+
+                                                    <div class="peraturan-editor d-none">
+                                                        <select class="form-select"
+                                                            data-field="id_peraturan"
+                                                            disabled>
+                                                            <option value="">Pilih Peraturan</option>
+
+                                                            <?php foreach ($listPeraturan as $item): ?>
+                                                                <option
+                                                                    value="<?= esc($item['id_peraturan']) ?>"
+                                                                    <?= (int) $p['id_peraturan'] === (int) $item['id_peraturan'] ? 'selected' : '' ?>>
+                                                                    <?= esc($item['nama_peraturan']) ?>
+                                                                </option>
+                                                            <?php endforeach; ?>
+                                                        </select>
+                                                    </div>
+                                                </td>
+
+                                                <?php if ($canEdit): ?>
+                                                    <td class="text-center">
+                                                        <div class="d-flex justify-content-center gap-1">
+                                                            <button type="button"
+                                                                class="btn btn-sm btn-outline-primary btn-edit-peraturan"
+                                                                title="Edit">
+                                                                <i class="ti ti-pencil"></i>
+                                                            </button>
+
+                                                            <button type="button"
+                                                                class="btn btn-sm btn-outline-danger btn-delete-peraturan"
+                                                                title="Hapus">
+                                                                <i class="ti ti-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                <?php endif; ?>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
                         </div>
                     </div>
 

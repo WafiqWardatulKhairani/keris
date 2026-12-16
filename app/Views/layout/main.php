@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/module/penetapan_konteks/ruang_lingkup/ruang-lingkup.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/penetapan-konteks.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/konteks.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/piagam-mr.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/identifikasi-risiko.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/analisis-risiko.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/evaluasi-risiko.css') ?>">
