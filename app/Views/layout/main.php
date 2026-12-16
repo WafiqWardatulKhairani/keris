@@ -68,12 +68,12 @@
     <?= $this->include('partials/navbar') ?>
 
     <div class="pc-container">
-    <div class="pc-content">
-        <?= $this->renderSection('content') ?>
-    </div>
+        <div class="pc-content">
+            <?= $this->renderSection('content') ?>
+        </div>
 
-    <?= $this->include('partials/footer') ?>
-</div>
+        <?= $this->include('partials/footer') ?>
+    </div>
     <!-- ================= JS AREA ================= -->
 
     <!-- Global JS Variables -->
@@ -114,6 +114,9 @@
 
     <!-- Select2 JS -->
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <!-- Global Select2 A-Z -->
+    <script src="<?= base_url('assets/js/select2-global.js') ?>"></script>
     <!-- Flatpickr -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <!-- Flatpickr Month Select -->
@@ -143,7 +146,7 @@
             });
         </script>
     <?php endif; ?>
-    
+
 </body>
 
 </html>

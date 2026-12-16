@@ -171,6 +171,7 @@ $routes->group('penetapan-konteks', [
     $routes->get('konteks', 'KonteksController::redirectToActive', ['filter' => 'role:admin,operator,ketua']);
     $routes->get('konteks/(:num)', 'KonteksController::show/$1', ['filter' => 'role:admin,operator,ketua']);
     $routes->post('konteks/create-draft', 'KonteksController::createDraft', ['filter' => 'role:admin,operator']);
+    $routes->post('konteks/update-ruang-lingkup', 'KonteksController::updateRuangLingkup', ['filter' => 'role:admin,operator']);
     //$routes->get('konteks/(:num)', 'KonteksController::index/$1', ['filter' => 'role:admin,operator,ketua']);
 
     //$routes->get('penetapan-konteks/konteks/(:num)/edit','PenetapanKonteks\KonteksController::edit/$1');
@@ -187,6 +188,7 @@ $routes->group('penetapan-konteks', [
     $routes->get('konteks/get-pemilik-provinsi', 'KonteksController::getPemilikProvinsi');
     $routes->get('konteks/get-pengelola-list', 'KonteksController::getPengelolaList');
     $routes->get('konteks/get-kegiatan/(:num)', 'KonteksController::getKegiatanByTim/$1');
+    $routes->get('konteks/cek-ruang-lingkup', 'KonteksController::cekRuangLingkup', ['filter' => 'role:admin,operator']);
 
     // Proses Bisnis
     $routes->get('proses-bisnis', 'ProsesBisnisController::index', ['filter' => 'role:admin,operator,ketua']);

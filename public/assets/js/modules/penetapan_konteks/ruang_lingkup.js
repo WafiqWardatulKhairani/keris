@@ -1,67 +1,58 @@
 const RL_URL = window.KONTEKS_CONFIG?.url || {};
-const RL_CSRF = window.KONTEKS_CONFIG?.csrf || {};
-function rlSetMode(mode) {
-  document.getElementById("rlMode").value = mode;
 
-  const isView = mode === "view";
-  const isEdit = mode === "edit";
-  const isCreate = mode === "create";
+async function cekRuangLingkup(idTim, tahun) {
+  const info = document.getElementById("rlTimInfo");
+  const kegiatanSelect = document.getElementById("rl_kegiatan");
+  const simpanBtn = document.getElementById("rlBtnSimpan");
 
-  const show = (id) => document.getElementById(id)?.classList.remove("d-none");
+  info.classList.add("d-none");
+  info.textContent = "";
 
-  const hide = (id) => document.getElementById(id)?.classList.add("d-none");
+  kegiatanSelect.disabled = true;
+  kegiatanSelect.innerHTML = '<option value="">Pilih Kegiatan</option>';
+  simpanBtn.disabled = true;
 
-  [
-    "rlBtnEdit",
-    "rlBtnBatal",
-    "rlBtnSimpan",
-    "rlBtnDelete",
-    "rlBtnTutup",
-  ].forEach(hide);
-
-  if (isCreate) {
-    show("rlBtnSimpan");
-    show("rlBtnTutup");
+  if (!idTim || !tahun) {
+    kegiatanSelect.disabled = false;
+    simpanBtn.disabled = false;
+    return;
   }
 
-  if (isView) {
-    show("rlBtnEdit");
-    show("rlBtnDelete");
-    show("rlBtnTutup");
+  try {
+    const response = await fetch(
+      `${RL_URL.cekRuangLingkup}?id_tim=${idTim}&tahun=${tahun}`,
+      {
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      },
+    );
+
+    const result = await response.json();
+
+    if (result.exists) {
+      info.textContent =
+        "ⓘ Ruang lingkup untuk Tim Kerja ini pada tahun tersebut sudah tersedia.";
+      info.className = "small mt-2 text-danger";
+      info.classList.remove("d-none");
+
+      kegiatanSelect.disabled = true;
+      simpanBtn.disabled = true;
+      return;
+    }
+
+    info.classList.add("d-none");
+    kegiatanSelect.disabled = false;
+    simpanBtn.disabled = false;
+
+    await loadKegiatan(idTim, tahun);
+  } catch (error) {
+    console.error("Gagal mengecek ruang lingkup:", error);
+    info.textContent = "Gagal memeriksa ruang lingkup. Silakan coba lagi.";
+    info.className = "small mt-2 text-danger";
+    info.classList.remove("d-none");
+    simpanBtn.disabled = true;
   }
-
-  if (isEdit) {
-    show("rlBtnBatal");
-    show("rlBtnSimpan");
-  }
-
-  document.getElementById("rlInfoPanel")?.classList.toggle("d-none", !isView);
-
-  document.getElementById("rlInputZone")?.classList.toggle("d-none", isView);
-
-  ["rlTahun", "rl_tim", "rl_kegiatan"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = isView;
-  });
-
-  document.getElementById("rlOffcanvasTitle").textContent = isCreate
-    ? "Tambah Ruang Lingkup"
-    : isEdit
-      ? "Edit Ruang Lingkup"
-      : "Detail Ruang Lingkup";
-}
-
-function rlPopulateView(data) {
-  const map = {
-    rlViewTahun: data.tahun,
-    rlViewTim: data.nama_tim,
-    rlViewKegiatan: data.nama_kegiatan,
-  };
-
-  Object.entries(map).forEach(([id, value]) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = value || "-";
-  });
 }
 
 async function loadKegiatan(idTim, tahun = null) {
@@ -102,126 +93,35 @@ async function loadKegiatan(idTim, tahun = null) {
   }
 }
 
-async function openRuangLingkupDetail(id) {
-  try {
-    const response = await fetch(RL_URL.detail(id), {
-      headers: {
-        "X-Requested-With": "XMLHttpRequest",
-      },
-    });
+function initSelect2TimKerja() {
+  const $tim = $("#rl_tim");
 
-    const result = await response.json();
-    const data = result.konteks;
+  if (!$tim.length) return;
 
-    if (!data) {
-      Swal.fire({
-        icon: "error",
-        title: "Gagal",
-        text: "Data ruang lingkup tidak ditemukan",
-      });
-
-      return;
-    }
-
-    const user = window.APP_USER || {};
-
-    const canManage =
-      user.role === "admin" ||
-      (user.role === "operator" && String(user.id_tim) === String(data.id_tim));
-
-    document.getElementById("rlId").value = data.id_konteks;
-
-    rlPopulateView(data);
-
-    document.getElementById("rlTahun").value = data.tahun || "";
-
-    const timSelect = document.getElementById("rl_tim");
-
-    timSelect.innerHTML = `
-      <option value="${data.id_tim}">
-        ${data.nama_tim}
-      </option>
-    `;
-
-    await loadKegiatan(data.id_tim);
-
-    document.getElementById("rl_kegiatan").value = data.id_kegiatan;
-
-    rlSetMode("view");
-
-    document.getElementById("rl_tim").disabled = true;
-
-    if (!canManage || user.role === "ketua") {
-      document.getElementById("rlBtnEdit")?.classList.add("d-none");
-
-      document.getElementById("rlBtnDelete")?.classList.add("d-none");
-    }
-
-    const offcanvas = bootstrap.Offcanvas.getOrCreateInstance(
-      document.getElementById("offcanvasRuangLingkup"),
-    );
-
-    offcanvas.show();
-  } catch (err) {
-    console.error(err);
-
-    Swal.fire({
-      icon: "error",
-      title: "Error",
-      text: "Gagal memuat detail ruang lingkup",
-    });
+  // Hindari inisialisasi berulang
+  if ($tim.hasClass("select2-hidden-accessible")) {
+    $tim.select2("destroy");
   }
+
+  $tim.select2({
+    width: "100%",
+    placeholder: "Pilih Tim Kerja",
+    allowClear: true,
+    dropdownParent: $("#offcanvasRuangLingkup"),
+  });
 }
 
-document.getElementById("rlBtnEdit")?.addEventListener("click", () => {
-  rlSetMode("edit");
+$("#offcanvasRuangLingkup").on("shown.bs.offcanvas", function () {
+  initSelect2TimKerja();
 });
 
-document
-  .getElementById("rlBtnDelete")
-  ?.addEventListener("click", async function () {
-    const id = document.getElementById("rlId").value;
+document.getElementById("rlBtnBatal")?.addEventListener("click", () => {
+  const offcanvas = bootstrap.Offcanvas.getOrCreateInstance(
+    document.getElementById("offcanvasRuangLingkup"),
+  );
 
-    if (!id) return;
-
-    const confirm = await Swal.fire({
-      title: "Hapus ruang lingkup ini?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: "Ya, Hapus",
-      cancelButtonText: "Batal",
-      confirmButtonColor: "#dc3545",
-      reverseButtons: true,
-    });
-
-    if (!confirm.isConfirmed) return;
-
-    const response = await fetch(RL_URL.delete, {
-      method: "POST",
-      headers: {
-        "X-Requested-With": "XMLHttpRequest",
-      },
-      body: new URLSearchParams({
-        id_konteks: id,
-        [RL_CSRF.name]: RL_CSRF.token,
-      }),
-    });
-
-    const result = await response.json();
-
-    if (result.status === "success") {
-      bootstrap.Offcanvas.getInstance(
-        document.getElementById("offcanvasRuangLingkup"),
-      )?.hide();
-
-      Swal.fire({
-        icon: "success",
-        title: "Berhasil dihapus",
-        timer: 1200,
-        showConfirmButton: false,
-      }).then(() => location.reload());
-    }
-  });
+  offcanvas.hide();
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("formRuangLingkup");
@@ -233,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!form) return;
 
-  const tahunPicker = $('input[name="tahun"]').datepicker({
+  $('input[name="tahun"]').datepicker({
     format: "yyyy",
     minViewMode: 2,
     autoHide: true,
@@ -243,36 +143,13 @@ document.addEventListener("DOMContentLoaded", () => {
   console.log("JUMLAH INPUT TAHUN =", $('input[name="tahun"]').length);
   console.log("INIT TAHUN =", document.getElementById("rlTahun").value);
 
-  const user = window.APP_USER || {};
-
-  if (user.role === "operator" && user.id_tim) {
-    timSelect.value = user.id_tim;
-    timSelect.disabled = true;
-
-    loadKegiatan(user.id_tim, document.getElementById("rlTahun").value);
-  }
-
   timSelect.addEventListener("change", function () {
-    const idTim = this.value;
-    const tahun = document.getElementById("rlTahun").value;
-
-    kegiatanSelect.innerHTML = '<option value="">Pilih Kegiatan</option>';
-
-    if (!idTim) return;
-
-    loadKegiatan(idTim, tahun);
+    cekRuangLingkup(this.value, document.getElementById("rlTahun").value);
   });
 
   $("#rlTahun").on("pick.datepicker", function () {
     setTimeout(() => {
-      const tahun = this.value;
-      const idTim = timSelect.value;
-
-      console.log("PICK YEAR =", tahun);
-
-      if (!idTim) return;
-
-      loadKegiatan(idTim, tahun);
+      cekRuangLingkup(timSelect.value, this.value);
     }, 0);
   });
 
@@ -306,12 +183,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (dp) {
         dp.hide();
-        dp.destroy();
       }
 
       const confirm = await Swal.fire({
         title: "Simpan ruang lingkup?",
-        text: "Draft konteks akan dibuat dan dilanjutkan ke halaman konteks",
+        text: "Draft konteks akan dibuat dan dilanjutkan ke halaman konteks.",
         icon: "question",
         showCancelButton: true,
         confirmButtonText: "Ya, simpan",
@@ -334,13 +210,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const result = await response.json();
 
-      console.log(result);
-
       if (result.status === "success") {
         Swal.fire({
           icon: "success",
           title: "Berhasil",
-          text: "Ruang lingkup berhasil disimpan",
+          text: "Ruang lingkup berhasil disimpan.",
           confirmButtonText: "Lanjut",
           customClass: {
             popup: "swal-mantis",
@@ -355,7 +229,7 @@ document.addEventListener("DOMContentLoaded", () => {
       Swal.fire({
         icon: "error",
         title: "Gagal",
-        text: result.message || "Gagal menyimpan ruang lingkup",
+        text: result.message || "Gagal menyimpan ruang lingkup.",
         customClass: {
           popup: "swal-mantis",
         },
@@ -374,8 +248,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  rlSetMode("create");
-  // FILTER RUANG LINGKUP
+  document.getElementById("rlMode").value = "create";
+  document.getElementById("rlBtnBatal")?.classList.remove("d-none");
+  document.getElementById("rlBtnSimpan")?.classList.remove("d-none");
+  document.getElementById("rlOffcanvasTitle").textContent =
+    "Tambah Ruang Lingkup";
   // FILTER RUANG LINGKUP
   const filterForm = document.querySelector(".pk-filter-bar");
 
@@ -390,6 +267,13 @@ document.addEventListener("DOMContentLoaded", () => {
             minimumResultsForSearch: 0,
             placeholder: "Pilih...",
             allowClear: false,
+            sorter: function (data) {
+              return data.sort((a, b) =>
+                a.text.localeCompare(b.text, "id", {
+                  sensitivity: "base",
+                }),
+              );
+            },
           });
         }
       });
@@ -412,14 +296,6 @@ document.addEventListener("DOMContentLoaded", () => {
       window.location.href = window.location.pathname;
     });
   }
-});
-
-document.addEventListener("click", function (e) {
-  const row = e.target.closest(".rl-row");
-
-  if (!row) return;
-
-  openRuangLingkupDetail(row.dataset.id);
 });
 
 // PERTAHANKAN POSISI SCROLL

@@ -10,6 +10,7 @@
             },
             url: {
                 createDraft: '<?= site_url('penetapan-konteks/konteks/create-draft') ?>',
+                updateRuangLingkup: '<?= site_url('penetapan-konteks/konteks/update-ruang-lingkup') ?>',
                 store: '<?= site_url('penetapan-konteks/konteks/store') ?>',
                 update: '<?= site_url('penetapan-konteks/konteks/update') ?>',
                 delete: '<?= site_url('penetapan-konteks/konteks/delete') ?>',
@@ -23,6 +24,7 @@
                 getPemilik: '<?= site_url('penetapan-konteks/konteks/get-pemilik-provinsi') ?>',
                 getPengelola: '<?= site_url('penetapan-konteks/konteks/get-pengelola-list') ?>',
                 getKegiatan: (id) => `<?= site_url('penetapan-konteks/konteks/get-kegiatan') ?>/${id}`,
+                cekRuangLingkup: '<?= site_url('penetapan-konteks/konteks/cek-ruang-lingkup') ?>',
             }
         };
     </script>

@@ -71,3 +71,72 @@
     min-width: 270px;
     max-width: 270px;
 }
+
+/* GLOBAL CONTEXT - COMPACT NAVBAR */
+.global-context-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0 8px;
+}
+
+/* Tahun */
+.global-context-bar .context-group:first-child select {
+    width: 85px;
+    min-width: 85px;
+}
+
+/* Tim Kerja */
+.global-context-bar .select2-container {
+    width: 210px !important;
+    min-width: 210px !important;
+    max-width: 210px !important;
+    flex-shrink: 1;
+}
+
+.global-context-bar .select2-selection--single {
+    height: 38px !important;
+    display: flex !important;
+    align-items: center;
+    border: 1px solid #dbe2ea !important;
+    border-radius: 7px !important;
+    background: #f8fafc !important;
+}
+
+.global-context-bar .select2-selection__rendered {
+    font-size: 12px !important;
+    padding-left: 10px !important;
+    padding-right: 25px !important;
+    line-height: normal !important;
+}
+
+.global-context-bar .select2-selection__arrow {
+    height: 36px !important;
+}
+
+/* Kegiatan */
+.global-context-bar #ctx_kegiatan {
+    width: 230px;
+    min-width: 180px;
+    max-width: 230px;
+}
+
+/* Dropdown pilihan Tim Kerja */
+.select2-container--open .select2-dropdown {
+    min-width: 210px;
+    z-index: 99999;
+}
+
+.select2-container--open .select2-results__options {
+    display: block !important;
+    max-height: 220px !important;
+    overflow-y: auto !important;
+}
+
+.select2-container--open .select2-results__option {
+    display: block !important;
+    padding: 7px 10px !important;
+    font-size: 12px !important;
+}

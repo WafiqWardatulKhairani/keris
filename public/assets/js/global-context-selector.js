@@ -8,6 +8,22 @@ const GC_DEFAULT = window.GC_CONFIG?.default || {};
 const GC_USER = window.GC_CONFIG?.user || {};
 
 let gcInitialized = false;
+
+function initGlobalContextSelect2() {
+  $("#ctx_tim").select2({
+    width: "210px",
+    minimumResultsForSearch: 0,
+    dropdownParent: $(document.body),
+    sorter: function (data) {
+      return data.sort((a, b) =>
+        a.text.localeCompare(b.text, "id", {
+          sensitivity: "base",
+        }),
+      );
+    },
+  });
+}
+
 let gcPrevious = {
   tahun: "",
   idTim: "",
@@ -319,6 +335,7 @@ function confirmContextChange() {
 }
 
 async function initGlobalContext() {
+  initGlobalContextSelect2();
   bindEvents();
 
   const selectedTim = document.getElementById("ctx_tim").value;

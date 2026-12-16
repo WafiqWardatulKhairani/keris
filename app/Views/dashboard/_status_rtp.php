@@ -1,5 +1,5 @@
 <div class="card">
-    <div class="card-head"> 
+    <div class="card-head">
         <div>
             <span>Status Pemantauan RTP</span>
             <br>
@@ -9,7 +9,7 @@
     <div class="card-body">
         <div class="status-rtp-grid" id="statusRtpGrid">
             <div class="status-card s-belum">
-                <div class="s-icon"><i class="ti ti-clock-pause"></i></div>
+                <div class="s-icon"><i class="ti ti-clock"></i></div>
                 <div class="s-body">
                     <span>Belum Dilaksanakan</span>
                     <b id="sBelum">0</b>

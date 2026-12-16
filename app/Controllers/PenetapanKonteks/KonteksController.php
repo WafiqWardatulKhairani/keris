@@ -140,7 +140,11 @@ class KonteksController extends BaseContextController
 
         $idTimAktif = (int) $activeKonteks['id_tim'];
 
-        // Ambil indikator yang dipilih oleh Tim Kerja
+
+        $idTimAktif = (int) $activeKonteks['id_tim'];
+        $tahunAktif = (int) $activeKonteks['tahun'];
+
+        // Ambil indikator berdasarkan Tim Kerja dan Tahun aktif
         $selectedSasaranStrategis = $db->table('tim_sasaran_strategis tss')
             ->select('
         ss.id_sasaran_strategis,
@@ -156,11 +160,13 @@ class KonteksController extends BaseContextController
                 's.id_sasaran = ss.id_sasaran'
             )
             ->where('tss.id_tim', $idTimAktif)
+            ->where('tss.tahun', $tahunAktif)
             ->orderBy('ss.id_sasaran_strategis', 'ASC')
             ->get()
             ->getRowArray();
 
         $selectedHierarki = $selectedSasaranStrategis ?? [];
+
         $listWilayah = (new WilayahModel())
             ->orderBy('nama_wilayah', 'ASC')
             ->findAll();
@@ -468,8 +474,14 @@ class KonteksController extends BaseContextController
         $exists = $this->model
             ->where('tahun', $data['tahun'])
             ->where('id_tim', $data['id_tim'])
-            ->where('id_kegiatan', $data['id_kegiatan'])
             ->first();
+
+        if ($exists) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Tim Kerja ini sudah memiliki ruang lingkup pada tahun tersebut.'
+            ]);
+        }
 
         if ($exists) {
             return $this->response->setJSON([
@@ -490,6 +502,80 @@ class KonteksController extends BaseContextController
         return $this->response->setJSON([
             'status' => 'success',
             'id'     => $id,
+        ]);
+    }
+
+
+    /* UPDATE RUANG LINGKUP */
+    public function updateRuangLingkup()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status' => 'error',
+                'message' => 'Permintaan tidak valid.'
+            ]);
+        }
+
+        $id = (int) $this->request->getPost('id_konteks');
+
+        $tahun = (int) $this->request->getPost('tahun');
+        $idTim = (int) $this->request->getPost('id_tim');
+        $idKegiatan = (int) $this->request->getPost('id_kegiatan');
+
+        if ($id <= 0 || $tahun <= 0 || $idTim <= 0 || $idKegiatan <= 0) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'message' => 'Data ruang lingkup belum lengkap.'
+            ]);
+        }
+
+        if (!$this->validateKonteksAccess($id)) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'status' => 'error',
+                'message' => 'Tidak punya akses.'
+            ]);
+        }
+
+        $konteks = $this->model->find($id);
+
+        if (!$konteks) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'status' => 'error',
+                'message' => 'Ruang lingkup tidak ditemukan.'
+            ]);
+        }
+
+        // Cegah duplikasi ruang lingkup
+        $exists = $this->model
+            ->where('tahun', $tahun)
+            ->where('id_tim', $idTim)
+            ->where('id_kegiatan', $idKegiatan)
+            ->where('id_konteks !=', $id)
+            ->first();
+
+        if ($exists) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'message' => 'Kegiatan tersebut sudah memiliki ruang lingkup pada tahun yang sama.'
+            ]);
+        }
+
+        $updated = $this->model->update($id, [
+            'tahun' => $tahun,
+            'id_tim' => $idTim,
+            'id_kegiatan' => $idKegiatan,
+        ]);
+
+        if (!$updated) {
+            return $this->response->setStatusCode(500)->setJSON([
+                'status' => 'error',
+                'message' => 'Gagal memperbarui ruang lingkup.'
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'message' => 'Ruang lingkup berhasil diperbarui.'
         ]);
     }
 
@@ -527,7 +613,7 @@ class KonteksController extends BaseContextController
 
         // Ambil Tim Kerja dari konteks
         $konteks = $db->table('konteks')
-            ->select('id_tim')
+            ->select('id_tim, tahun')
             ->where('id_konteks', $idKonteks)
             ->get()
             ->getRowArray();
@@ -542,6 +628,7 @@ class KonteksController extends BaseContextController
         }
 
         $idTim = (int) $konteks['id_tim'];
+        $tahun = (int) $konteks['tahun'];
 
         $db->transStart();
 
@@ -553,14 +640,16 @@ class KonteksController extends BaseContextController
                 'status' => 'lengkap'
             ]);
 
-        // Ganti pilihan indikator milik Tim Kerja.
+        // Ganti pilihan indikator hanya untuk Tim Kerja dan Tahun aktif.
         $db->table('tim_sasaran_strategis')
             ->where('id_tim', $idTim)
+            ->where('tahun', $tahun)
             ->delete();
 
         if ($idIndikator !== null) {
             $db->table('tim_sasaran_strategis')->insert([
                 'id_tim' => $idTim,
+                'tahun' => $tahun,
                 'id_sasaran_strategis' => $idIndikator
             ]);
         }
@@ -638,9 +727,8 @@ class KonteksController extends BaseContextController
             }
         }
 
-        // Ambil Tim Kerja dari konteks
         $konteks = $db->table('konteks')
-            ->select('id_tim')
+            ->select('id_tim, tahun')
             ->where('id_konteks', $id)
             ->get()
             ->getRowArray();
@@ -655,17 +743,20 @@ class KonteksController extends BaseContextController
         }
 
         $idTim = (int) $konteks['id_tim'];
+        $tahun = (int) $konteks['tahun'];
 
         $db->transStart();
 
-        // Ganti pilihan indikator milik Tim Kerja.
+        // Ganti pilihan indikator hanya untuk Tim Kerja dan Tahun aktif.
         $db->table('tim_sasaran_strategis')
             ->where('id_tim', $idTim)
+            ->where('tahun', $tahun)
             ->delete();
 
         if ($idIndikator !== null) {
             $db->table('tim_sasaran_strategis')->insert([
                 'id_tim' => $idTim,
+                'tahun' => $tahun,
                 'id_sasaran_strategis' => $idIndikator
             ]);
         }
@@ -1328,6 +1419,46 @@ class KonteksController extends BaseContextController
         return $this->response->setJSON($data);
     }
 
+    public function cekRuangLingkup()
+    {
+        $idTim = (int) $this->request->getGet('id_tim');
+        $tahun = (int) $this->request->getGet('tahun');
+
+        if ($idTim <= 0 || $tahun <= 0) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'exists' => false,
+                'message' => 'Tim Kerja dan tahun wajib dipilih.'
+            ]);
+        }
+
+        // Admin boleh memilih semua Tim Kerja
+        if (session('user_role') !== 'admin') {
+            $userTim = session('user_tim') ?? [];
+
+            if (empty($userTim) && session('id_tim')) {
+                $userTim = [session('id_tim')];
+            }
+
+            $userTim = array_map('intval', $userTim);
+
+            if (!in_array($idTim, $userTim, true)) {
+                return $this->response->setStatusCode(403)->setJSON([
+                    'exists' => false,
+                    'message' => 'Anda tidak memiliki akses ke Tim Kerja ini.'
+                ]);
+            }
+        }
+
+        $exists = $this->model
+            ->where('id_tim', $idTim)
+            ->where('tahun', $tahun)
+            ->first();
+
+        return $this->response->setJSON([
+            'exists' => (bool) $exists
+        ]);
+    }
+
     public function resetActive()
     {
         session()->remove('id_konteks_aktif');
@@ -1372,7 +1503,7 @@ class KonteksController extends BaseContextController
         }
 
         $konteks = $db->table('konteks')
-            ->select('id_tim')
+            ->select('id_tim, tahun')
             ->where('id_konteks', $idKonteks)
             ->get()
             ->getRowArray();
@@ -1385,16 +1516,19 @@ class KonteksController extends BaseContextController
         }
 
         $idTim = (int) $konteks['id_tim'];
+        $tahun = (int) $konteks['tahun'];
 
         $db->transStart();
 
         $db->table('tim_sasaran_strategis')
             ->where('id_tim', $idTim)
+            ->where('tahun', $tahun)
             ->delete();
 
         if ($idIndikator !== null) {
             $db->table('tim_sasaran_strategis')->insert([
                 'id_tim' => $idTim,
+                'tahun' => $tahun,
                 'id_sasaran_strategis' => $idIndikator
             ]);
         }

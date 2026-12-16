@@ -62,7 +62,6 @@
                         <th width="240" class="py-2" style="font-size: 12px;">Tim Kerja</th>
                         <th class="py-2" style="font-size: 12px;">Kegiatan</th>
                         <th width="160" class="py-2" style="font-size: 12px;">Status</th>
-                        <th width="40" class="py-2"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -80,7 +79,7 @@
                                 default   => 'pk-badge-draft',
                             };
                             ?>
-                            <tr class="table-row-click rl-row" data-id="<?= $row['id_konteks'] ?>">
+                            <tr>
                                 <td class="text-center text-muted py-1.5" style="font-size: 12.5px;"><?= $no++ ?></td>
                                 <td class="py-1.5" style="font-size: 12.5px;">
                                     <strong><?= esc($row['tahun']) ?></strong>
@@ -97,14 +96,11 @@
                                         <?= esc($row['nama_kegiatan'] ?? '-') ?>
                                     </div>
                                 </td>
-                                <td class="py-1.5">
+                                <td class="text-center py-1.5">
                                     <span class="pk-status-badge <?= $statusClass ?>">
                                         <span class="pk-badge-dot"></span>
                                         <?= esc($statusLabel) ?>
                                     </span>
-                                </td>
-                                <td class="text-end text-muted pe-3 py-1.5">
-                                    <i class="ti ti-chevron-right fs-5"></i>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
