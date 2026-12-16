@@ -16,12 +16,12 @@ class DashboardController extends BaseController
              ORDER BY tahun DESC"
         )->getResultArray();
 
-$timKerjaList = $db->table('tim_kerja')
-    ->select('id_tim, nama_tim')
-    ->where('nama_tim !=', 'Bagian Umum')
-    ->orderBy('nama_tim')
-    ->get()
-    ->getResultArray();
+        $timKerjaList = $db->table('tim_kerja')
+            ->select('id_tim, nama_tim')
+            ->where('nama_tim !=', 'Bagian Umum')
+            ->orderBy('nama_tim')
+            ->get()
+            ->getResultArray();
 
         $kategoriList = $db->table('kategori_risiko')
             ->select('id_kategori_risiko, nama_kategori')
@@ -500,34 +500,20 @@ $timKerjaList = $db->table('tim_kerja')
                 LEFT JOIN identifikasi_risiko ir ON ir.id_konteks_proses = kpb.id_konteks_proses
             ";
 
-            $pgWhere  = "WHERE 1=1";
-            // Parameter untuk kondisi periode pada JOIN rp (urutan placeholder SQL).
+            $pgWhere = "WHERE 1=1";
+
+            // Filter tahun berdasarkan tahun konteks.
             $pgParams = $hasPeriodFilter ? $rtpPeriodParams : [];
 
-            if ($hasPeriodFilter) {
-                $progressPeriodConditions = [];
-                foreach ($rtpPeriodConditions as $condition) {
-                    $progressPeriodConditions[] = str_replace('rp.target_waktu', 'rp_progress.target_waktu', $condition);
-                }
-
-                $pgWhere .= " AND EXISTS (
-                    SELECT 1
-                    FROM konteks_proses_bisnis kpb_progress
-                    JOIN identifikasi_risiko ir_progress
-                        ON ir_progress.id_konteks_proses = kpb_progress.id_konteks_proses
-                    JOIN evaluasi_risiko er_progress
-                        ON er_progress.id_identifikasi = ir_progress.id_identifikasi
-                    JOIN rencana_penanganan_risiko rp_progress
-                        ON rp_progress.id_penilaian_awal = er_progress.id_evaluasi
-                    WHERE kpb_progress.id_konteks = k.id_konteks
-                      AND " . implode(' AND ', $progressPeriodConditions) . "
-                )";
-                $pgParams = array_merge($pgParams, $rtpPeriodParams);
+            if ($tahun !== null && $tahun !== '') {
+                $pgWhere .= " AND k.tahun = ?";
+                $pgParams[] = (int) $tahun;
             }
 
+            // Filter tim kerja.
             if ($timId) {
                 $pgWhere .= " AND tk.id_tim = ?";
-                $pgParams[] = $timId;
+                $pgParams[] = (int) $timId;
             }
 
             $progressRows = $db->query("
@@ -619,7 +605,7 @@ $timKerjaList = $db->table('tim_kerja')
                 'error'   => true,
                 'message' => $e->getMessage(),
                 'line'    => $e->getLine(),
-                'kpi'     => ['totalRisiko' => 0, 'totalRtp' => 0,'rtpSelesai' => 0, 'realisasi' => 0],
+                'kpi'     => ['totalRisiko' => 0, 'totalRtp' => 0, 'rtpSelesai' => 0, 'realisasi' => 0],
                 'heatmap' => [],
                 'pieLabels' => [],
                 'pieValues' => [],
@@ -633,58 +619,58 @@ $timKerjaList = $db->table('tim_kerja')
     }
 
 
-public function keterjadian()
-{
-    $db = \Config\Database::connect();
+    public function keterjadian()
+    {
+        $db = \Config\Database::connect();
 
-    $tahun    = $this->request->getGet('tahun');
-    $triwulan = $this->request->getGet('triwulan');
-    $tim      = $this->request->getGet('tim');
-    $kategori = $this->request->getGet('kategori');
-    $status   = $this->request->getGet('status') ?? 'T';
+        $tahun    = $this->request->getGet('tahun');
+        $triwulan = $this->request->getGet('triwulan');
+        $tim      = $this->request->getGet('tim');
+        $kategori = $this->request->getGet('kategori');
+        $status   = $this->request->getGet('status') ?? 'T';
 
-    $allowedStatus = ['T', 'TT', 'BT', 'RB', 'BELUM'];
-    if (!in_array($status, $allowedStatus, true)) {
-        $status = 'T';
-    }
-
-    try {
-        $conditions = [];
-        $params = [];
-
-        if ($tim !== null && $tim !== '') {
-            $conditions[] = 'k.id_tim = ?';
-            $params[] = (int) $tim;
+        $allowedStatus = ['T', 'TT', 'BT', 'RB', 'BELUM'];
+        if (!in_array($status, $allowedStatus, true)) {
+            $status = 'T';
         }
 
-        if ($kategori !== null && $kategori !== '') {
-            $conditions[] = 'ir.id_kategori_risiko = ?';
-            $params[] = (int) $kategori;
-        }
+        try {
+            $conditions = [];
+            $params = [];
 
-        $where = $conditions
-            ? 'WHERE ' . implode(' AND ', $conditions)
-            : '';
-
-        $yearCondition = '';
-        $quarterCondition = '';
-        $periodParams = [];
-
-        if ($tahun !== null && $tahun !== '') {
-            $yearCondition = 'AND pkr.tahun = ?';
-            $periodParams[] = (int) $tahun;
-        }
-
-        if ($triwulan !== null && $triwulan !== '') {
-            $q = (int) $triwulan;
-
-            if ($q >= 1 && $q <= 4) {
-                $quarterCondition = 'AND pkr.triwulan = ?';
-                $periodParams[] = $q;
+            if ($tim !== null && $tim !== '') {
+                $conditions[] = 'k.id_tim = ?';
+                $params[] = (int) $tim;
             }
-        }
 
-        $baseSql = "
+            if ($kategori !== null && $kategori !== '') {
+                $conditions[] = 'ir.id_kategori_risiko = ?';
+                $params[] = (int) $kategori;
+            }
+
+            $where = $conditions
+                ? 'WHERE ' . implode(' AND ', $conditions)
+                : '';
+
+            $yearCondition = '';
+            $quarterCondition = '';
+            $periodParams = [];
+
+            if ($tahun !== null && $tahun !== '') {
+                $yearCondition = 'AND pkr.tahun = ?';
+                $periodParams[] = (int) $tahun;
+            }
+
+            if ($triwulan !== null && $triwulan !== '') {
+                $q = (int) $triwulan;
+
+                if ($q >= 1 && $q <= 4) {
+                    $quarterCondition = 'AND pkr.triwulan = ?';
+                    $periodParams[] = $q;
+                }
+            }
+
+            $baseSql = "
             SELECT
                 ir.id_identifikasi,
                 ir.pernyataan_risiko,
@@ -720,69 +706,72 @@ public function keterjadian()
             $where
         ";
 
-        $yearValue = ($tahun !== null && $tahun !== '')
-            ? (int) $tahun : null;
+            $yearValue = ($tahun !== null && $tahun !== '')
+                ? (int) $tahun : null;
 
-        $quarterValue = ($triwulan !== null && $triwulan !== '')
-            ? (int) $triwulan : null;
+            $quarterValue = ($triwulan !== null && $triwulan !== '')
+                ? (int) $triwulan : null;
 
-        if ($quarterValue !== null &&
-            ($quarterValue < 1 || $quarterValue > 4)) {
-            $quarterValue = null;
-        }
-
-        $queryParams = [
-            $yearValue, $yearValue,
-            $quarterValue, $quarterValue
-        ];
-
-        $queryParams = array_merge($queryParams, $params);
-
-        $rows = $db->query(
-            $baseSql . ' ORDER BY ir.id_identifikasi',
-            $queryParams
-        )->getResultArray();
-
-        $counts = [
-            'T' => 0,
-            'TT' => 0,
-            'BT' => 0,
-            'RB' => 0,
-            'BELUM' => 0,
-        ];
-
-        foreach ($rows as $row) {
-            $key = $row['keterjadian_risiko'] ?: 'BELUM';
-
-            if (isset($counts[$key])) {
-                $counts[$key]++;
+            if (
+                $quarterValue !== null &&
+                ($quarterValue < 1 || $quarterValue > 4)
+            ) {
+                $quarterValue = null;
             }
-        }
 
-        $filteredRows = array_values(array_filter(
-            $rows,
-            function ($row) use ($status) {
-                $rowStatus = $row['keterjadian_risiko'] ?: 'BELUM';
-                return $rowStatus === $status;
+            $queryParams = [
+                $yearValue,
+                $yearValue,
+                $quarterValue,
+                $quarterValue
+            ];
+
+            $queryParams = array_merge($queryParams, $params);
+
+            $rows = $db->query(
+                $baseSql . ' ORDER BY ir.id_identifikasi',
+                $queryParams
+            )->getResultArray();
+
+            $counts = [
+                'T' => 0,
+                'TT' => 0,
+                'BT' => 0,
+                'RB' => 0,
+                'BELUM' => 0,
+            ];
+
+            foreach ($rows as $row) {
+                $key = $row['keterjadian_risiko'] ?: 'BELUM';
+
+                if (isset($counts[$key])) {
+                    $counts[$key]++;
+                }
             }
-        ));
 
-        return $this->response->setJSON([
-            'status' => true,
-            'counts' => $counts,
-            'total' => count($rows),
-            'data' => $filteredRows,
-        ]);
+            $filteredRows = array_values(array_filter(
+                $rows,
+                function ($row) use ($status) {
+                    $rowStatus = $row['keterjadian_risiko'] ?: 'BELUM';
+                    return $rowStatus === $status;
+                }
+            ));
 
-    } catch (\Throwable $e) {
-        log_message('error', 'Dashboard keterjadian: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'status' => true,
+                'counts' => $counts,
+                'total' => count($rows),
+                'data' => $filteredRows,
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', 'Dashboard keterjadian: ' . $e->getMessage());
 
-        return $this->response->setStatusCode(500)->setJSON([
-            'status' => false,
-            'message' => $e->getMessage(),
-        ]);
+            return $this->response->setStatusCode(500)->setJSON([
+                'status' => false,
+                'message' => $e->getMessage(),
+            ]);
+        }
     }
-}
 
 
     public function riskDetail()
